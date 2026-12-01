@@ -1,0 +1,41 @@
+{
+  "packageId": "in.billscale.app",
+  "host": "billscale.in",
+  "name": "BillScale",
+  "launcherName": "BillScale",
+  "display": "standalone",
+  "themeColor": "#4F46E5",
+  "themeColorDark": "#2F349A",
+  "navigationColor": "#FFFFFF",
+  "navigationColorDark": "#000000",
+  "navigationDividerColor": "#E2E8F0",
+  "navigationDividerColorDark": "#000000",
+  "backgroundColor": "#2F349A",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://billscale.in/pwa-512x512.png",
+  "maskableIconUrl": "https://billscale.in/pwa-512x512-maskable.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./billscale-upload.keystore",
+    "alias": "billscale"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 3,
+  "shortcuts": [],
+  "generatorApp": "billscale-twa",
+  "webManifestUrl": "https://billscale.in/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "orientation": "portrait",
+  "fingerprints": [
+    {
+      "name": "play-signing",
+      "value": "8E:C6:B0:2A:97:CB:14:66:40:28:A8:BF:13:8B:AA:05:80:38:90:49:83:2E:17:47:16:8B:FD:DD:85:9D:0D:D9"
+    },
+    {
+      "name": "upload",
+      "value": "D5:F6:FA:B4:48:C1:59:AC:76:B6:A7:FF:E8:24:C4:38:CD:DB:B5:C1:FC:AD:8C:B0:FE:14:9D:D9:A1:38:74:3C"
+    }
+  ]
+}
