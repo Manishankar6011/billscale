@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "in.billscale.app",
+      "sha256_cert_fingerprints": [
+        "8E:C6:B0:2A:97:CB:14:66:40:28:A8:BF:13:8B:AA:05:80:38:90:49:83:2E:17:47:16:8B:FD:DD:85:9D:0D:D9",
+        "D5:F6:FA:B4:48:C1:59:AC:76:B6:A7:FF:E8:24:C4:38:CD:DB:B5:C1:FC:AD:8C:B0:FE:14:9D:D9:A1:38:74:3C"
+      ]
+    }
+  }
+]

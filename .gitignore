@@ -116,3 +116,14 @@ backend/build/
 # Local folders and backup files
 fps-manager/
 *.orig
+
+# Android TWA build & signing secrets
+*.keystore
+*.jks
+*.aab
+*.apk
+android-twa/keystore.properties
+android-twa/local.properties
+android-twa/.gradle/
+android-twa/build/
+android-twa/app/build/
