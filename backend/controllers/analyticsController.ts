@@ -199,6 +199,12 @@ export const getItemSalesByDateRange = async (req: AuthRequest, res: Response) =
                     quantity: "$$i.quantity",
                     sellingPrice: "$$i.sellingPrice",
                     purchasePrice: { $ifNull: ["$$i.purchasePriceAtTime", 0] },
+                    itemProfit: {
+                      $subtract: [
+                        { $multiply: ["$$i.quantity", "$$i.sellingPrice"] },
+                        { $multiply: ["$$i.quantity", { $ifNull: ["$$i.purchasePriceAtTime", 0] }] },
+                      ],
+                    },
                   },
                 },
               },
@@ -211,8 +217,42 @@ export const getItemSalesByDateRange = async (req: AuthRequest, res: Response) =
                     name: "$$ci.name",
                     unit: "piece",
                     quantity: { $ifNull: ["$$ci.quantity", 1] },
-                    sellingPrice: "$$ci.price",
+                    sellingPrice: { $ifNull: ["$$ci.price", 0] },
                     purchasePrice: { $ifNull: ["$$ci.purchasePrice", 0] },
+                    // Match transactionController profit logic so direct sales without a cost price don't report 100% revenue as profit
+                    itemProfit: {
+                      $cond: [
+                        { $gt: [{ $ifNull: ["$$ci.purchasePrice", 0] }, 0] },
+                        {
+                          $multiply: [
+                            { $ifNull: ["$$ci.quantity", 1] },
+                            { $subtract: [{ $ifNull: ["$$ci.price", 0] }, { $ifNull: ["$$ci.purchasePrice", 0] }] },
+                          ],
+                        },
+                        {
+                          $cond: [
+                            { $gt: [{ $ifNull: ["$$ci.profitAmount", 0] }, 0] },
+                            {
+                              $multiply: [
+                                { $ifNull: ["$$ci.profitAmount", 0] },
+                                { $ifNull: ["$$ci.quantity", 1] },
+                              ],
+                            },
+                            {
+                              $divide: [
+                                {
+                                  $multiply: [
+                                    { $multiply: [{ $ifNull: ["$$ci.quantity", 1] }, { $ifNull: ["$$ci.price", 0] }] },
+                                    { $ifNull: ["$$ci.profitPercent", 0] },
+                                  ],
+                                },
+                                100,
+                              ],
+                            },
+                          ],
+                        },
+                      ],
+                    },
                   },
                 },
               },
@@ -232,14 +272,7 @@ export const getItemSalesByDateRange = async (req: AuthRequest, res: Response) =
           itemUnit: { $first: "$allItems.unit" },
           totalQuantity: { $sum: "$allItems.quantity" },
           totalRevenue: { $sum: { $multiply: ["$allItems.quantity", "$allItems.sellingPrice"] } },
-          totalProfit: { 
-            $sum: { 
-              $subtract: [
-                { $multiply: ["$allItems.quantity", "$allItems.sellingPrice"] }, 
-                { $multiply: ["$allItems.quantity", "$allItems.purchasePrice"] }
-              ],
-            },
-          },
+          totalProfit: { $sum: "$allItems.itemProfit" },
           sales: {
             $push: {
               saleId: "$_id",
