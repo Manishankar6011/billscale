@@ -316,6 +316,13 @@ const Sales = () => {
     return salesData?.pages.flatMap((page) => page.sales) || [];
   }, [salesData]);
 
+  const matchedCustomerDues = useMemo(() => {
+    if (!debouncedFilterSearch.trim()) return [];
+    return (salesData?.pages[0]?.matchedCustomerDues || []).filter(
+      (c) => Number(c.totalDue) !== 0,
+    );
+  }, [salesData, debouncedFilterSearch]);
+
   const salesSummary = useMemo(() => {
     return (
       salesData?.pages[0]?.summary || {
@@ -633,7 +640,14 @@ const Sales = () => {
           });
           if (isCancelled) return;
           if (res.data && res.data.length > 0) {
-            const matched = res.data.find((c: any) => c.phone === cleanedPhone || c.phone === customerPhone);
+            const matched = res.data.find((c: any) => {
+              const dbDigits = (c.phone || "").replace(/\D/g, "");
+              return (
+                c.phone === cleanedPhone ||
+                c.phone === customerPhone ||
+                (dbDigits.length >= 10 && dbDigits.slice(-10) === cleanedPhone)
+              );
+            });
             if (matched && !isCancelled) {
               activeCustomerIdRef.current = matched._id;
               setCustomerId(matched._id);
@@ -1029,8 +1043,9 @@ const Sales = () => {
         });
       }
 
-      // Invalidate sales list so new bill appears immediately
+      // Invalidate sales list & customers cache so new bill and cleared dues reflect immediately
       queryClient.invalidateQueries({ queryKey: ["sales"] });
+      queryClient.invalidateQueries({ queryKey: ["customers"] });
       // Invalidate inventory & stats so dashboard reflects the new bill immediately
       queryClient.invalidateQueries({ queryKey: ["inventory"], refetchType: "none" });
       queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
@@ -1065,6 +1080,7 @@ const Sales = () => {
       setIsModalOpen(false);
       setSelectedSaleForEdit(null);
       queryClient.invalidateQueries({ queryKey: ["sales"] });
+      queryClient.invalidateQueries({ queryKey: ["customers"] });
       queryClient.invalidateQueries({ queryKey: ["inventory"], refetchType: "none" });
       queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
       queryClient.invalidateQueries({ queryKey: ["quick-catalog"] });
@@ -1088,6 +1104,7 @@ const Sales = () => {
     onSuccess: () => {
       showToast(t("billing.sale_deleted"), "success");
       queryClient.invalidateQueries({ queryKey: ["sales"] });
+      queryClient.invalidateQueries({ queryKey: ["customers"] });
       queryClient.invalidateQueries({ queryKey: ["inventory"], refetchType: "none" });
       queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
       queryClient.invalidateQueries({ queryKey: ["quick-catalog"] });
@@ -2781,6 +2798,45 @@ const Sales = () => {
           </div>
         )}
 
+        {matchedCustomerDues.length > 0 && (
+          <div className="flex flex-wrap items-center gap-3 bg-rose-50/70 border border-rose-200 rounded-2xl p-4">
+            {matchedCustomerDues.map((cust) => {
+              const isAdvance = cust.totalDue < 0;
+              return (
+                <button
+                  key={cust._id}
+                  type="button"
+                  onClick={() => navigate(`/dashboard/customers?id=${cust._id}`)}
+                  className={`flex items-center gap-3 px-4 py-2.5 rounded-xl border text-left transition-all shadow-sm hover:shadow ${
+                    isAdvance
+                      ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+                      : "bg-white border-rose-200 text-slate-800 hover:border-rose-300"
+                  }`}
+                >
+                  <div>
+                    <p className="text-xs font-black tracking-tight">
+                      {cust.name}
+                      {cust.phone ? ` (${cust.phone})` : ""}
+                    </p>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      {isAdvance ? "Advance Credit (Jama)" : "Customer Ledger Dues"} • View Ledger →
+                    </p>
+                  </div>
+                  <span
+                    className={`text-sm font-black px-2.5 py-1 rounded-lg ${
+                      isAdvance
+                        ? "bg-emerald-100 text-emerald-700"
+                        : "bg-rose-100 text-rose-700"
+                    }`}
+                  >
+                    ₹{Math.abs(cust.totalDue).toLocaleString()}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {/* Sales Table */}
         <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
@@ -2995,7 +3051,7 @@ const Sales = () => {
                       </td>
                       <td className="px-6 py-4">
                         <p className="font-bold text-rose-600">
-                          ₹{(sale.balanceDue || 0).toLocaleString()}
+                          ₹{(sale.balanceDue ?? Math.max(0, (sale.totalAmount || 0) - (sale.downPayment ?? sale.amountPaid ?? 0))).toLocaleString()}
                         </p>
                         <p className="text-[10px] text-slate-400 font-medium">
                           Dues

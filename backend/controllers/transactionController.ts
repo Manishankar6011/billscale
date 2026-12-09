@@ -9,7 +9,7 @@ import CustomerPayment from "../models/CustomerPayment";
 import Tenant from "../models/Tenant";
 import mongoose from "mongoose";
 import { hasUserPermission } from "../middleware/permission";
-import { calculateCustomerDue, isDummyPhone, escapeRegex } from "./customerController";
+import { calculateCustomerDue, isDummyPhone, escapeRegex, buildPhoneSearchRegex } from "./customerController";
 
 // @desc    Get all sales
 // @route   GET /api/transactions/sales
@@ -21,7 +21,7 @@ export const getSales = async (req: AuthRequest, res: Response) => {
     const limit = parseInt(req.query.limit as string) || 50;
     const skip = (page - 1) * limit;
 
-    const search = req.query.search as string;
+    const rawSearch = typeof req.query.search === "string" ? req.query.search.trim() : "";
     const startDate = req.query.startDate as string;
     const endDate = req.query.endDate as string;
     const status = req.query.status as string;
@@ -38,12 +38,50 @@ export const getSales = async (req: AuthRequest, res: Response) => {
       }
     }
 
-    if (search) {
-      query.$or = [
-        { customerName: { $regex: search, $options: "i" } },
-        { invoiceNumber: { $regex: search, $options: "i" } },
-        { customerPhone: { $regex: search, $options: "i" } },
+    let matchedCustomers: { _id: any; name: string; phone?: string }[] = [];
+    if (rawSearch) {
+      const escaped = escapeRegex(rawSearch);
+      const phoneRegex = buildPhoneSearchRegex(rawSearch);
+
+      const customerSearchOr: any[] = [
+        { name: { $regex: escaped, $options: "i" } },
+        { phone: { $regex: escaped, $options: "i" } },
       ];
+      if (phoneRegex) {
+        customerSearchOr.push({ phone: phoneRegex });
+      }
+
+      matchedCustomers = await Customer.find({
+        tenantId,
+        $or: customerSearchOr,
+      })
+        .select("_id name phone")
+        .lean();
+
+      const searchOr: any[] = [
+        { customerName: { $regex: escaped, $options: "i" } },
+        { invoiceNumber: { $regex: escaped, $options: "i" } },
+        { customerPhone: { $regex: escaped, $options: "i" } },
+      ];
+      if (phoneRegex) {
+        searchOr.push({ customerPhone: phoneRegex });
+      }
+      if (matchedCustomers.length > 0) {
+        const matchedCustomerIds = matchedCustomers.map((c) => c._id);
+        searchOr.push({ customerId: { $in: matchedCustomerIds } });
+
+        const matchedPhones = matchedCustomers
+          .map((c) => c.phone)
+          .filter((p): p is string => Boolean(p && !isDummyPhone(p)));
+        if (matchedPhones.length > 0) {
+          searchOr.push({
+            customerPhone: { $in: matchedPhones },
+            customerId: { $in: [null, undefined] },
+          });
+        }
+      }
+
+      query.$or = searchOr;
     }
 
     if (saleType === "direct") {
@@ -80,13 +118,31 @@ export const getSales = async (req: AuthRequest, res: Response) => {
     const summaryQuery = { ...query };
     delete summaryQuery.status;
 
-    const [sales, totalCount, totals] = await Promise.all([
+    const effectiveDueExpr = {
+      $max: [
+        0,
+        {
+          $ifNull: [
+            "$balanceDue",
+            {
+              $subtract: [
+                { $ifNull: ["$totalAmount", 0] },
+                { $ifNull: ["$downPayment", { $ifNull: ["$amountPaid", 0] }] },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    const [rawSales, totalCount, totals] = await Promise.all([
       Sale.find(query)
         .populate("items.productId", "name unit mrp purchasePrice hasSubUnit subUnitName subUnitValue subUnitMrp subUnitPurchasePrice subUnitSalePrice")
         .populate("createdBy", "name role")
         .sort({ createdAt: -1 })
         .skip(skip)
-        .limit(limit),
+        .limit(limit)
+        .lean(),
       Sale.countDocuments(query),
       Sale.aggregate([
         { $match: summaryQuery },
@@ -95,7 +151,7 @@ export const getSales = async (req: AuthRequest, res: Response) => {
             _id: null,
             totalAmount: { $sum: "$totalAmount" },
             totalPaid: { $sum: "$amountPaid" },
-            totalUnpaid: { $sum: "$balanceDue" },
+            totalUnpaid: { $sum: effectiveDueExpr },
             totalProfit: { $sum: "$totalProfit" },
             totalAdditionalCharges: {
               $sum: { $sum: "$additionalItems.price" },
@@ -106,7 +162,16 @@ export const getSales = async (req: AuthRequest, res: Response) => {
             },
             pendingCount: {
               $sum: {
-                $cond: [{ $in: ["$status", ["pending", "partial"]] }, 1, 0],
+                $cond: [
+                  {
+                    $or: [
+                      { $in: ["$status", ["pending", "partial"]] },
+                      { $gt: [effectiveDueExpr, 0] },
+                    ],
+                  },
+                  1,
+                  0,
+                ],
               },
             },
             returnedCount: {
@@ -116,6 +181,55 @@ export const getSales = async (req: AuthRequest, res: Response) => {
         },
       ]),
     ]);
+
+    // Fill missing customerPhone from linked Customer and normalize legacy balanceDue
+    const customerPhoneMap = new Map<string, string>();
+    matchedCustomers.forEach((c) => {
+      if (c._id && c.phone) customerPhoneMap.set(c._id.toString(), c.phone);
+    });
+    const missingPhoneCustIds = Array.from(
+      new Set(
+        rawSales
+          .filter((s: any) => !s.customerPhone && s.customerId && !customerPhoneMap.has(s.customerId.toString()))
+          .map((s: any) => s.customerId.toString())
+      )
+    );
+    if (missingPhoneCustIds.length > 0) {
+      const linkedCustomers = await Customer.find({
+        _id: { $in: missingPhoneCustIds },
+        tenantId,
+      })
+        .select("_id phone")
+        .lean();
+      linkedCustomers.forEach((c: any) => {
+        if (c._id && c.phone) customerPhoneMap.set(c._id.toString(), c.phone);
+      });
+    }
+
+    const sales = rawSales.map((s: any) => {
+      const resolvedPhone = s.customerPhone || (s.customerId ? customerPhoneMap.get(s.customerId.toString()) : undefined) || "";
+      const resolvedBalanceDue =
+        s.balanceDue !== undefined && s.balanceDue !== null
+          ? Number(s.balanceDue)
+          : Math.max(0, (Number(s.totalAmount) || 0) - (Number(s.downPayment ?? s.amountPaid) || 0));
+      return {
+        ...s,
+        customerPhone: resolvedPhone,
+        balanceDue: resolvedBalanceDue,
+      };
+    });
+
+    let matchedCustomerDues: { _id: any; name: string; phone?: string; totalDue: number }[] = [];
+    if (rawSearch && page === 1 && matchedCustomers.length > 0 && matchedCustomers.length <= 5) {
+      matchedCustomerDues = await Promise.all(
+        matchedCustomers.map(async (c) => ({
+          _id: c._id,
+          name: c.name,
+          phone: c.phone,
+          totalDue: await calculateCustomerDue(req.tenantId, c),
+        }))
+      );
+    }
 
     res.status(200).json({
       sales,
@@ -133,6 +247,7 @@ export const getSales = async (req: AuthRequest, res: Response) => {
         totalAdditionalCharges: 0,
         totalRoundOff: 0,
       },
+      matchedCustomerDues,
     });
   } catch (err: any) {
     res.status(500).json({ message: err.message });

@@ -352,12 +352,13 @@ const A4Invoice: React.FC<A4InvoiceProps> = ({
                         </div>
                     )}
 
-                    {/* Previous Dues Section - shown if customer has previous dues or advance */}
+                    {/* Previous Dues Section - shown if customer has previous dues or advance (hidden if previous dues were fully cleared) */}
                     {Number(sale.previousBalance || 0) !== 0 && (() => {
                         const prevBal = Number(sale.previousBalance || 0);
                         const curBill = Number(sale.totalAmount || 0);
-                        const paidToday = Number(sale.amountReceivedAtBilling ?? sale.amountPaid ?? 0);
+                        const paidToday = Math.max(Number(sale.amountReceivedAtBilling ?? 0), Number(sale.amountPaid ?? 0));
                         const netRemaining = Math.round((prevBal + curBill - paidToday) * 100) / 100;
+                        if (prevBal > 0 && Math.abs(netRemaining) < 0.01) return null;
                         return (
                             <div className="mt-3 p-3 border-2 border-black border-dashed rounded-xl bg-slate-50 space-y-1.5">
                                 <div className="text-[11px] font-black uppercase tracking-wider text-slate-700">

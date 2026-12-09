@@ -171,6 +171,12 @@ export interface PaginatedSalesResponse {
     pendingCount: number;
     returnedCount?: number;
   };
+  matchedCustomerDues?: {
+    _id: string;
+    name: string;
+    phone?: string;
+    totalDue: number;
+  }[];
 }
 
 export interface PaginatedPurchasesResponse {
@@ -280,6 +286,7 @@ export interface Sale {
   totalAmount: number;
   totalProfit: number;
   amountPaid: number;
+  downPayment?: number;
   amountReceivedAtBilling?: number;
   balanceDue: number;
   previousBalance?: number;

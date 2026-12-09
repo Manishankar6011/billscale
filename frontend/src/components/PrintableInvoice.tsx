@@ -312,12 +312,13 @@ const PrintableInvoice: React.FC<PrintableInvoiceProps> = ({
                     </div>
                 )}
 
-                {/* Previous Dues Section - shown if customer has previous dues or advance credit */}
+                {/* Previous Dues Section - shown if customer has previous dues or advance credit (hidden if previous dues were fully cleared) */}
                 {Number(sale.previousBalance || 0) !== 0 && (() => {
                     const prevBal = Number(sale.previousBalance || 0);
                     const curBill = Number(sale.totalAmount || 0);
-                    const paidToday = Number(sale.amountReceivedAtBilling ?? sale.amountPaid ?? 0);
+                    const paidToday = Math.max(Number(sale.amountReceivedAtBilling ?? 0), Number(sale.amountPaid ?? 0));
                     const netRemaining = Math.round((prevBal + curBill - paidToday) * 100) / 100;
+                    if (prevBal > 0 && Math.abs(netRemaining) < 0.01) return null;
                     return (
                         <div className="border-2 border-black border-dashed p-1.5 my-2 space-y-1 bg-gray-50 text-[11px]">
                             <div className="flex justify-between items-center font-bold">

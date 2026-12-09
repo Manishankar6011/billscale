@@ -8,6 +8,18 @@ import SaleReturn from '../models/SaleReturn';
 
 export const escapeRegex = (text: string) => text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
 
+export const buildPhoneSearchRegex = (rawSearch?: string | null): RegExp | null => {
+    if (!rawSearch) return null;
+    const digits = rawSearch.replace(/\D/g, '');
+    if (digits.length < 4) return null;
+    const coreDigits = digits.length > 10 ? digits.slice(-10) : digits;
+    const pattern = coreDigits
+        .split('')
+        .map((d) => escapeRegex(d))
+        .join('[\\s\\-()+.]*');
+    return new RegExp(pattern, 'i');
+};
+
 export const isDummyPhone = (phone?: string | null): boolean => {
     if (!phone) return true;
     const cleaned = phone.replace(/\D/g, '');
@@ -129,11 +141,14 @@ export const searchCustomers = async (req: AuthRequest, res: Response) => {
         const tenantId = new mongoose.Types.ObjectId(tenantIdStr);
         
         let filter: any = { tenantId };
-        if (query) {
-            const escaped = escapeRegex((query as string).trim());
+        if (query && typeof query === 'string' && query.trim()) {
+            const trimmed = query.trim();
+            const escaped = escapeRegex(trimmed);
+            const phoneRegex = buildPhoneSearchRegex(trimmed);
             filter.$or = [
                 { name: { $regex: escaped, $options: 'i' } },
-                { phone: { $regex: escaped, $options: 'i' } }
+                { phone: { $regex: escaped, $options: 'i' } },
+                ...(phoneRegex ? [{ phone: phoneRegex }] : [])
             ];
         }
 
@@ -410,7 +425,7 @@ export const updateCustomer = async (req: AuthRequest, res: Response) => {
         }
 
         if (name) customer.name = name;
-        if (phone !== undefined) customer.phone = phone;
+        if (phone !== undefined) customer.phone = phone ? phone.trim() : undefined;
         if (email !== undefined) customer.email = email;
         if (address !== undefined) customer.address = address;
         if (gstin !== undefined) customer.gstin = gstin;
