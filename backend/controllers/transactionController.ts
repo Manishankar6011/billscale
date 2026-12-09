@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { AuthRequest } from "../middleware/auth";
 import Sale from "../models/Sale";
+import SaleReturn from "../models/SaleReturn";
 import Purchase from "../models/Purchase";
 import Product from "../models/Product";
 import Customer from "../models/Customer";
@@ -107,6 +108,9 @@ export const getSales = async (req: AuthRequest, res: Response) => {
               $sum: {
                 $cond: [{ $in: ["$status", ["pending", "partial"]] }, 1, 0],
               },
+            },
+            returnedCount: {
+              $sum: { $cond: [{ $eq: ["$status", "returned"] }, 1, 0] },
             },
           },
         },
@@ -612,6 +616,9 @@ export const updateSale = async (req: AuthRequest, res: Response) => {
       tenantId: req.tenantId,
     }).session(session);
     if (!oldSale) throw new Error("Sale not found");
+    if (oldSale.returnStatus && oldSale.returnStatus !== "none") {
+      throw new Error("Cannot edit a bill that already has returned items. Process a new return instead.");
+    }
 
     // Fetch all relevant products (from old sale and new items)
     const oldProductIds = oldSale.items.map((i: any) => i.productId.toString());
@@ -1005,6 +1012,14 @@ export const deleteSale = async (req: AuthRequest, res: Response) => {
     }).session(session);
     if (!sale) throw new Error("Sale not found");
 
+    const hasReturns =
+      (sale.returnStatus && sale.returnStatus !== "none") ||
+      sale.status === "returned" ||
+      (await SaleReturn.exists({ saleId: sale._id, tenantId: req.tenantId }).session(session));
+    if (hasReturns) {
+      throw new Error("Cannot delete a bill that has Credit Notes / returned items.");
+    }
+
     // Revert Stock
     const productIds = sale.items.map((i: any) => i.productId.toString());
     const products = await Product.find({
@@ -1035,6 +1050,11 @@ export const deleteSale = async (req: AuthRequest, res: Response) => {
       await Product.bulkWrite(bulkOperations, { session });
     }
 
+    await SaleReturn.deleteMany({
+      saleId: req.params.id,
+      tenantId: req.tenantId,
+    }).session(session);
+
     await Sale.deleteOne({
       _id: req.params.id,
       tenantId: req.tenantId,
@@ -1047,6 +1067,550 @@ export const deleteSale = async (req: AuthRequest, res: Response) => {
     res.status(400).json({ message: err.message });
   } finally {
     session.endSession();
+  }
+};
+
+// @desc    Process a partial or full sales return (creates Credit Note, reverts stock, adjusts sale & customer ledger)
+// @route   POST /api/transactions/sales/:id/return
+export const processSaleReturn = async (req: AuthRequest, res: Response) => {
+  let session: any = await mongoose.startSession();
+  session.startTransaction();
+
+  try {
+    const {
+      items: returnItemsInput,
+      customItems: returnCustomItemsInput,
+      refundMode = "cash",
+      reason = "",
+      returnDate,
+    } = req.body;
+
+    const validRefundModes = ["cash", "upi", "card", "bank_transfer", "credit_adjustment"];
+    if (!validRefundModes.includes(refundMode)) {
+      throw new Error("Invalid refund mode");
+    }
+
+    const sale = await Sale.findOne({
+      _id: req.params.id,
+      tenantId: req.tenantId,
+    }).session(session);
+
+    if (!sale) throw new Error("Sale not found");
+    if (sale.returnStatus === "full" || sale.status === "returned") {
+      throw new Error("This bill has already been fully returned");
+    }
+
+    const reqItems = (Array.isArray(returnItemsInput) ? returnItemsInput : []).filter(
+      (i: any) => Number(i.quantity) > 0
+    );
+    const reqCustomItems = (Array.isArray(returnCustomItemsInput) ? returnCustomItemsInput : []).filter(
+      (i: any) => Number(i.quantity) > 0
+    );
+
+    if (reqItems.length === 0 && reqCustomItems.length === 0) {
+      throw new Error("Please select at least one item with quantity greater than 0 to return");
+    }
+
+    const productIds = sale.items.map((i: any) => i.productId.toString());
+    const products = await Product.find({
+      _id: { $in: productIds },
+      tenantId: req.tenantId,
+    }).session(session);
+
+    const productMap = new Map<string, any>();
+    products.forEach((p) => productMap.set(p._id.toString(), p));
+
+    // Calculate current gross items total before return (for proportional special discount if partial)
+    const currentGrossItemsTotal =
+      sale.items.reduce((sum: number, i: any) => sum + Number(i.quantity) * Number(i.sellingPrice), 0) +
+      (sale.customItems || []).reduce((sum: number, ci: any) => sum + Number(ci.quantity || 1) * Number(ci.price), 0);
+
+    const bulkOperations: any[] = [];
+    const returnedItemsPayload: any[] = [];
+    const returnedCustomItemsPayload: any[] = [];
+
+    let returnedGrossTotal = 0;
+    let sumProfitReversed = 0;
+    let sumTaxReversed = 0;
+
+    // 1. Process Inventory Item Returns
+    for (const reqItem of reqItems) {
+      const retQty = Number(reqItem.quantity);
+      if (isNaN(retQty) || retQty <= 0) continue;
+
+      let saleItemIndex = -1;
+      if (typeof reqItem.index === "number" && sale.items[reqItem.index]) {
+        const candidate = sale.items[reqItem.index];
+        if (!reqItem.productId || candidate.productId.toString() === reqItem.productId.toString()) {
+          saleItemIndex = reqItem.index;
+        }
+      }
+      if (saleItemIndex === -1 && reqItem.productId) {
+        saleItemIndex = sale.items.findIndex(
+          (i: any) =>
+            i.productId.toString() === reqItem.productId.toString() &&
+            (!reqItem.unit || i.unit === reqItem.unit) &&
+            Number(i.quantity) > 0
+        );
+      }
+
+      if (saleItemIndex === -1) {
+        throw new Error("Returned product not found in original bill");
+      }
+
+      const saleItem: any = sale.items[saleItemIndex];
+      const availQty = Number(saleItem.quantity) || 0;
+      if (retQty > availQty + 1e-6) {
+        throw new Error(`Return quantity (${retQty}) exceeds available bill quantity (${availQty})`);
+      }
+      const cleanRetQty = Math.min(retQty, availQty);
+
+      const factor = Number(saleItem.conversionFactor) || 1;
+      const baseQtyToRestore = cleanRetQty / factor;
+      const product = productMap.get(saleItem.productId.toString());
+
+      const lineReturnGross = Math.round(cleanRetQty * Number(saleItem.sellingPrice) * 100) / 100;
+      const itemTaxReversed =
+        availQty > 0
+          ? Math.round((Number(saleItem.taxAmount || 0) * (cleanRetQty / availQty)) * 100) / 100
+          : 0;
+
+      let itemCostReversed = 0;
+      const hasRecordedCost =
+        saleItem.purchasePriceAtTime !== undefined && saleItem.purchasePriceAtTime !== null;
+      if (hasRecordedCost) {
+        const recordedCost = Number(saleItem.purchasePriceAtTime) || 0;
+        const isBoxCostStoredOnSubUnit =
+          factor > 1 &&
+          product &&
+          Number(product.purchasePrice || 0) > 0 &&
+          Math.abs(recordedCost - Number(product.purchasePrice)) < 0.01 &&
+          !(
+            Number(product.subUnitPurchasePrice || 0) > 0 &&
+            Math.abs(recordedCost - Number(product.subUnitPurchasePrice)) < 0.01
+          );
+        itemCostReversed = isBoxCostStoredOnSubUnit
+          ? (recordedCost / factor) * cleanRetQty
+          : recordedCost * cleanRetQty;
+      } else {
+        const baseCostPerUnit = product ? Number(product.purchasePrice || 0) : 0;
+        itemCostReversed = baseCostPerUnit * baseQtyToRestore;
+      }
+      const itemProfitReversed = Math.round((lineReturnGross - itemCostReversed) * 100) / 100;
+
+      returnedGrossTotal += lineReturnGross;
+      sumProfitReversed += itemProfitReversed;
+      sumTaxReversed += itemTaxReversed;
+
+      saleItem.quantity = Math.max(0, Math.round((availQty - cleanRetQty) * 10000) / 10000);
+      saleItem.taxAmount = Math.max(0, Math.round((Number(saleItem.taxAmount || 0) - itemTaxReversed) * 100) / 100);
+
+      if (product) {
+        bulkOperations.push({
+          updateOne: {
+            filter: { _id: product._id },
+            update: { $inc: { stock: baseQtyToRestore } },
+          },
+        });
+      }
+
+      returnedItemsPayload.push({
+        productId: saleItem.productId,
+        productName: product?.name || reqItem.productName || "Product",
+        quantity: cleanRetQty,
+        unit: saleItem.unit,
+        conversionFactor: factor,
+        sellingPrice: Number(saleItem.sellingPrice),
+        purchasePriceAtTime: Number(saleItem.purchasePriceAtTime || 0),
+        mrpAtTime: Number(saleItem.mrpAtTime || 0),
+        taxRate: Number(saleItem.taxRate || 0),
+        taxAmount: itemTaxReversed,
+        refundAmount: lineReturnGross,
+        profitReversed: itemProfitReversed,
+      });
+    }
+
+    // 2. Process Custom / Direct Item Returns
+    const saleCustomItems = sale.customItems || [];
+    for (const reqCustom of reqCustomItems) {
+      const retQty = Number(reqCustom.quantity);
+      if (isNaN(retQty) || retQty <= 0) continue;
+
+      let customIndex = -1;
+      if (typeof reqCustom.index === "number" && saleCustomItems[reqCustom.index]) {
+        customIndex = reqCustom.index;
+      } else if (reqCustom.name) {
+        customIndex = saleCustomItems.findIndex(
+          (ci: any) => ci.name === reqCustom.name && Number(ci.quantity || 0) > 0
+        );
+      }
+
+      if (customIndex === -1) {
+        throw new Error(`Custom item "${reqCustom.name || ""}" not found in original bill`);
+      }
+
+      const customItem: any = saleCustomItems[customIndex];
+      const availQty = Number(customItem.quantity) || 0;
+      if (retQty > availQty + 1e-6) {
+        throw new Error(`Return quantity (${retQty}) exceeds available quantity (${availQty}) for ${customItem.name}`);
+      }
+      const cleanRetQty = Math.min(retQty, availQty);
+
+      const unitPrice = Number(customItem.price) || 0;
+      const lineReturnGross = Math.round(cleanRetQty * unitPrice * 100) / 100;
+      const itemTaxReversed =
+        availQty > 0
+          ? Math.round((Number(customItem.taxAmount || 0) * (cleanRetQty / availQty)) * 100) / 100
+          : 0;
+
+      const purchasePrice = Number(customItem.purchasePrice) || 0;
+      const profitAmount = Number(customItem.profitAmount) || 0;
+      const profitPercent = Number(customItem.profitPercent) || 0;
+
+      let itemProfitReversed = 0;
+      if (purchasePrice > 0) {
+        itemProfitReversed = (unitPrice - purchasePrice) * cleanRetQty;
+      } else if (profitAmount > 0) {
+        itemProfitReversed = profitAmount * cleanRetQty;
+      } else {
+        itemProfitReversed = (lineReturnGross * profitPercent) / 100;
+      }
+      itemProfitReversed = Math.round(itemProfitReversed * 100) / 100;
+
+      returnedGrossTotal += lineReturnGross;
+      sumProfitReversed += itemProfitReversed;
+      sumTaxReversed += itemTaxReversed;
+
+      customItem.quantity = Math.max(0, Math.round((availQty - cleanRetQty) * 10000) / 10000);
+      customItem.taxAmount = Math.max(0, Math.round((Number(customItem.taxAmount || 0) - itemTaxReversed) * 100) / 100);
+
+      returnedCustomItemsPayload.push({
+        name: customItem.name,
+        quantity: cleanRetQty,
+        price: unitPrice,
+        purchasePrice,
+        profitPercent,
+        profitAmount,
+        taxRate: Number(customItem.taxRate || customItem.gstRate || 0),
+        taxAmount: itemTaxReversed,
+        refundAmount: lineReturnGross,
+        profitReversed: itemProfitReversed,
+      });
+    }
+
+    // Remove fully returned items from active bill arrays
+    sale.items = sale.items.filter((i: any) => Number(i.quantity) > 0);
+    sale.customItems = saleCustomItems.filter((ci: any) => Number(ci.quantity) > 0);
+
+    const noItemsLeft = sale.items.length === 0 && sale.customItems.length === 0;
+    const hasAdditionalItems = Array.isArray(sale.additionalItems) && sale.additionalItems.length > 0;
+
+    if (sale.originalTotalAmount === undefined || sale.originalTotalAmount === null) {
+      sale.originalTotalAmount = Number(sale.totalAmount) || 0;
+    }
+
+    let totalReturnAmount = 0;
+    let totalProfitReversed = 0;
+    let totalTaxReversed = 0;
+    let discountAdj = 0;
+    let roundOffAdj = 0;
+
+    if (noItemsLeft && !hasAdditionalItems) {
+      // Exact full bill return — zeroes out residual round-off and special discount cleanly
+      totalReturnAmount = Number(sale.totalAmount) || 0;
+      totalProfitReversed = Number(sale.totalProfit) || 0;
+      totalTaxReversed = Number(sale.taxAmount) || 0;
+      discountAdj = Number(sale.specialDiscount) || 0;
+      roundOffAdj = Math.round((totalReturnAmount - returnedGrossTotal + discountAdj) * 100) / 100;
+
+      sale.totalAmount = 0;
+      sale.totalProfit = 0;
+      sale.taxAmount = 0;
+      sale.specialDiscount = 0;
+      sale.specialDiscountPercent = 0;
+      sale.roundOffAmount = 0;
+    } else {
+      const curSpecialDisc = Number(sale.specialDiscount) || 0;
+      if (curSpecialDisc > 0 && currentGrossItemsTotal > 0) {
+        discountAdj = noItemsLeft
+          ? curSpecialDisc
+          : Math.round((returnedGrossTotal / currentGrossItemsTotal) * curSpecialDisc * 100) / 100;
+        sale.specialDiscount = Math.max(0, Math.round((curSpecialDisc - discountAdj) * 100) / 100);
+      }
+
+      totalReturnAmount = Math.max(0, Math.round((returnedGrossTotal - discountAdj) * 100) / 100);
+      totalReturnAmount = Math.min(totalReturnAmount, Number(sale.totalAmount) || 0);
+      totalProfitReversed = Math.round(sumProfitReversed * 100) / 100;
+      totalTaxReversed = Math.round(sumTaxReversed * 100) / 100;
+
+      sale.totalAmount = Math.max(0, Math.round((Number(sale.totalAmount) - totalReturnAmount) * 100) / 100);
+      sale.totalProfit = Math.round((Number(sale.totalProfit) - totalProfitReversed) * 100) / 100;
+      sale.taxAmount = Math.max(0, Math.round((Number(sale.taxAmount || 0) - totalTaxReversed) * 100) / 100);
+    }
+
+    // 3. Generate unique Credit Note Number atomically
+    const updatedTenant = await Tenant.findByIdAndUpdate(
+      req.tenantId,
+      { $inc: { nextCreditNoteNumber: 1 } },
+      { session, new: true }
+    );
+    if (!updatedTenant) throw new Error("Unauthorized or Business not found");
+
+    let currentCNNum = updatedTenant.nextCreditNoteNumber || 1;
+    let creditNoteNumber = `CN-${currentCNNum}`;
+    let existingCN: any = await SaleReturn.findOne({ tenantId: req.tenantId, creditNoteNumber })
+      .session(session)
+      .select("_id")
+      .lean();
+
+    while (existingCN) {
+      currentCNNum++;
+      creditNoteNumber = `CN-${currentCNNum}`;
+      existingCN = await SaleReturn.findOne({ tenantId: req.tenantId, creditNoteNumber })
+        .session(session)
+        .select("_id")
+        .lean();
+    }
+
+    if (currentCNNum > (updatedTenant.nextCreditNoteNumber || 1)) {
+      await Tenant.findByIdAndUpdate(
+        req.tenantId,
+        { nextCreditNoteNumber: currentCNNum },
+        { session }
+      );
+    }
+
+    // Resolve customerId even on legacy phone/name-matched bills so ledger & refunds stay synced
+    let resolvedCustomerId: any = sale.customerId || null;
+    if (!resolvedCustomerId && sale.customerPhone && !isDummyPhone(sale.customerPhone)) {
+      const matchedCust = await Customer.findOne({
+        tenantId: req.tenantId,
+        phone: sale.customerPhone,
+      })
+        .session(session)
+        .select("_id")
+        .lean();
+      if (matchedCust) {
+        resolvedCustomerId = matchedCust._id;
+        sale.customerId = resolvedCustomerId;
+      }
+    } else if (
+      !resolvedCustomerId &&
+      sale.customerName &&
+      sale.customerName.trim().toLowerCase() !== "cash sale"
+    ) {
+      const matchedCust = await Customer.findOne({
+        tenantId: req.tenantId,
+        name: { $regex: new RegExp(`^${escapeRegex(sale.customerName.trim())}$`, "i") },
+        $or: [{ phone: "" }, { phone: { $exists: false } }, { phone: null }],
+      })
+        .session(session)
+        .select("_id")
+        .lean();
+      if (matchedCust) {
+        resolvedCustomerId = matchedCust._id;
+        sale.customerId = resolvedCustomerId;
+      }
+    }
+
+    // 4. Reconcile Payment, Balance Due & Customer Ledger
+    const prevBalanceDue = Math.max(0, Number(sale.balanceDue) || 0);
+    const prevAmountPaid = Math.max(0, Number(sale.amountPaid) || 0);
+    const prevDownPayment =
+      sale.downPayment !== undefined && sale.downPayment !== null
+        ? Math.max(0, Number(sale.downPayment))
+        : prevAmountPaid;
+
+    const dueReduced = Math.min(prevBalanceDue, totalReturnAmount);
+    const excessAfterDue = Math.max(0, Math.round((totalReturnAmount - dueReduced) * 100) / 100);
+
+    const newBalanceDue = Math.max(0, Math.round((prevBalanceDue - dueReduced) * 100) / 100);
+    const newAmountPaid = Math.max(0, Math.round((prevAmountPaid - excessAfterDue) * 100) / 100);
+    const newDownPayment = Math.min(prevDownPayment, newAmountPaid);
+
+    const postBillingPaid = Math.max(0, Math.round((prevAmountPaid - prevDownPayment) * 100) / 100);
+    const refundFromPostBilling = Math.min(excessAfterDue, postBillingPaid);
+    const refundFromDownPayment = Math.max(0, Math.round((excessAfterDue - refundFromPostBilling) * 100) / 100);
+
+    const finalReturnDate =
+      returnDate && !isNaN(new Date(returnDate).getTime()) ? new Date(returnDate) : new Date();
+
+    let cashRefunded = 0;
+    if (excessAfterDue > 0) {
+      if (refundMode === "credit_adjustment") {
+        if (!resolvedCustomerId) {
+          throw new Error(
+            "Customer account is required to keep refund as Advance Credit (Jama). Please choose Cash/UPI/Card refund."
+          );
+        }
+        if (refundFromDownPayment > 0) {
+          const creditRecord = new CustomerPayment({
+            tenantId: req.tenantId,
+            customerId: resolvedCustomerId,
+            amount: refundFromDownPayment,
+            paymentDate: finalReturnDate,
+            paymentMode: "cash",
+            notes: `Return credit (${creditNoteNumber}) against ${sale.invoiceNumber}`,
+          });
+          await creditRecord.save({ session });
+        }
+
+        // Apply freed/credited Jama towards any other oldest pending bills so To Collect & bill dues stay synced
+        const pendingOr: any[] = [{ customerId: resolvedCustomerId }];
+        if (sale.customerPhone && !isDummyPhone(sale.customerPhone)) {
+          pendingOr.push({
+            customerPhone: sale.customerPhone,
+            customerId: { $in: [null, undefined, resolvedCustomerId] },
+          });
+        } else if (sale.customerName && sale.customerName.trim().toLowerCase() !== "cash sale") {
+          pendingOr.push({
+            customerName: { $regex: new RegExp(`^${escapeRegex(sale.customerName.trim())}$`, "i") },
+            customerId: { $exists: false },
+            customerPhone: { $in: ["", null, undefined] },
+          });
+        }
+        const pendingSales = await Sale.find({
+          tenantId: req.tenantId,
+          _id: { $ne: sale._id },
+          status: { $in: ["pending", "partial"] },
+          $or: pendingOr,
+        })
+          .sort({ date: 1 })
+          .session(session);
+
+        let remainingCredit = excessAfterDue;
+        for (const pendingSale of pendingSales) {
+          if (remainingCredit <= 0) break;
+          const pendingDue = Math.round((Number(pendingSale.balanceDue) || 0) * 100) / 100;
+          if (pendingDue > 0) {
+            if (pendingSale.downPayment === undefined || pendingSale.downPayment === null) {
+              pendingSale.downPayment = Math.max(0, Number(pendingSale.amountPaid) || 0);
+            }
+            const applyAmt = Math.min(pendingDue, remainingCredit);
+            pendingSale.amountPaid = Math.round(((Number(pendingSale.amountPaid) || 0) + applyAmt) * 100) / 100;
+            pendingSale.balanceDue = Math.max(0, Math.round((pendingDue - applyAmt) * 100) / 100);
+            remainingCredit = Math.round((remainingCredit - applyAmt) * 100) / 100;
+            pendingSale.status = pendingSale.balanceDue <= 0 ? "paid" : "partial";
+            await pendingSale.save({ session });
+          }
+        }
+      } else {
+        cashRefunded = excessAfterDue;
+        if (refundFromPostBilling > 0 && resolvedCustomerId) {
+          const refundAdjustmentRecord = new CustomerPayment({
+            tenantId: req.tenantId,
+            customerId: resolvedCustomerId,
+            amount: -refundFromPostBilling,
+            paymentDate: finalReturnDate,
+            paymentMode: refundMode,
+            notes: `Refund paid for Return ${creditNoteNumber} (${sale.invoiceNumber})`,
+          });
+          await refundAdjustmentRecord.save({ session });
+        }
+      }
+    }
+
+    sale.balanceDue = newBalanceDue;
+    sale.amountPaid = newAmountPaid;
+    sale.downPayment = newDownPayment;
+    sale.returnedAmount = Math.round(((Number(sale.returnedAmount) || 0) + totalReturnAmount) * 100) / 100;
+
+    if (noItemsLeft && !hasAdditionalItems) {
+      sale.returnStatus = "full";
+      sale.status = "returned";
+    } else {
+      sale.returnStatus = "partial";
+      if (newBalanceDue <= 0) {
+        sale.status = "paid";
+      } else if (newAmountPaid > 0) {
+        sale.status = "partial";
+      } else {
+        sale.status = "pending";
+      }
+    }
+
+    if (bulkOperations.length > 0) {
+      await Product.bulkWrite(bulkOperations, { session });
+    }
+
+    const saleReturn = new SaleReturn({
+      tenantId: req.tenantId,
+      saleId: sale._id,
+      invoiceNumber: sale.invoiceNumber,
+      creditNoteNumber,
+      customerId: resolvedCustomerId || undefined,
+      customerName: sale.customerName,
+      customerPhone: sale.customerPhone,
+      createdBy: req.user?._id,
+      items: returnedItemsPayload,
+      customItems: returnedCustomItemsPayload,
+      totalReturnAmount,
+      discountAdjustment: discountAdj,
+      roundOffAdjustment: roundOffAdj,
+      totalProfitReversed,
+      totalTaxReversed,
+      dueReduced,
+      cashRefunded,
+      refundMode,
+      reason,
+      returnDate: finalReturnDate,
+    });
+
+    await sale.save({ session });
+    await saleReturn.save({ session });
+
+    await session.commitTransaction();
+
+    const populatedSale = await Sale.findById(sale._id)
+      .populate("items.productId", "name unit mrp purchasePrice hasSubUnit subUnitName subUnitValue subUnitMrp subUnitPurchasePrice subUnitSalePrice")
+      .populate("createdBy", "name role");
+
+    res.status(201).json({
+      message: `Return processed successfully (${creditNoteNumber})`,
+      saleReturn,
+      sale: populatedSale,
+    });
+  } catch (err: any) {
+    await session.abortTransaction();
+    res.status(400).json({ message: err.message });
+  } finally {
+    session.endSession();
+  }
+};
+
+// @desc    Get all sales returns (Credit Notes)
+// @route   GET /api/transactions/returns
+export const getSaleReturns = async (req: AuthRequest, res: Response) => {
+  try {
+    const tenantId = new mongoose.Types.ObjectId(req.tenantId as string);
+    const { saleId, search } = req.query;
+
+    const query: any = { tenantId };
+    if (saleId) {
+      if (!mongoose.Types.ObjectId.isValid(saleId as string)) {
+        return res.status(400).json({ message: "Invalid sale ID" });
+      }
+      query.saleId = new mongoose.Types.ObjectId(saleId as string);
+    }
+    if (search && typeof search === "string" && search.trim()) {
+      const escaped = escapeRegex(search.trim());
+      query.$or = [
+        { creditNoteNumber: { $regex: escaped, $options: "i" } },
+        { invoiceNumber: { $regex: escaped, $options: "i" } },
+        { customerName: { $regex: escaped, $options: "i" } },
+        { customerPhone: { $regex: escaped, $options: "i" } },
+      ];
+    }
+
+    const returns = await SaleReturn.find(query)
+      .populate("createdBy", "name role")
+      .sort({ createdAt: -1 })
+      .limit(200)
+      .lean();
+
+    res.status(200).json(returns);
+  } catch (err: any) {
+    res.status(500).json({ message: err.message });
   }
 };
 

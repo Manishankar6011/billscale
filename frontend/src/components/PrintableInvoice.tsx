@@ -282,10 +282,21 @@ const PrintableInvoice: React.FC<PrintableInvoiceProps> = ({
                         </div>
                     );
                 })()}
+                {sale.returnStatus === 'partial' && (sale.returnedAmount || 0) > 0 && (
+                    <div className="flex justify-between items-center text-[11px] font-bold text-purple-700 py-0.5">
+                        <span>Returned Value:</span>
+                        <span>-₹{Number(sale.returnedAmount).toFixed(2)}</span>
+                    </div>
+                )}
                 <div className="flex justify-between items-center text-[16px] font-black border-y-2 border-black py-2 my-1">
                     <span>GRAND TOTAL:</span>
                     <span>₹{(sale.totalAmount || 0).toLocaleString()}</span>
                 </div>
+                {sale.status === 'returned' && (
+                    <div className="text-center border-2 border-black py-1 my-1 text-[11px] font-black uppercase tracking-wider">
+                        FULLY RETURNED (Orig: ₹{(sale.originalTotalAmount || sale.returnedAmount || 0).toLocaleString()})
+                    </div>
+                )}
 
                 {/* Balance & Payment Details */}
                 {(sale.amountPaid !== undefined && sale.amountPaid < sale.totalAmount) && (

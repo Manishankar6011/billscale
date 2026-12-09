@@ -207,11 +207,28 @@ export const generateInvoice = async (
             finalY += 6;
         }
 
+        if (sale.returnStatus === 'partial' && (sale.returnedAmount || 0) > 0) {
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9);
+            doc.setTextColor(126, 34, 206); // purple-700
+            doc.text(`Partial Return Applied: -Rs.${Number(sale.returnedAmount).toFixed(2)}`, pageWidth - 20, finalY, { align: 'right' });
+            doc.setTextColor(0, 0, 0);
+            finalY += 6;
+        }
+
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(12);
         doc.text(`Grand Total: Rs.${(sale.totalAmount || 0).toFixed(2)}`, pageWidth - 20, finalY, { align: 'right' });
 
-        if (sale.amountPaid !== undefined && sale.amountPaid < sale.totalAmount) {
+        if (sale.status === 'returned') {
+            finalY += 7;
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(126, 34, 206);
+            const orig = Number(sale.originalTotalAmount || sale.returnedAmount || 0).toFixed(2);
+            doc.text(`Status: FULLY RETURNED (Original: Rs.${orig})`, pageWidth - 20, finalY, { align: 'right' });
+            doc.setTextColor(0, 0, 0);
+        } else if (sale.amountPaid !== undefined && sale.amountPaid < sale.totalAmount) {
             finalY += 7;
             doc.setFontSize(10);
             doc.setFont('helvetica', 'normal');

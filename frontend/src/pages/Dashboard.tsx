@@ -227,6 +227,8 @@ const ActivityItem = ({ activity, onClick }: any) => {
           className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all ${
             activity.status === "paid"
               ? "bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white"
+              : activity.status === "returned"
+              ? "bg-purple-50 text-purple-600 group-hover:bg-purple-600 group-hover:text-white"
               : "bg-amber-50 text-amber-600 group-hover:bg-amber-600 group-hover:text-white"
           }`}
         >
@@ -539,6 +541,8 @@ const Dashboard = () => {
                       className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase ring-1 ${
                         selectedSale.status === "paid"
                           ? "bg-emerald-50 text-emerald-600 ring-emerald-100"
+                          : selectedSale.status === "returned"
+                          ? "bg-purple-50 text-purple-600 ring-purple-100"
                           : "bg-amber-50 text-amber-600 ring-amber-100"
                       }`}
                     >

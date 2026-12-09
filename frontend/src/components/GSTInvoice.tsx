@@ -134,7 +134,7 @@ const GSTInvoice: React.FC<GSTInvoiceProps> = ({
       <div className="border border-black flex flex-col">
         {/* Header Title */}
         <div className="text-center py-1 font-bold text-sm border-b border-black uppercase tracking-widest">
-          Tax Invoice
+          Tax Invoice{sale.status === "returned" ? " (FULLY RETURNED)" : sale.returnStatus === "partial" ? " (PARTIAL RETURN)" : ""}
         </div>
 
         {/* Top Section: Seller & Invoice Details */}

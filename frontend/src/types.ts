@@ -169,6 +169,7 @@ export interface PaginatedSalesResponse {
     totalRoundOff: number;
     paidCount: number;
     pendingCount: number;
+    returnedCount?: number;
   };
 }
 
@@ -194,6 +195,52 @@ export interface Customer {
   totalDue?: number;
   totalAmount?: number;
   totalPaid?: number;
+}
+
+export interface SaleReturn {
+  _id: string;
+  saleId: string;
+  invoiceNumber: string;
+  creditNoteNumber: string;
+  customerId?: string;
+  customerName: string;
+  customerPhone?: string;
+  createdBy?: string | { _id: string; name: string; role?: string };
+  items: {
+    productId: string;
+    productName?: string;
+    quantity: number;
+    unit: string;
+    conversionFactor: number;
+    sellingPrice: number;
+    purchasePriceAtTime?: number;
+    mrpAtTime?: number;
+    taxRate?: number;
+    taxAmount?: number;
+    refundAmount: number;
+    profitReversed: number;
+  }[];
+  customItems?: {
+    name: string;
+    quantity: number;
+    price: number;
+    purchasePrice?: number;
+    taxRate?: number;
+    taxAmount?: number;
+    refundAmount: number;
+    profitReversed: number;
+  }[];
+  totalReturnAmount: number;
+  discountAdjustment?: number;
+  roundOffAdjustment?: number;
+  totalProfitReversed: number;
+  totalTaxReversed: number;
+  dueReduced: number;
+  cashRefunded: number;
+  refundMode: "cash" | "upi" | "card" | "bank_transfer" | "credit_adjustment";
+  reason?: string;
+  returnDate: string;
+  createdAt: string;
 }
 
 export interface Staff {
@@ -241,7 +288,10 @@ export interface Sale {
   specialDiscountPercent?: number;
   specialDiscountLabel?: string;
   paymentMode: "cash" | "credit";
-  status: "paid" | "pending" | "partial";
+  status: "paid" | "pending" | "partial" | "returned";
+  returnStatus?: "none" | "partial" | "full";
+  returnedAmount?: number;
+  originalTotalAmount?: number;
   additionalItems?: { name: string; price: number; profitPercent?: number; mrp?: number; purchasePrice?: number; profitAmount?: number }[];
   customItems?: { name: string; price: number; quantity: number; profitPercent?: number; mrp?: number; purchasePrice?: number; profitAmount?: number; taxRate?: number; taxAmount?: number; gstRate?: number; hsnCode?: string; isTaxInclusive?: boolean; basePrice?: number }[];
   invoiceNumber: string;

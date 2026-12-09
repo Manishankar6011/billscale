@@ -58,6 +58,10 @@ const tenantSchema: Schema = new mongoose.Schema({
         type: Number,
         default: 1
     },
+    nextCreditNoteNumber: {
+        type: Number,
+        default: 1
+    },
     upiId: {
         type: String,
         trim: true,

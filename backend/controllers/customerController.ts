@@ -4,6 +4,7 @@ import { AuthRequest } from '../middleware/auth';
 import Customer from '../models/Customer';
 import CustomerPayment from '../models/CustomerPayment';
 import Sale from '../models/Sale';
+import SaleReturn from '../models/SaleReturn';
 
 export const escapeRegex = (text: string) => text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
 
@@ -460,6 +461,20 @@ export const getCustomerLedger = async (req: AuthRequest, res: Response) => {
             .sort({ date: 1 })
             .lean();
 
+        const saleIds = sales.map(s => s._id);
+        const saleReturns = saleIds.length > 0
+            ? await SaleReturn.find({ tenantId, saleId: { $in: saleIds } })
+                .select('saleId creditNoteNumber totalReturnAmount dueReduced cashRefunded refundMode reason returnDate items customItems')
+                .sort({ returnDate: 1 })
+                .lean()
+            : [];
+        const returnsBySaleId = new Map<string, any[]>();
+        saleReturns.forEach(sr => {
+            const sid = sr.saleId.toString();
+            if (!returnsBySaleId.has(sid)) returnsBySaleId.set(sid, []);
+            returnsBySaleId.get(sid)!.push(sr);
+        });
+
         // Fetch payments
         const payments = await CustomerPayment.find({ tenantId, customerId }).sort({ paymentDate: 1 }).lean();
 
@@ -525,7 +540,11 @@ export const getCustomerLedger = async (req: AuthRequest, res: Response) => {
                 invoiceNumber: s.invoiceNumber,
                 paymentMode: s.paymentMode,
                 items: billItems,
-                status: s.status
+                status: s.status,
+                returnStatus: (s as any).returnStatus,
+                returnedAmount: (s as any).returnedAmount,
+                originalTotalAmount: (s as any).originalTotalAmount,
+                returns: returnsBySaleId.get(s._id.toString()) || []
             };
         });
 
@@ -823,6 +842,10 @@ export const getCustomerReport = async (req: AuthRequest, res: Response) => {
                     paid: dp,
                     due: s.totalAmount - dp,
                     invoiceNumber: s.invoiceNumber,
+                    status: s.status,
+                    returnStatus: (s as any).returnStatus,
+                    returnedAmount: (s as any).returnedAmount,
+                    originalTotalAmount: (s as any).originalTotalAmount,
                     items: (s.items || []).map((i: any) => ({
                         name: i.productId?.name || i.name || 'Unknown Item',
                         quantity: i.quantity,
