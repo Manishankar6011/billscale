@@ -45,6 +45,8 @@ import {
   Zap,
   ChevronDown,
   Lock,
+  RotateCcw,
+  FileText,
 } from "lucide-react";
 import BarcodeScanner from "../components/BarcodeScanner";
 import CustomerSearch from "../components/CustomerSearch";
@@ -52,6 +54,7 @@ import axios from "axios";
 import { buildWhatsAppBillMessage, getWhatsAppShareUrl } from "../utils/whatsapp";
 import type {
   Sale,
+  SaleReturn,
   Product,
   Customer,
   PaginatedResponse,
@@ -203,7 +206,7 @@ const Sales = () => {
   const [timeRange, setTimeRange] = useState("all");
   const [showRangeMenu, setShowRangeMenu] = useState(false);
   const [showProfitRangeMenu, setShowProfitRangeMenu] = useState(false);
-  const [filterStatus, setFilterStatus] = useState<"all" | "paid" | "unpaid">("all");
+  const [filterStatus, setFilterStatus] = useState<"all" | "paid" | "unpaid" | "returned">("all");
 
   const handleRangeSelect = (range: string) => {
     const today = new Date();
@@ -737,6 +740,24 @@ const Sales = () => {
     null,
   );
 
+  // Sales Return / Credit Note State
+  const [returnModalSale, setReturnModalSale] = useState<Sale | null>(null);
+  const [returnItemQtys, setReturnItemQtys] = useState<Record<number, string>>({});
+  const [returnCustomQtys, setReturnCustomQtys] = useState<Record<number, string>>({});
+  const [returnRefundMode, setReturnRefundMode] = useState<
+    "cash" | "upi" | "card" | "bank_transfer" | "credit_adjustment"
+  >("cash");
+  const [returnReason, setReturnReason] = useState("");
+  const [isCreditNotesModalOpen, setIsCreditNotesModalOpen] = useState(false);
+  const [creditNoteSearch, setCreditNoteSearch] = useState("");
+  const [debouncedCreditNoteSearch, setDebouncedCreditNoteSearch] = useState("");
+  const [activeCreditNote, setActiveCreditNote] = useState<SaleReturn | null>(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedCreditNoteSearch(creditNoteSearch), 300);
+    return () => clearTimeout(timer);
+  }, [creditNoteSearch]);
+
   // Ensure date resets to today when opening modal for a new sale
   useEffect(() => {
     if (isModalOpen && !selectedSaleForEdit) {
@@ -1075,6 +1096,317 @@ const Sales = () => {
       showToast(err.response?.data?.message || "Error deleting sale", "error");
     },
   });
+
+  // Fetch Credit Notes / Returns (loaded when Credit Notes modal or Return modal is open)
+  const { data: saleReturnsList = [], isLoading: isLoadingReturns } = useQuery<SaleReturn[]>({
+    queryKey: [
+      "sale-returns",
+      isCreditNotesModalOpen ? "history" : returnModalSale?._id || "none",
+      isCreditNotesModalOpen ? debouncedCreditNoteSearch : "",
+    ],
+    queryFn: async () => {
+      const params: any = {};
+      if (returnModalSale?._id && !isCreditNotesModalOpen) {
+        params.saleId = returnModalSale._id;
+      }
+      if (isCreditNotesModalOpen && debouncedCreditNoteSearch.trim()) {
+        params.search = debouncedCreditNoteSearch.trim();
+      }
+      const res = await axios.get<SaleReturn[]>("/api/transactions/returns", {
+        params,
+        headers: { Authorization: `Bearer ${user?.token}` },
+      });
+      return res.data;
+    },
+    enabled: Boolean(user?.token) && (isCreditNotesModalOpen || Boolean(returnModalSale?._id)),
+  });
+
+  const processReturnMutation = useMutation({
+    mutationFn: async (payload: {
+      saleId: string;
+      items: { index: number; productId: string; unit: string; productName: string; quantity: number }[];
+      customItems: { index: number; name: string; quantity: number }[];
+      refundMode: "cash" | "upi" | "card" | "bank_transfer" | "credit_adjustment";
+      reason: string;
+    }) => {
+      const res = await axios.post(
+        `/api/transactions/sales/${payload.saleId}/return`,
+        {
+          items: payload.items,
+          customItems: payload.customItems,
+          refundMode: payload.refundMode,
+          reason: payload.reason,
+        },
+        {
+          headers: { Authorization: `Bearer ${user?.token}` },
+        }
+      );
+      return res.data;
+    },
+    onSuccess: (data) => {
+      showToast(data?.message || "Sales return processed successfully", "success");
+      queryClient.invalidateQueries({ queryKey: ["sales"] });
+      queryClient.invalidateQueries({ queryKey: ["sale-returns"] });
+      queryClient.invalidateQueries({ queryKey: ["inventory"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["quick-catalog"] });
+      queryClient.invalidateQueries({ queryKey: ["customers"] });
+      queryClient.invalidateQueries({ queryKey: ["customer-ledger"] });
+      queryClient.invalidateQueries({ queryKey: ["gstr1"] });
+      queryClient.invalidateQueries({ queryKey: ["gstr3b"] });
+      queryClient.invalidateQueries({ queryKey: ["fastest-selling"] });
+      queryClient.invalidateQueries({ queryKey: ["heatmap"] });
+      queryClient.invalidateQueries({ queryKey: ["hourly"] });
+      setReturnModalSale(null);
+      setReturnItemQtys({});
+      setReturnCustomQtys({});
+      setReturnReason("");
+      if (data?.saleReturn) {
+        setActiveCreditNote(data.saleReturn);
+      }
+    },
+    onError: (err: any) => {
+      showToast(err.response?.data?.message || "Error processing return", "error");
+    },
+  });
+
+  const openReturnModal = (sale: Sale) => {
+    setReturnModalSale(sale);
+    setReturnItemQtys({});
+    setReturnCustomQtys({});
+    setReturnReason("");
+    setReturnRefundMode("cash");
+  };
+
+  const handleSelectAllReturnItems = () => {
+    if (!returnModalSale) return;
+    const allItems: Record<number, string> = {};
+    (returnModalSale.items || []).forEach((item, idx) => {
+      if (Number(item.quantity) > 0) {
+        allItems[idx] = String(item.quantity);
+      }
+    });
+    const allCustom: Record<number, string> = {};
+    (returnModalSale.customItems || []).forEach((ci, idx) => {
+      if (Number(ci.quantity) > 0) {
+        allCustom[idx] = String(ci.quantity);
+      }
+    });
+    setReturnItemQtys(allItems);
+    setReturnCustomQtys(allCustom);
+  };
+
+  const handleClearReturnItems = () => {
+    setReturnItemQtys({});
+    setReturnCustomQtys({});
+  };
+
+  const returnCalc = useMemo(() => {
+    if (!returnModalSale) {
+      return {
+        grossReturn: 0,
+        discountAdj: 0,
+        netReturn: 0,
+        dueReduced: 0,
+        excessAfterDue: 0,
+        isFullProductReturn: false,
+        hasSelection: false,
+      };
+    }
+    const items = returnModalSale.items || [];
+    const cItems = returnModalSale.customItems || [];
+
+    let currentGrossItemsTotal = 0;
+    let grossReturn = 0;
+    let allItemsSelected = true;
+    let hasSelection = false;
+
+    items.forEach((item, idx) => {
+      const qty = Number(item.quantity) || 0;
+      const price = Number(item.sellingPrice) || 0;
+      currentGrossItemsTotal += qty * price;
+      const retQty = Math.min(qty, Math.max(0, Number(returnItemQtys[idx]) || 0));
+      if (retQty > 0) hasSelection = true;
+      if (retQty < qty - 1e-6) allItemsSelected = false;
+      grossReturn += retQty * price;
+    });
+
+    cItems.forEach((ci, idx) => {
+      const qty = Number(ci.quantity) || 0;
+      const price = Number(ci.price) || 0;
+      currentGrossItemsTotal += qty * price;
+      const retQty = Math.min(qty, Math.max(0, Number(returnCustomQtys[idx]) || 0));
+      if (retQty > 0) hasSelection = true;
+      if (retQty < qty - 1e-6) allItemsSelected = false;
+      grossReturn += retQty * price;
+    });
+
+    const hasAdditional = Array.isArray(returnModalSale.additionalItems) && returnModalSale.additionalItems.length > 0;
+    const isFullBillReturn = allItemsSelected && hasSelection && !hasAdditional;
+
+    let netReturn = 0;
+    let discountAdj = 0;
+    if (isFullBillReturn) {
+      netReturn = Number(returnModalSale.totalAmount) || 0;
+      discountAdj = Number(returnModalSale.specialDiscount) || 0;
+    } else {
+      const curSpecDisc = Number(returnModalSale.specialDiscount) || 0;
+      if (curSpecDisc > 0 && currentGrossItemsTotal > 0) {
+        discountAdj = allItemsSelected
+          ? curSpecDisc
+          : Math.round((grossReturn / currentGrossItemsTotal) * curSpecDisc * 100) / 100;
+      }
+      netReturn = Math.max(0, Math.round((grossReturn - discountAdj) * 100) / 100);
+      netReturn = Math.min(netReturn, Number(returnModalSale.totalAmount) || 0);
+    }
+
+    const curDue = Math.max(0, Number(returnModalSale.balanceDue) || 0);
+    const dueReduced = Math.min(curDue, netReturn);
+    const excessAfterDue = Math.max(0, Math.round((netReturn - dueReduced) * 100) / 100);
+
+    return {
+      grossReturn: Math.round(grossReturn * 100) / 100,
+      discountAdj,
+      netReturn,
+      dueReduced,
+      excessAfterDue,
+      isFullProductReturn: isFullBillReturn,
+      hasSelection,
+    };
+  }, [returnModalSale, returnItemQtys, returnCustomQtys]);
+
+  const handleConfirmReturn = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!returnModalSale?._id || !returnCalc.hasSelection) return;
+
+    const itemsPayload: {
+      index: number;
+      productId: string;
+      unit: string;
+      productName: string;
+      quantity: number;
+    }[] = [];
+
+    (returnModalSale.items || []).forEach((item, idx) => {
+      const retQty = Math.min(Number(item.quantity) || 0, Math.max(0, Number(returnItemQtys[idx]) || 0));
+      if (retQty > 0) {
+        const prodId =
+          item.productId && typeof item.productId === "object"
+            ? (item.productId as any)?._id
+            : item.productId || "";
+        const prodName =
+          item.productId && typeof item.productId === "object"
+            ? (item.productId as any)?.name || "Product"
+            : "Product";
+        itemsPayload.push({
+          index: idx,
+          productId: prodId,
+          unit: item.unit,
+          productName: prodName,
+          quantity: retQty,
+        });
+      }
+    });
+
+    const customPayload: { index: number; name: string; quantity: number }[] = [];
+    (returnModalSale.customItems || []).forEach((ci, idx) => {
+      const retQty = Math.min(Number(ci.quantity) || 0, Math.max(0, Number(returnCustomQtys[idx]) || 0));
+      if (retQty > 0) {
+        customPayload.push({
+          index: idx,
+          name: ci.name,
+          quantity: retQty,
+        });
+      }
+    });
+
+    processReturnMutation.mutate({
+      saleId: returnModalSale._id,
+      items: itemsPayload,
+      customItems: customPayload,
+      refundMode: returnRefundMode,
+      reason: returnReason.trim(),
+    });
+  };
+
+  const downloadCreditNotePDF = (cn: SaleReturn) => {
+    const doc = new jsPDF();
+    doc.setFontSize(18);
+    doc.text("CREDIT NOTE / SALES RETURN", 14, 18);
+    doc.setFontSize(11);
+    doc.text(`${user?.companyName || "Business"}`, 14, 26);
+    doc.setFontSize(9);
+    doc.text(`Credit Note #: ${cn.creditNoteNumber}`, 14, 34);
+    doc.text(`Original Invoice #: ${cn.invoiceNumber}`, 14, 39);
+    doc.text(`Return Date: ${format(new Date(cn.returnDate || cn.createdAt), "dd MMM yyyy hh:mm a")}`, 14, 44);
+    doc.text(`Customer: ${cn.customerName}${cn.customerPhone ? ` (${cn.customerPhone})` : ""}`, 14, 49);
+
+    let tableStartY = 55;
+    if (cn.reason) {
+      const reasonLines = doc.splitTextToSize(`Reason: ${cn.reason}`, 180);
+      doc.text(reasonLines, 14, 54);
+      tableStartY = 54 + reasonLines.length * 4.5 + 2;
+    }
+
+    const tableRows = [
+      ...(cn.items || []).map((i) => [
+        i.productName || "Product",
+        `${i.quantity} ${i.unit}`,
+        `Rs.${Number(i.sellingPrice).toFixed(2)}`,
+        `Rs.${Number(i.refundAmount).toFixed(2)}`,
+      ]),
+      ...(cn.customItems || []).map((ci) => [
+        `${ci.name} (Direct)`,
+        `${ci.quantity}`,
+        `Rs.${Number(ci.price).toFixed(2)}`,
+        `Rs.${Number(ci.refundAmount).toFixed(2)}`,
+      ]),
+    ];
+
+    autoTable(doc, {
+      head: [["Item", "Returned Qty", "Rate", "Amount"]],
+      body: tableRows,
+      startY: tableStartY,
+    });
+
+    let summaryY = ((doc as any).lastAutoTable?.finalY || 95) + 10;
+    doc.setFontSize(10);
+    const grossSum =
+      (cn.items || []).reduce((s, i) => s + Number(i.refundAmount || 0), 0) +
+      (cn.customItems || []).reduce((s, ci) => s + Number(ci.refundAmount || 0), 0);
+    const discAdj = Number(cn.discountAdjustment || 0);
+    const rOffAdj = Number(cn.roundOffAdjustment || 0);
+
+    if (discAdj > 0 || Math.abs(rOffAdj) > 0.001) {
+      doc.text(`Gross Returned Items: Rs.${grossSum.toFixed(2)}`, 14, summaryY);
+      summaryY += 6;
+      if (discAdj > 0) {
+        doc.text(`Less Special Discount Adjusted: -Rs.${discAdj.toFixed(2)}`, 14, summaryY);
+        summaryY += 6;
+      }
+      if (Math.abs(rOffAdj) > 0.001) {
+        doc.text(
+          `Round-Off Adjusted: ${rOffAdj >= 0 ? "+" : "-"}Rs.${Math.abs(rOffAdj).toFixed(2)}`,
+          14,
+          summaryY
+        );
+        summaryY += 6;
+      }
+    }
+
+    doc.text(`Total Return Value: Rs.${Number(cn.totalReturnAmount).toFixed(2)}`, 14, summaryY);
+    summaryY += 6;
+    doc.text(`Pending Due Reduced: Rs.${Number(cn.dueReduced || 0).toFixed(2)}`, 14, summaryY);
+    summaryY += 6;
+    const refundLabel =
+      cn.refundMode === "credit_adjustment"
+        ? `Credited to Customer Account (Jama): Rs.${Math.max(0, Number(cn.totalReturnAmount) - Number(cn.dueReduced || 0)).toFixed(2)}`
+        : `Refunded (${cn.refundMode.toUpperCase()}): Rs.${Number(cn.cashRefunded || 0).toFixed(2)}`;
+    doc.text(refundLabel, 14, summaryY);
+
+    doc.save(`CreditNote_${cn.creditNoteNumber}.pdf`);
+    showToast(`Downloaded ${cn.creditNoteNumber}.pdf`, "success");
+  };
 
   const createCustomerMutation = useMutation({
     mutationFn: async (data: Partial<Customer>) => {
@@ -2156,7 +2488,13 @@ const Sales = () => {
             </h1>
             <p className="text-slate-500">{t("billing.sale_subtitle")}</p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              onClick={() => setIsCreditNotesModalOpen(true)}
+              className="flex items-center gap-2 px-4 py-2.5 bg-purple-50 border border-purple-200 rounded-2xl text-sm font-bold text-purple-700 hover:bg-purple-100 transition-all shadow-sm"
+            >
+              <RotateCcw size={16} /> Credit Notes
+            </button>
             <button
               onClick={exportPDF}
               className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 hover:bg-primary-50 hover:border-primary-200 hover:text-primary-600 transition-all shadow-sm"
@@ -2242,11 +2580,12 @@ const Sales = () => {
         </div>
 
         {/* Status Filter Tabs */}
-        <div className="flex items-center gap-2 p-1.5 bg-slate-100/50 rounded-2xl w-fit">
+        <div className="flex flex-wrap items-center gap-2 p-1.5 bg-slate-100/50 rounded-2xl w-fit">
           {[
             { id: "all", label: "All Invoices" },
             { id: "paid", label: "Paid Only" },
             { id: "unpaid", label: "Unpaid / Pending" },
+            { id: "returned", label: `Returned${salesSummary.returnedCount ? ` (${salesSummary.returnedCount})` : ""}` },
           ].map((status) => (
             <button
               key={status.id}
@@ -2546,13 +2885,13 @@ const Sales = () => {
                     additionalChargesProfit -
                     (sale.roundOffAmount || 0) -
                     totalCost;
+                  const netItemSale =
+                    (sale.totalAmount || 0) -
+                    additionalChargesTotal -
+                    (sale.roundOffAmount || 0);
                   const profitPerc =
-                    (sale.totalAmount || 0) > 0
-                      ? (profit /
-                          (sale.totalAmount -
-                            additionalChargesTotal -
-                            (sale.roundOffAmount || 0))) *
-                        100
+                    netItemSale > 0
+                      ? (profit / netItemSale) * 100
                       : 0;
                   return (
                     <tr
@@ -2564,6 +2903,9 @@ const Sales = () => {
                         {(() => {
                           const hasInv = sale.items && sale.items.length > 0;
                           const hasDir = (sale.customItems && sale.customItems.length > 0) || (sale.additionalItems && sale.additionalItems.length > 0);
+                          if (!hasInv && !hasDir && sale.status === 'returned') {
+                            return <span className="px-2.5 py-1 bg-purple-50 text-purple-700 border border-purple-200 rounded-full text-[10px] font-black uppercase">↩️ Returned</span>;
+                          }
                           if (hasInv && hasDir) {
                             return <span className="px-2.5 py-1 bg-purple-50 text-purple-700 border border-purple-100 rounded-full text-[10px] font-black uppercase">🔀 Mixed</span>;
                           }
@@ -2580,18 +2922,34 @@ const Sales = () => {
                         <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-0.5">
                           {sale.invoiceNumber}
                         </p>
-                        <div className="mt-2 text-[8px] font-black uppercase tracking-[0.2em] inline-block px-2 py-0.5 rounded-md border">
-                          {sale.status === "paid" ? (
-                            <span className="text-emerald-600 bg-emerald-50 border-emerald-100">
-                              {t("billing.paid")}
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                          <span className="text-[8px] font-black uppercase tracking-[0.2em] inline-block px-2 py-0.5 rounded-md border">
+                            {sale.status === "paid" ? (
+                              <span className="text-emerald-600 bg-emerald-50 border-emerald-100">
+                                {t("billing.paid")}
+                              </span>
+                            ) : sale.status === "partial" ? (
+                              <span className="text-amber-600 bg-amber-50 border-amber-100">
+                                {t("billing.partial")}
+                              </span>
+                            ) : sale.status === "returned" ? (
+                              <span className="text-purple-700 bg-purple-50 border-purple-200">
+                                RETURNED
+                              </span>
+                            ) : (
+                              <span className="text-rose-600 bg-rose-50 border-rose-100">
+                                {t("billing.pending")}
+                              </span>
+                            )}
+                          </span>
+                          {sale.returnStatus === "partial" && (
+                            <span className="text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200">
+                              Partial Return (-₹{(sale.returnedAmount || 0).toLocaleString()})
                             </span>
-                          ) : sale.status === "partial" ? (
-                            <span className="text-amber-600 bg-amber-50 border-amber-100">
-                              {t("billing.partial")}
-                            </span>
-                          ) : (
-                            <span className="text-rose-600 bg-rose-50 border-rose-100">
-                              {t("billing.pending")}
+                          )}
+                          {sale.status === "returned" && (sale.returnedAmount || 0) > 0 && (
+                            <span className="text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">
+                              Orig: ₹{(sale.originalTotalAmount || sale.returnedAmount || 0).toLocaleString()}
                             </span>
                           )}
                         </div>
@@ -2709,7 +3067,22 @@ const Sales = () => {
                       </td>
                       <td className="px-6 py-4 text-right">
                         <div className="flex items-center justify-end gap-2">
-                          {can('sales', 'edit') && (
+                          {can('sales', 'edit') &&
+                            sale.status !== 'returned' &&
+                            sale.returnStatus !== 'full' &&
+                            ((sale.items?.length || 0) > 0 || (sale.customItems?.length || 0) > 0) && (
+                              <button
+                                onClick={() => openReturnModal(sale)}
+                                className="group relative p-2.5 bg-purple-50 text-purple-600 hover:bg-purple-600 hover:text-white rounded-xl transition-all shadow-sm active:scale-95"
+                                title="Return Items / Credit Note"
+                              >
+                                <RotateCcw size={16} />
+                                <span className="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+                                  Return Items
+                                </span>
+                              </button>
+                            )}
+                          {can('sales', 'edit') && (!sale.returnStatus || sale.returnStatus === 'none') && (
                             <button
                               onClick={() => handleEdit(sale)}
                               className="group relative p-2.5 bg-amber-50 text-amber-600 hover:bg-amber-600 hover:text-white rounded-xl transition-all shadow-sm active:scale-95"
@@ -2721,7 +3094,9 @@ const Sales = () => {
                               </span>
                             </button>
                           )}
-                          {can('sales', 'delete') && (
+                          {can('sales', 'delete') &&
+                            sale.status !== 'returned' &&
+                            (!sale.returnStatus || sale.returnStatus === 'none') && (
                             <button
                               onClick={() => handleDelete(sale._id!)}
                               className="group relative p-2.5 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white rounded-xl transition-all shadow-sm active:scale-95"
@@ -4485,16 +4860,34 @@ const Sales = () => {
                 </div>
 
                 <div className="grid grid-cols-1 gap-4">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      handleEdit(printData);
-                      setPrintData(null);
-                    }}
-                    className="w-full py-4 bg-amber-50 text-amber-600 rounded-[1.5rem] font-black uppercase tracking-widest text-xs hover:bg-amber-100 transition-all flex items-center justify-center gap-3 border border-amber-200 shadow-sm"
-                  >
-                    <Edit size={18} /> {t("common.edit")} Bill
-                  </button>
+                  {can('sales', 'edit') &&
+                    printData.status !== 'returned' &&
+                    printData.returnStatus !== 'full' &&
+                    ((printData.items?.length || 0) > 0 || (printData.customItems?.length || 0) > 0) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const target = printData;
+                          setPrintData(null);
+                          openReturnModal(target);
+                        }}
+                        className="w-full py-4 bg-purple-50 text-purple-700 rounded-[1.5rem] font-black uppercase tracking-widest text-xs hover:bg-purple-100 transition-all flex items-center justify-center gap-3 border border-purple-200 shadow-sm"
+                      >
+                        <RotateCcw size={18} /> Return Items / Credit Note
+                      </button>
+                    )}
+                  {can('sales', 'edit') && (!printData.returnStatus || printData.returnStatus === 'none') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleEdit(printData);
+                        setPrintData(null);
+                      }}
+                      className="w-full py-4 bg-amber-50 text-amber-600 rounded-[1.5rem] font-black uppercase tracking-widest text-xs hover:bg-amber-100 transition-all flex items-center justify-center gap-3 border border-amber-200 shadow-sm"
+                    >
+                      <Edit size={18} /> {t("common.edit")} Bill
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={(e) => {
@@ -5116,6 +5509,496 @@ const Sales = () => {
             >
               Cancel
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Return Items / Credit Note Modal */}
+      {returnModalSale && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[130] flex items-center justify-center p-4 print:hidden">
+          <div className="bg-white w-full max-w-3xl rounded-3xl shadow-2xl p-6 sm:p-8 max-h-[90vh] flex flex-col animate-in zoom-in duration-200">
+            <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="p-2 bg-purple-100 text-purple-700 rounded-xl">
+                    <RotateCcw size={18} />
+                  </span>
+                  <h3 className="text-xl font-black text-slate-800 tracking-tight">
+                    Return Items / Issue Credit Note
+                  </h3>
+                </div>
+                <p className="text-xs text-slate-500 mt-1 font-medium">
+                  Invoice <span className="font-black text-slate-700">{returnModalSale.invoiceNumber}</span> &bull;{" "}
+                  {returnModalSale.customerName}
+                  {returnModalSale.customerPhone ? ` (${returnModalSale.customerPhone})` : ""}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReturnModalSale(null)}
+                className="p-2 hover:bg-slate-100 rounded-xl text-slate-400"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <form onSubmit={handleConfirmReturn} className="flex-1 overflow-y-auto space-y-5 py-4 pr-1 custom-scrollbar">
+              {/* Bill Summary Strip */}
+              <div className="grid grid-cols-3 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Current Bill</p>
+                  <p className="text-base font-black text-slate-800">₹{(returnModalSale.totalAmount || 0).toLocaleString()}</p>
+                </div>
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Paid</p>
+                  <p className="text-base font-black text-emerald-600">₹{(returnModalSale.amountPaid || 0).toLocaleString()}</p>
+                </div>
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Pending Due</p>
+                  <p className="text-base font-black text-rose-600">₹{(returnModalSale.balanceDue || 0).toLocaleString()}</p>
+                </div>
+              </div>
+
+              {/* Quick Select All / Clear */}
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-black uppercase tracking-widest text-slate-500">
+                  Select Return Quantity
+                </p>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleSelectAllReturnItems}
+                    className="px-3 py-1.5 bg-purple-50 text-purple-700 hover:bg-purple-100 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all"
+                  >
+                    Return Full Bill
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleClearReturnItems}
+                    className="px-3 py-1.5 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all"
+                  >
+                    Clear
+                  </button>
+                </div>
+              </div>
+
+              {/* Items Table */}
+              <div className="space-y-2.5">
+                {(returnModalSale.items || []).map((item, idx) => {
+                  const pName =
+                    item.productId && typeof item.productId === "object"
+                      ? (item.productId as any).name
+                      : "Product";
+                  const maxQty = Number(item.quantity) || 0;
+                  const retQty = Math.min(maxQty, Math.max(0, Number(returnItemQtys[idx]) || 0));
+                  return (
+                    <div
+                      key={`inv-${idx}`}
+                      className={`p-3.5 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                        retQty > 0 ? "bg-purple-50/50 border-purple-200" : "bg-white border-slate-100"
+                      }`}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="font-bold text-slate-800 text-sm truncate">{pName}</p>
+                        <p className="text-xs text-slate-500 font-medium">
+                          Billed: <span className="font-bold text-slate-700">{maxQty} {item.unit}</span> @ ₹{item.sellingPrice}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="number"
+                            min="0"
+                            max={maxQty}
+                            step="any"
+                            placeholder="0"
+                            value={returnItemQtys[idx] ?? ""}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              if (val === "" || (Number(val) >= 0 && Number(val) <= maxQty)) {
+                                setReturnItemQtys((prev) => ({ ...prev, [idx]: val }));
+                              } else if (Number(val) > maxQty) {
+                                setReturnItemQtys((prev) => ({ ...prev, [idx]: String(maxQty) }));
+                              }
+                            }}
+                            className="w-24 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-black text-slate-800 text-center focus:ring-2 focus:ring-purple-500"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setReturnItemQtys((prev) => ({ ...prev, [idx]: String(maxQty) }))}
+                            className="px-2.5 py-2 bg-slate-100 hover:bg-purple-100 text-slate-600 hover:text-purple-700 rounded-xl text-[10px] font-black uppercase"
+                          >
+                            Max
+                          </button>
+                        </div>
+                        <div className="w-24 text-right">
+                          <p className="text-sm font-black text-purple-700">
+                            ₹{(retQty * Number(item.sellingPrice || 0)).toLocaleString()}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+
+                {(returnModalSale.customItems || []).map((ci, idx) => {
+                  const maxQty = Number(ci.quantity) || 0;
+                  const retQty = Math.min(maxQty, Math.max(0, Number(returnCustomQtys[idx]) || 0));
+                  return (
+                    <div
+                      key={`custom-${idx}`}
+                      className={`p-3.5 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                        retQty > 0 ? "bg-purple-50/50 border-purple-200" : "bg-white border-slate-100"
+                      }`}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="font-bold text-slate-800 text-sm truncate">
+                          {ci.name} <span className="text-[10px] text-blue-600 font-black uppercase">(Direct)</span>
+                        </p>
+                        <p className="text-xs text-slate-500 font-medium">
+                          Billed: <span className="font-bold text-slate-700">{maxQty}</span> @ ₹{ci.price}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="number"
+                            min="0"
+                            max={maxQty}
+                            step="any"
+                            placeholder="0"
+                            value={returnCustomQtys[idx] ?? ""}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              if (val === "" || (Number(val) >= 0 && Number(val) <= maxQty)) {
+                                setReturnCustomQtys((prev) => ({ ...prev, [idx]: val }));
+                              } else if (Number(val) > maxQty) {
+                                setReturnCustomQtys((prev) => ({ ...prev, [idx]: String(maxQty) }));
+                              }
+                            }}
+                            className="w-24 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-black text-slate-800 text-center focus:ring-2 focus:ring-purple-500"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setReturnCustomQtys((prev) => ({ ...prev, [idx]: String(maxQty) }))}
+                            className="px-2.5 py-2 bg-slate-100 hover:bg-purple-100 text-slate-600 hover:text-purple-700 rounded-xl text-[10px] font-black uppercase"
+                          >
+                            Max
+                          </button>
+                        </div>
+                        <div className="w-24 text-right">
+                          <p className="text-sm font-black text-purple-700">
+                            ₹{(retQty * Number(ci.price || 0)).toLocaleString()}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Refund Summary & Mode */}
+              <div className="bg-purple-50/70 border border-purple-100 rounded-2xl p-4 space-y-3">
+                <div className="flex justify-between text-xs font-bold text-slate-600">
+                  <span>Returned Items Value</span>
+                  <span>₹{returnCalc.grossReturn.toLocaleString()}</span>
+                </div>
+                {returnCalc.discountAdj > 0 && (
+                  <div className="flex justify-between text-xs font-bold text-amber-700">
+                    <span>Proportional Special Discount Adjusted</span>
+                    <span>-₹{returnCalc.discountAdj.toLocaleString()}</span>
+                  </div>
+                )}
+                <div className="flex justify-between text-sm font-black text-purple-900 pt-2 border-t border-purple-200">
+                  <span>Net Return Value</span>
+                  <span>₹{returnCalc.netReturn.toLocaleString()}</span>
+                </div>
+                <div className="grid grid-cols-2 gap-3 pt-1">
+                  <div className="bg-white rounded-xl p-3 border border-purple-100">
+                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                      Pending Due Reduced
+                    </p>
+                    <p className="text-base font-black text-rose-600">
+                      ₹{returnCalc.dueReduced.toLocaleString()}
+                    </p>
+                  </div>
+                  <div className="bg-white rounded-xl p-3 border border-purple-100">
+                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                      {returnRefundMode === "credit_adjustment" ? "Customer Credit (Jama)" : "Refund to Customer"}
+                    </p>
+                    <p className="text-base font-black text-emerald-600">
+                      ₹{returnCalc.excessAfterDue.toLocaleString()}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {returnCalc.excessAfterDue > 0 && (
+                <div>
+                  <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">
+                    Refund Mode
+                  </label>
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    {[
+                      { id: "cash", label: "Cash" },
+                      { id: "upi", label: "UPI" },
+                      { id: "card", label: "Card" },
+                      { id: "bank_transfer", label: "Bank" },
+                      { id: "credit_adjustment", label: "Jama (Credit)", disabled: !returnModalSale.customerId },
+                    ].map((mode) => (
+                      <button
+                        key={mode.id}
+                        type="button"
+                        disabled={mode.disabled}
+                        onClick={() => setReturnRefundMode(mode.id as any)}
+                        title={mode.disabled ? "Customer account needed for Jama credit" : ""}
+                        className={`py-2.5 px-3 rounded-xl text-xs font-black uppercase tracking-wider border transition-all ${
+                          returnRefundMode === mode.id
+                            ? "bg-purple-600 text-white border-purple-600 shadow-sm"
+                            : mode.disabled
+                            ? "bg-slate-100 text-slate-300 border-slate-100 cursor-not-allowed"
+                            : "bg-white text-slate-600 border-slate-200 hover:border-purple-300"
+                        }`}
+                      >
+                        {mode.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">
+                  Return Reason (Optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Damaged item, wrong size, customer changed mind..."
+                  value={returnReason}
+                  onChange={(e) => setReturnReason(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-bold text-slate-800 focus:ring-2 focus:ring-purple-500"
+                />
+              </div>
+
+              {/* Previous Returns on this bill */}
+              {saleReturnsList.filter((r) => r.saleId === returnModalSale._id).length > 0 && (
+                <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">
+                    Previous Returns on {returnModalSale.invoiceNumber}
+                  </p>
+                  {saleReturnsList
+                    .filter((r) => r.saleId === returnModalSale._id)
+                    .map((r) => (
+                      <div key={r._id} className="flex items-center justify-between text-xs bg-white p-2.5 rounded-xl border border-slate-100">
+                        <div>
+                          <span className="font-black text-purple-700">{r.creditNoteNumber}</span>
+                          <span className="text-slate-400 ml-2">
+                            {format(new Date(r.returnDate || r.createdAt), "dd MMM yy")}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className="font-black text-slate-800">₹{r.totalReturnAmount.toLocaleString()}</span>
+                          <button
+                            type="button"
+                            onClick={() => downloadCreditNotePDF(r)}
+                            className="text-purple-600 hover:underline font-bold"
+                          >
+                            PDF
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              )}
+
+              <div className="flex gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setReturnModalSale(null)}
+                  className="flex-1 py-3.5 bg-slate-100 text-slate-600 rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-slate-200 transition-all"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={!returnCalc.hasSelection || processReturnMutation.isPending}
+                  className="flex-1 py-3.5 bg-purple-600 text-white rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-purple-700 transition-all disabled:opacity-50 flex items-center justify-center gap-2 shadow-lg shadow-purple-100"
+                >
+                  {processReturnMutation.isPending ? (
+                    <Loader2 className="animate-spin" size={16} />
+                  ) : (
+                    <RotateCcw size={16} />
+                  )}
+                  Confirm Return (₹{returnCalc.netReturn.toLocaleString()})
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Credit Notes History Modal */}
+      {isCreditNotesModalOpen && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[130] flex items-center justify-center p-4 print:hidden">
+          <div className="bg-white w-full max-w-4xl rounded-3xl shadow-2xl p-6 sm:p-8 max-h-[90vh] flex flex-col animate-in zoom-in duration-200">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div className="flex items-center gap-3">
+                <span className="p-2.5 bg-purple-100 text-purple-700 rounded-xl">
+                  <FileText size={20} />
+                </span>
+                <div>
+                  <h3 className="text-xl font-black text-slate-800 tracking-tight">
+                    Credit Notes &amp; Sales Returns
+                  </h3>
+                  <p className="text-xs text-slate-500 font-medium">
+                    All full and partial item returns with stock &amp; profit adjustments
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsCreditNotesModalOpen(false)}
+                className="p-2 hover:bg-slate-100 rounded-xl text-slate-400"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="py-4">
+              <div className="relative">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={18} />
+                <input
+                  type="text"
+                  placeholder="Search by Credit Note #, Invoice #, Customer name or phone..."
+                  value={creditNoteSearch}
+                  onChange={(e) => setCreditNoteSearch(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3 pl-12 pr-4 text-sm font-bold focus:ring-2 focus:ring-purple-500"
+                />
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto space-y-3 pr-1 custom-scrollbar">
+              {isLoadingReturns ? (
+                <div className="flex justify-center py-12">
+                  <Loader2 className="animate-spin text-purple-600" size={28} />
+                </div>
+              ) : saleReturnsList.length === 0 ? (
+                <div className="text-center py-16 text-slate-400">
+                  <RotateCcw className="mx-auto mb-3 opacity-40" size={36} />
+                  <p className="font-bold text-sm">No sales returns / credit notes found</p>
+                </div>
+              ) : (
+                saleReturnsList.map((cn) => (
+                  <div
+                    key={cn._id}
+                    className="p-4 rounded-2xl border border-slate-100 bg-slate-50/60 hover:bg-white hover:shadow-md transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="px-2.5 py-0.5 bg-purple-100 text-purple-700 rounded-lg text-xs font-black">
+                          {cn.creditNoteNumber}
+                        </span>
+                        <span className="text-xs font-bold text-slate-500">
+                          against {cn.invoiceNumber}
+                        </span>
+                        <span className="text-xs text-slate-400">
+                          &bull; {format(new Date(cn.returnDate || cn.createdAt), "dd MMM yyyy, hh:mm a")}
+                        </span>
+                      </div>
+                      <p className="font-bold text-slate-800 text-sm">
+                        {cn.customerName}
+                        {cn.customerPhone ? ` (${cn.customerPhone})` : ""}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {(cn.items || []).map((i) => `${i.productName || "Item"} (${i.quantity} ${i.unit})`).concat(
+                          (cn.customItems || []).map((ci) => `${ci.name} (${ci.quantity})`)
+                        ).join(", ")}
+                      </p>
+                      {cn.reason && (
+                        <p className="text-[11px] text-slate-400 italic">Reason: {cn.reason}</p>
+                      )}
+                    </div>
+                    <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
+                      <div className="text-right">
+                        <p className="text-base font-black text-purple-700">
+                          ₹{cn.totalReturnAmount.toLocaleString()}
+                        </p>
+                        <p className="text-[10px] font-bold text-slate-500 uppercase">
+                          {cn.dueReduced > 0 ? `Due -₹${cn.dueReduced.toLocaleString()} ` : ""}
+                          {cn.cashRefunded > 0 ? `Refund (${cn.refundMode}) ₹${cn.cashRefunded.toLocaleString()}` : ""}
+                          {cn.refundMode === "credit_adjustment" && cn.totalReturnAmount - cn.dueReduced > 0
+                            ? `Jama ₹${(cn.totalReturnAmount - cn.dueReduced).toLocaleString()}`
+                            : ""}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => downloadCreditNotePDF(cn)}
+                        className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-purple-200 text-purple-700 hover:bg-purple-600 hover:text-white rounded-xl text-xs font-black uppercase transition-all"
+                      >
+                        <Download size={14} /> PDF
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Credit Note Issued Confirmation Modal */}
+      {activeCreditNote && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[140] flex items-center justify-center p-4 print:hidden">
+          <div className="bg-white w-full max-w-md rounded-3xl shadow-2xl p-6 sm:p-8 text-center animate-in zoom-in duration-200 space-y-4">
+            <div className="w-14 h-14 bg-purple-100 text-purple-700 rounded-2xl flex items-center justify-center mx-auto">
+              <CheckCircle2 size={28} />
+            </div>
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-widest text-purple-600">
+                Credit Note Issued
+              </p>
+              <h3 className="text-2xl font-black text-slate-800 mt-1">
+                {activeCreditNote.creditNoteNumber}
+              </h3>
+              <p className="text-xs text-slate-500 mt-1">
+                Against {activeCreditNote.invoiceNumber} &bull; Stock, Sales &amp; Profit updated
+              </p>
+            </div>
+            <div className="bg-slate-50 rounded-2xl p-4 space-y-2 text-left text-xs font-bold">
+              <div className="flex justify-between text-slate-700">
+                <span>Total Return Value</span>
+                <span className="font-black text-purple-700">₹{activeCreditNote.totalReturnAmount.toLocaleString()}</span>
+              </div>
+              {activeCreditNote.dueReduced > 0 && (
+                <div className="flex justify-between text-slate-600">
+                  <span>Pending Due Reduced</span>
+                  <span className="text-rose-600">₹{activeCreditNote.dueReduced.toLocaleString()}</span>
+                </div>
+              )}
+              {activeCreditNote.cashRefunded > 0 && (
+                <div className="flex justify-between text-slate-600">
+                  <span>Refunded ({activeCreditNote.refundMode.toUpperCase()})</span>
+                  <span className="text-emerald-600">₹{activeCreditNote.cashRefunded.toLocaleString()}</span>
+                </div>
+              )}
+            </div>
+            <div className="flex gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => downloadCreditNotePDF(activeCreditNote)}
+                className="flex-1 py-3 bg-purple-600 text-white rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-purple-700 flex items-center justify-center gap-2"
+              >
+                <Download size={15} /> Credit Note PDF
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveCreditNote(null)}
+                className="flex-1 py-3 bg-slate-100 text-slate-700 rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-slate-200"
+              >
+                Done
+              </button>
+            </div>
           </div>
         </div>
       )}

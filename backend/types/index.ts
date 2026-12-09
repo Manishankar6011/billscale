@@ -20,6 +20,7 @@ export interface ITenant extends Document {
   referredBy?: Types.ObjectId;
   referralRewardClaimed: boolean;
   nextInvoiceNumber: number;
+  nextCreditNoteNumber?: number;
   upiId?: string;
   slug: string;
   gstin?: string;
@@ -177,12 +178,63 @@ export interface ISale extends Document {
   specialDiscountPercent?: number;
   specialDiscountLabel?: string;
   paymentMode: "cash" | "credit" | "upi" | "card" | "bank_transfer";
-  status: "paid" | "pending" | "partial";
+  status: "paid" | "pending" | "partial" | "returned";
+  returnStatus?: "none" | "partial" | "full";
+  returnedAmount?: number;
+  originalTotalAmount?: number;
   additionalItems?: { name: string, price: number, profitPercent?: number, mrp?: number, purchasePrice?: number, profitAmount?: number }[];
   customItems?: { name: string, price: number, quantity: number, profitPercent?: number, mrp?: number, purchasePrice?: number, profitAmount?: number, taxRate?: number, taxAmount?: number, gstRate?: number, hsnCode?: string, isTaxInclusive?: boolean, basePrice?: number }[];
   invoiceNumber: string;
   date: Date;
   showQRCode?: boolean;
+  createdAt: Date;
+}
+
+export interface ISaleReturn extends Document {
+  tenantId: Types.ObjectId;
+  saleId: Types.ObjectId;
+  invoiceNumber: string;
+  creditNoteNumber: string;
+  customerId?: Types.ObjectId;
+  customerName: string;
+  customerPhone?: string;
+  createdBy?: Types.ObjectId;
+  items: {
+    productId: Types.ObjectId;
+    productName?: string;
+    quantity: number;
+    unit: string;
+    conversionFactor: number;
+    sellingPrice: number;
+    purchasePriceAtTime: number;
+    mrpAtTime: number;
+    taxRate?: number;
+    taxAmount?: number;
+    refundAmount: number;
+    profitReversed: number;
+  }[];
+  customItems?: {
+    name: string;
+    quantity: number;
+    price: number;
+    purchasePrice?: number;
+    profitPercent?: number;
+    profitAmount?: number;
+    taxRate?: number;
+    taxAmount?: number;
+    refundAmount: number;
+    profitReversed: number;
+  }[];
+  totalReturnAmount: number;
+  discountAdjustment?: number;
+  roundOffAdjustment?: number;
+  totalProfitReversed: number;
+  totalTaxReversed: number;
+  dueReduced: number;
+  cashRefunded: number;
+  refundMode: 'cash' | 'upi' | 'card' | 'bank_transfer' | 'credit_adjustment';
+  reason?: string;
+  returnDate: Date;
   createdAt: Date;
 }
 

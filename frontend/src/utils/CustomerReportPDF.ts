@@ -22,6 +22,9 @@ interface Transaction {
   notes?: string;
   items?: TransactionItem[];
   runningBalance: number;
+  status?: string;
+  returnStatus?: string;
+  returnedAmount?: number;
 }
 
 interface CustomerReportData {
@@ -112,12 +115,25 @@ export const generateCustomerReportPDF = (data: CustomerReportData) => {
             const dateStr = format(new Date(t.date), 'dd MMM yyyy');
             
             if (t.type === 'sale') {
-                const itemsList = t.items?.map(i => `${i.name} (${i.quantity} ${i.unit})`).join(', ') || 'N/A';
+                const itemsList = t.items?.map(i => `${i.name} (${i.quantity} ${i.unit})`).join(', ') || (t.status === 'returned' ? 'Fully Returned' : 'N/A');
+                const retSuffix = t.status === 'returned'
+                    ? ' [RETURNED]'
+                    : t.returnStatus === 'partial'
+                    ? ` [Partial Return: -Rs. ${(t.returnedAmount || 0).toLocaleString()}]`
+                    : '';
                 tableBody.push([
                     dateStr,
-                    `Sale ${t.invoiceNumber ? `(${t.invoiceNumber})` : ''}\nItems: ${itemsList}`,
+                    `Sale ${t.invoiceNumber ? `(${t.invoiceNumber})` : ''}${retSuffix}\nItems: ${itemsList}`,
                     `Rs. ${t.amount.toLocaleString()}`,
                     `Rs. ${t.paid?.toLocaleString() || 0}`,
+                    `Rs. ${t.runningBalance.toLocaleString()}`
+                ]);
+            } else if (t.amount < 0) {
+                tableBody.push([
+                    dateStr,
+                    `Refund Paid (${t.paymentMode || 'Cash'})${t.notes ? `\nNote: ${t.notes}` : ''}`,
+                    '-',
+                    `- Rs. ${Math.abs(t.amount).toLocaleString()}`,
                     `Rs. ${t.runningBalance.toLocaleString()}`
                 ]);
             } else {

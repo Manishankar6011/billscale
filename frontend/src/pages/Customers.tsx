@@ -64,6 +64,19 @@ interface LedgerEntry {
   items?: LedgerItem[];
   runningBalance: number;
   status?: string;
+  returnStatus?: 'none' | 'partial' | 'full';
+  returnedAmount?: number;
+  originalTotalAmount?: number;
+  returns?: {
+    _id: string;
+    creditNoteNumber: string;
+    totalReturnAmount: number;
+    dueReduced?: number;
+    cashRefunded?: number;
+    refundMode?: string;
+    reason?: string;
+    returnDate: string;
+  }[];
 }
 
 interface CustomerData {
@@ -540,6 +553,7 @@ const Customers = () => {
                         })
                         .map((entry, idx) => {
                           const isSale = entry.type === 'sale';
+                          const isRefundOut = !isSale && entry.amount < 0;
                           const hasDueOnBill = isSale && (entry.due || 0) > 0;
 
                           return (
@@ -547,9 +561,13 @@ const Customers = () => {
                               key={idx}
                               className={`p-4 sm:p-5 rounded-2xl border transition-all ${
                                 isSale
-                                  ? hasDueOnBill
+                                  ? entry.status === 'returned'
+                                    ? "bg-purple-50/30 border-purple-200 hover:border-purple-300 shadow-sm"
+                                    : hasDueOnBill
                                     ? "bg-white border-rose-200 hover:border-rose-300 shadow-sm"
                                     : "bg-white border-slate-200 hover:border-slate-300 shadow-sm"
+                                  : isRefundOut
+                                  ? "bg-purple-50/40 border-purple-200 hover:border-purple-300 shadow-sm"
                                   : "bg-emerald-50/50 border-emerald-200 hover:border-emerald-300 shadow-sm"
                               }`}
                             >
@@ -559,19 +577,25 @@ const Customers = () => {
                                   <div
                                     className={`w-10 h-10 rounded-xl flex items-center justify-center ${
                                       isSale
-                                        ? hasDueOnBill
+                                        ? entry.status === 'returned'
+                                          ? "bg-purple-100 text-purple-700"
+                                          : hasDueOnBill
                                           ? "bg-rose-100 text-rose-700"
                                           : "bg-slate-100 text-slate-700"
+                                        : isRefundOut
+                                        ? "bg-purple-100 text-purple-700"
                                         : "bg-emerald-100 text-emerald-700"
                                     }`}
                                   >
-                                    {isSale ? <Receipt size={20} /> : <ArrowDownToLine size={20} />}
+                                    {isSale ? <Receipt size={20} /> : isRefundOut ? <ArrowUpFromLine size={20} /> : <ArrowDownToLine size={20} />}
                                   </div>
                                   <div>
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex flex-wrap items-center gap-2">
                                       <p className="text-sm font-black text-slate-900">
                                         {isSale
                                           ? `Invoice #${entry.invoiceNumber || 'INV'}`
+                                          : isRefundOut
+                                          ? `Refund Paid (Return)`
                                           : `Payment Received`}
                                       </p>
                                       {isSale && (
@@ -579,8 +603,20 @@ const Customers = () => {
                                           {entry.paymentMode || 'cash'}
                                         </span>
                                       )}
+                                      {isSale && entry.status === 'returned' && (
+                                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-purple-100 text-purple-700">
+                                          Returned{entry.originalTotalAmount ? ` (Orig ₹${entry.originalTotalAmount.toLocaleString()})` : ''}
+                                        </span>
+                                      )}
+                                      {isSale && entry.returnStatus === 'partial' && (
+                                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-purple-100 text-purple-700">
+                                          Partial Return (-₹{(entry.returnedAmount || 0).toLocaleString()})
+                                        </span>
+                                      )}
                                       {!isSale && entry.paymentMode && (
-                                        <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                                        <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded ${
+                                          isRefundOut ? "bg-purple-100 text-purple-800" : "bg-emerald-100 text-emerald-800"
+                                        }`}>
                                           {entry.paymentMode}
                                         </span>
                                       )}
@@ -596,14 +632,14 @@ const Customers = () => {
                                 <div className="flex items-baseline justify-between sm:justify-end gap-3 sm:gap-6 pt-2 sm:pt-0">
                                   <div className="text-left sm:text-right">
                                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                                      {isSale ? "Invoice Total" : "Received Amount"}
+                                      {isSale ? "Invoice Total" : isRefundOut ? "Refunded Amount" : "Received Amount"}
                                     </span>
                                     <span
                                       className={`text-base font-black ${
-                                        isSale ? "text-slate-900" : "text-emerald-600"
+                                        isSale ? "text-slate-900" : isRefundOut ? "text-purple-700" : "text-emerald-600"
                                       }`}
                                     >
-                                      {isSale ? "" : "+ "}₹{entry.amount.toLocaleString()}
+                                      {isSale ? "" : isRefundOut ? "- " : "+ "}₹{Math.abs(entry.amount).toLocaleString()}
                                     </span>
                                   </div>
 
@@ -624,12 +660,16 @@ const Customers = () => {
                                         </span>
                                         <span
                                           className={`text-sm font-black px-2 py-0.5 rounded-lg inline-block ${
-                                            hasDueOnBill
+                                            entry.status === 'returned'
+                                              ? "bg-purple-100 text-purple-700"
+                                              : hasDueOnBill
                                               ? "bg-rose-100 text-rose-700"
                                               : "bg-emerald-100 text-emerald-700"
                                           }`}
                                         >
-                                          {hasDueOnBill
+                                          {entry.status === 'returned'
+                                            ? "Returned"
+                                            : hasDueOnBill
                                             ? `₹${(entry.due || 0).toLocaleString()}`
                                             : "Paid"}
                                         </span>
@@ -679,6 +719,27 @@ const Customers = () => {
                                       </div>
                                     ))}
                                   </div>
+                                </div>
+                              )}
+
+                              {/* Credit Notes / Returns attached to this bill */}
+                              {isSale && entry.returns && entry.returns.length > 0 && (
+                                <div className="mt-3 pt-2.5 bg-purple-50/70 rounded-xl p-3 border border-purple-100 space-y-1.5">
+                                  <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 block">
+                                    Credit Notes / Returns ({entry.returns.length}):
+                                  </span>
+                                  {entry.returns.map((ret) => (
+                                    <div key={ret._id} className="flex flex-wrap items-center justify-between gap-2 text-xs bg-white px-2.5 py-1.5 rounded-lg border border-purple-100">
+                                      <span className="font-bold text-slate-700">
+                                        <span className="text-purple-700 font-black">{ret.creditNoteNumber}</span>
+                                        {" "}({format(new Date(ret.returnDate), "dd MMM yyyy")})
+                                        {ret.reason ? ` — ${ret.reason}` : ""}
+                                      </span>
+                                      <span className="font-black text-purple-700">
+                                        -₹{ret.totalReturnAmount.toLocaleString()}
+                                      </span>
+                                    </div>
+                                  ))}
                                 </div>
                               )}
 

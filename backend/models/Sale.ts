@@ -144,8 +144,20 @@ const saleSchema: Schema = new mongoose.Schema({
     },
     status: {
         type: String,
-        enum: ['paid', 'pending', 'partial'],
+        enum: ['paid', 'pending', 'partial', 'returned'],
         default: 'paid'
+    },
+    returnStatus: {
+        type: String,
+        enum: ['none', 'partial', 'full'],
+        default: 'none'
+    },
+    returnedAmount: {
+        type: Number,
+        default: 0
+    },
+    originalTotalAmount: {
+        type: Number
     },
     additionalItems: [{
         name: { type: String, required: true },

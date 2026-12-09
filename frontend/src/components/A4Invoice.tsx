@@ -322,10 +322,21 @@ const A4Invoice: React.FC<A4InvoiceProps> = ({
                             </div>
                         );
                     })()}
+                    {sale.returnStatus === 'partial' && (sale.returnedAmount || 0) > 0 && (
+                        <div className="flex justify-between text-purple-700 font-bold text-base">
+                            <span>Partial Return Applied</span>
+                            <span>-₹{Number(sale.returnedAmount).toFixed(2)}</span>
+                        </div>
+                    )}
                     <div className="flex justify-between text-4xl font-black text-black pt-3 border-t-2 border-black">
                         <span>TOTAL</span>
                         <span>₹{(sale.totalAmount || 0).toLocaleString()}</span>
                     </div>
+                    {sale.status === 'returned' && (
+                        <div className="mt-2 p-2 border-2 border-black text-center font-black uppercase text-xs tracking-wider">
+                            FULLY RETURNED (Original Bill: ₹{(sale.originalTotalAmount || sale.returnedAmount || 0).toLocaleString()})
+                        </div>
+                    )}
 
                     {/* Balance Section */}
                     {sale.amountPaid < sale.totalAmount && (

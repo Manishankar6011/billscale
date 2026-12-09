@@ -21,6 +21,7 @@ export const getGSTR1 = async (req: AuthRequest, res: Response) => {
     const sales = await Sale.find({
       tenantId,
       date: { $gte: start, $lte: end },
+      status: { $ne: "returned" },
     }).lean().sort({ date: 1 });
 
     // Categorize sales for GSTR-1

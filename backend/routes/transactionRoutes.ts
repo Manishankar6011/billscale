@@ -1,5 +1,5 @@
 import express from 'express';
-import { getSales, processSale, updateSale, deleteSale, getPurchases, processPurchase, updatePurchase, deletePurchase } from '../controllers/transactionController';
+import { getSales, processSale, updateSale, deleteSale, processSaleReturn, getSaleReturns, getPurchases, processPurchase, updatePurchase, deletePurchase } from '../controllers/transactionController';
 import { protect, checkSubscription } from '../middleware/auth';
 import { checkPermission } from '../middleware/permission';
 import tenant from '../middleware/tenant';
@@ -17,7 +17,9 @@ router.use(tenant);
 router.get('/sales', checkPermission('sales', 'view'), getSales);
 router.post('/sales', checkSubscription, checkPermission('sales', 'create'), processSale);
 router.put('/sales/:id', checkSubscription, checkPermission('sales', 'edit'), updateSale);
+router.post('/sales/:id/return', checkSubscription, checkPermission('sales', 'edit'), processSaleReturn);
 router.delete('/sales/:id', checkSubscription, checkPermission('sales', 'delete'), deleteSale);
+router.get('/returns', checkPermission('sales', 'view'), getSaleReturns);
 
 // Purchases routes
 router.get('/purchases', checkPermission('purchases', 'view'), getPurchases);
