@@ -14,7 +14,7 @@ export default defineConfig({
         name: 'BillScale',
         short_name: 'BillScale',
         description: 'GST Billing, Invoicing & Inventory Management Software',
-        theme_color: '#0B1F3A',
+        theme_color: '#F6F8FB',
         background_color: '#F6F8FB',
         start_url: '/',
         scope: '/',
