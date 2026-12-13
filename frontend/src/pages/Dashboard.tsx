@@ -35,11 +35,11 @@ import {
   ArrowUpCircle,
   Search,
   Lock,
-  Plus,
 } from "lucide-react";
 import axios from "axios";
 import { useAuth } from "../context/AuthContext";
 import { DashboardSkeleton } from "../components/Skeleton";
+import NewSaleButton from "../components/NewSaleButton";
 import { format } from "date-fns";
 import { canUseFeature } from "../utils/planLimits";
 import { usePermission } from "../hooks/usePermission";
@@ -605,16 +605,13 @@ const Dashboard = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          {!isContractor && (
-            <button
+          {!isContractor && can("sales", "create") && (
+            <NewSaleButton
               onClick={() =>
                 navigate("/dashboard/sales", { state: { openModal: true } })
               }
-              className="lg:hidden px-4 py-2.5 bg-accent-600 hover:bg-accent-700 text-white rounded-xl text-xs font-black uppercase tracking-wider shadow-md flex items-center gap-1.5"
-            >
-              <Plus size={14} />
-              New Sale
-            </button>
+              className="lg:hidden"
+            />
           )}
           <button
             onClick={handleRefresh}

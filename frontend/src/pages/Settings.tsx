@@ -605,18 +605,18 @@ const Settings = () => {
     );
 
     return (
-        <div className="mx-auto pb-20 animate-in fade-in duration-500 px-2 md:px-0 overflow-hidden">
+        <div className="mx-auto pb-20 animate-in fade-in duration-500 w-full min-w-0">
             {/* Header */}
-            <div className="w-full flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 md:mb-8 bg-white p-5 md:p-7 rounded-3xl border border-slate-200/80 shadow-sm">
-                <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 md:w-14 md:h-14 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-lg shadow-navy-950/20 shrink-0">
-                        <SettingsIcon className="w-6 h-6 md:w-7 md:h-7" />
+            <div className="w-full flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5 md:mb-8 bg-white p-4 sm:p-5 md:p-7 rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-sm">
+                <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+                    <div className="w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-lg shadow-navy-950/20 shrink-0">
+                        <SettingsIcon className="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7" />
                     </div>
-                    <div>
-                        <h1 className="text-2xl md:text-3xl font-black text-navy-900 tracking-tight leading-none mb-1">{t('settings.title')}</h1>
-                        <p className="text-slate-500 font-bold uppercase tracking-widest text-[9px] md:text-[10px] flex items-center gap-2">
-                            <ShieldCheck size={12} className="text-accent-600" />
-                            {t('settings.identity_org_management')}
+                    <div className="min-w-0">
+                        <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-navy-900 tracking-tight leading-none mb-1 truncate">{t('settings.title')}</h1>
+                        <p className="text-slate-500 font-bold uppercase tracking-widest text-[9px] md:text-[10px] flex items-center gap-1.5 sm:gap-2">
+                            <ShieldCheck size={12} className="text-accent-600 shrink-0" />
+                            <span className="truncate">{t('settings.identity_org_management')}</span>
                         </p>
                     </div>
                 </div>
@@ -624,32 +624,32 @@ const Settings = () => {
                 <button 
                     onClick={() => handleSubmit()} 
                     disabled={saving} 
-                    className="bg-accent-600 hover:bg-accent-700 text-white px-7 md:px-9 py-3.5 text-[11px] font-black uppercase tracking-widest shadow-lg shadow-accent-600/20 flex items-center justify-center gap-2.5 rounded-2xl active:scale-[0.98] transition-all group"
+                    className="w-full md:w-auto bg-accent-600 hover:bg-accent-700 text-white px-6 md:px-9 py-3 sm:py-3.5 text-[11px] font-black uppercase tracking-widest shadow-lg shadow-accent-600/20 flex items-center justify-center gap-2.5 rounded-2xl active:scale-[0.98] transition-all group shrink-0"
                 >
                     {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} className="group-hover:scale-110 transition-transform" />}
                     {t('common.save')}
                 </button>
             </div>
 
-            <div className="flex flex-col lg:flex-row gap-6 md:gap-8 items-start w-full">
-                <div className="w-full lg:w-72 shrink-0 bg-white border border-slate-200/80 shadow-sm rounded-3xl p-2 md:p-3 sticky top-16 md:top-24 z-30 overflow-hidden">
+            <div className="flex flex-col lg:flex-row gap-5 md:gap-8 items-start w-full">
+                <div className="w-full lg:w-72 shrink-0 bg-white border border-slate-200/80 shadow-sm rounded-2xl sm:rounded-3xl p-2 md:p-3 lg:sticky lg:top-24 z-30 overflow-hidden">
                     <nav className="flex flex-row lg:flex-col overflow-x-auto lg:overflow-x-visible p-1 gap-1.5 custom-horizontal-scrollbar w-full">
                         {tabs.filter(t => !t.ownerOnly || user?.role === 'owner').map((tab) => (
                             <button
                                 key={tab.id}
                                 onClick={() => setActiveTab(tab.id)}
                                 className={cn(
-                                    "flex items-center gap-3 px-4 py-3 rounded-2xl text-left transition-all duration-200 group whitespace-nowrap lg:whitespace-normal shrink-0 lg:shrink",
+                                    "flex items-center gap-2.5 lg:gap-3 px-3 py-2 lg:px-4 lg:py-3 rounded-xl lg:rounded-2xl text-left transition-all duration-200 group whitespace-nowrap lg:whitespace-normal shrink-0 lg:shrink",
                                     activeTab === tab.id 
                                         ? "bg-navy-900 text-white shadow-md shadow-navy-950/15" 
                                         : "text-slate-600 hover:bg-navy-50 hover:text-navy-900"
                                 )}
                             >
                                 <div className={cn(
-                                    "w-8 h-8 rounded-xl flex items-center justify-center transition-colors shrink-0",
+                                    "w-7 h-7 lg:w-8 lg:h-8 rounded-lg lg:rounded-xl flex items-center justify-center transition-colors shrink-0",
                                     activeTab === tab.id ? "bg-white/10 text-accent-400" : "bg-navy-50 text-navy-700 group-hover:bg-white"
                                 )}>
-                                    <tab.icon size={16} />
+                                    <tab.icon size={15} />
                                 </div>
                                 <span className="font-black uppercase tracking-widest text-[10px]">{tab.label}</span>
                                 {activeTab === tab.id && <ChevronRight size={14} className="ml-auto text-accent-400 hidden lg:block" />}
@@ -659,15 +659,15 @@ const Settings = () => {
                 </div>
 
                 <div className="flex-1 w-full min-w-0">
-                    <div className="p-6 md:p-10 bg-white border border-slate-200/80 shadow-sm rounded-3xl min-h-[420px] md:min-h-[600px]">
+                    <div className="p-4 sm:p-6 md:p-10 bg-white border border-slate-200/80 shadow-sm rounded-2xl sm:rounded-3xl min-h-[420px] md:min-h-[600px]">
                         {activeTab === 'account' && (
-                            <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-300">
-                                <div className="flex items-center gap-4 border-b border-slate-100 pb-5">
-                                    <div className="w-12 h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-sm">
+                            <div className="space-y-6 sm:space-y-8 animate-in fade-in slide-in-from-right-4 duration-300">
+                                <div className="flex items-center gap-3.5 sm:gap-4 border-b border-slate-100 pb-4 sm:pb-5">
+                                    <div className="w-11 h-11 sm:w-12 sm:h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-sm shrink-0">
                                         <User size={22} />
                                     </div>
-                                    <div>
-                                        <h3 className="text-xl font-black text-navy-900 tracking-tight uppercase">{t('settings.personnel')}</h3>
+                                    <div className="min-w-0">
+                                        <h3 className="text-lg sm:text-xl font-black text-navy-900 tracking-tight uppercase">{t('settings.personnel')}</h3>
                                         <p className="text-xs text-slate-500 font-medium">Manage your personal identity and security</p>
                                     </div>
                                 </div>
@@ -707,39 +707,39 @@ const Settings = () => {
                         )}
 
                         {activeTab === 'business' && (
-                            <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-300">
-                                <div className="flex items-center gap-4 border-b border-slate-100 pb-5">
-                                    <div className="w-12 h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-sm">
+                            <div className="space-y-6 sm:space-y-8 animate-in fade-in slide-in-from-right-4 duration-300">
+                                <div className="flex items-center gap-3.5 sm:gap-4 border-b border-slate-100 pb-4 sm:pb-5">
+                                    <div className="w-11 h-11 sm:w-12 sm:h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-sm shrink-0">
                                         <Building2 size={22} />
                                     </div>
-                                    <div>
-                                        <h3 className="text-xl font-black text-navy-900 tracking-tight uppercase">{t('settings.organization')}</h3>
+                                    <div className="min-w-0">
+                                        <h3 className="text-lg sm:text-xl font-black text-navy-900 tracking-tight uppercase">{t('settings.organization')}</h3>
                                         <p className="text-xs text-slate-500 font-medium">Configure your business branding and contact info</p>
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
                                     <div className="space-y-6">
                                         <div className="space-y-2.5">
                                             <label className="text-[10px] font-black text-navy-700 uppercase tracking-widest ml-1">{t('settings.company_logo')}</label>
-                                            <div className="flex items-center gap-5 p-5 bg-surface rounded-2xl border border-dashed border-slate-300 group/upload relative overflow-hidden">
+                                            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 sm:gap-5 p-4 sm:p-5 bg-surface rounded-2xl border border-dashed border-slate-300 group/upload relative">
                                                 {formData.logoUrl ? (
-                                                    <div className="relative shrink-0">
+                                                    <div className="relative shrink-0 mx-auto sm:mx-0 w-fit">
                                                         <img src={formData.logoUrl} alt="Logo" className="w-24 h-24 object-contain rounded-2xl bg-white p-2 shadow-sm border border-slate-100" />
                                                         <button 
                                                             type="button" 
                                                             onClick={() => setFormData(f => ({ ...f, logoUrl: '' }))} 
-                                                            className="absolute -top-3 -right-3 w-8 h-8 bg-white text-rose-500 rounded-full flex items-center justify-center shadow-lg hover:bg-rose-500 hover:text-white transition-all active:scale-90"
+                                                            className="absolute -top-2.5 -right-2.5 w-8 h-8 bg-white text-rose-500 rounded-full flex items-center justify-center shadow-lg hover:bg-rose-500 hover:text-white transition-all active:scale-90"
                                                         >
                                                             <X size={16} />
                                                         </button>
                                                     </div>
                                                 ) : (
-                                                    <div className="w-24 h-24 rounded-2xl border-2 border-dashed border-slate-200 bg-white flex items-center justify-center shrink-0">
+                                                    <div className="w-24 h-24 rounded-2xl border-2 border-dashed border-slate-200 bg-white flex items-center justify-center shrink-0 mx-auto sm:mx-0">
                                                         <Image size={32} className="text-slate-300" />
                                                     </div>
                                                 )}
-                                                <div className="flex-1">
+                                                <div className="flex-1 min-w-0">
                                                     <button 
                                                         type="button" 
                                                         onClick={() => logoInputRef.current?.click()} 
@@ -760,24 +760,24 @@ const Settings = () => {
 
                                         <div className="space-y-2.5">
                                             <label className="text-[10px] font-black text-navy-700 uppercase tracking-widest ml-1">{t('settings.digital_signature')}</label>
-                                            <div className="flex items-center gap-5 p-5 bg-surface rounded-2xl border border-dashed border-slate-300">
+                                            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 sm:gap-5 p-4 sm:p-5 bg-surface rounded-2xl border border-dashed border-slate-300">
                                                 {formData.signature ? (
-                                                    <div className="relative shrink-0">
+                                                    <div className="relative shrink-0 mx-auto sm:mx-0 w-fit">
                                                         <img src={formData.signature} alt="Signature" className="h-16 w-32 object-contain rounded-2xl bg-white px-2 shadow-sm border border-slate-100" />
                                                         <button 
                                                             type="button" 
                                                             onClick={() => setFormData(f => ({ ...f, signature: '' }))} 
-                                                            className="absolute -top-3 -right-3 w-8 h-8 bg-white text-rose-500 rounded-full flex items-center justify-center shadow-lg hover:bg-rose-500 hover:text-white transition-all active:scale-90"
+                                                            className="absolute -top-2.5 -right-2.5 w-8 h-8 bg-white text-rose-500 rounded-full flex items-center justify-center shadow-lg hover:bg-rose-500 hover:text-white transition-all active:scale-90"
                                                         >
                                                             <X size={16} />
                                                         </button>
                                                     </div>
                                                 ) : (
-                                                    <div className="h-16 w-32 rounded-2xl border-2 border-dashed border-slate-200 bg-white flex items-center justify-center shrink-0">
+                                                    <div className="h-16 w-32 rounded-2xl border-2 border-dashed border-slate-200 bg-white flex items-center justify-center shrink-0 mx-auto sm:mx-0">
                                                         <Pen size={24} className="text-slate-300" />
                                                     </div>
                                                 )}
-                                                <div className="flex-1">
+                                                <div className="flex-1 min-w-0">
                                                     <button 
                                                         type="button" 
                                                         onClick={() => sigInputRef.current?.click()} 
@@ -957,15 +957,15 @@ const Settings = () => {
                                     </div>
 
                                     {/* Real-time WhatsApp Message Preview */}
-                                    <div className="mt-6 p-5 bg-navy-50/70 rounded-2xl border border-navy-100">
+                                    <div className="mt-6 p-3.5 sm:p-5 bg-navy-50/70 rounded-2xl border border-navy-100">
                                         <div className="flex items-center gap-2 mb-2 text-navy-900 font-black text-xs uppercase tracking-wider">
-                                            <MessageSquare size={14} className="text-accent-600" />
+                                            <MessageSquare size={14} className="text-accent-600 shrink-0" />
                                             WhatsApp Bill Share Message Preview
                                         </div>
                                         <p className="text-[11px] text-slate-500 font-medium mb-3">
                                             When you click "WhatsApp Share" on any bill, the message will include your enabled links like this:
                                         </p>
-                                        <div className="bg-white p-4 rounded-2xl border border-navy-100 shadow-sm text-xs font-mono whitespace-pre-wrap text-navy-900 leading-relaxed">
+                                        <div className="bg-white p-3 sm:p-4 rounded-2xl border border-navy-100 shadow-sm text-xs font-mono whitespace-pre-wrap break-words [overflow-wrap:anywhere] overflow-x-auto text-navy-900 leading-relaxed">
                                             {buildWhatsAppBillMessage(
                                                 {
                                                     customerName: 'Rahul Sharma',
@@ -984,13 +984,13 @@ const Settings = () => {
                         )}
 
                         {activeTab === 'billing' && (
-                            <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-300">
-                                <div className="flex items-center gap-4 border-b border-slate-100 pb-5">
-                                    <div className="w-12 h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-sm">
+                            <div className="space-y-6 sm:space-y-8 animate-in fade-in slide-in-from-right-4 duration-300">
+                                <div className="flex items-center gap-3.5 sm:gap-4 border-b border-slate-100 pb-4 sm:pb-5">
+                                    <div className="w-11 h-11 sm:w-12 sm:h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-sm shrink-0">
                                         <ShieldCheck size={22} />
                                     </div>
-                                    <div>
-                                        <h3 className="text-xl font-black text-navy-900 tracking-tight uppercase">GST & Subscription</h3>
+                                    <div className="min-w-0">
+                                        <h3 className="text-lg sm:text-xl font-black text-navy-900 tracking-tight uppercase">GST & Subscription</h3>
                                         <p className="text-xs text-slate-500 font-medium">Manage tax identification and plan details</p>
                                     </div>
                                 </div>
@@ -1038,20 +1038,20 @@ const Settings = () => {
                                     </div>
                                 </div>
 
-                                <div className="p-8 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 rounded-3xl relative overflow-hidden group/plan shadow-xl shadow-navy-950/20">
+                                <div className="p-5 sm:p-8 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 rounded-2xl sm:rounded-3xl relative overflow-hidden group/plan shadow-xl shadow-navy-950/20">
                                     <div className="absolute top-0 right-0 p-8 text-white opacity-5 group-hover/plan:scale-110 transition-transform pointer-events-none">
                                         <Crown size={120} />
                                     </div>
-                                    <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+                                    <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 sm:gap-6">
                                         <div className="space-y-3">
                                             <div className="flex items-center gap-3">
-                                                <div className="w-11 h-11 bg-white/10 rounded-2xl flex items-center justify-center backdrop-blur-md">
+                                                <div className="w-11 h-11 bg-white/10 rounded-2xl flex items-center justify-center backdrop-blur-md shrink-0">
                                                     <Crown className="text-accent-400" size={22} />
                                                 </div>
-                                                <h2 className="text-lg font-black text-white tracking-tight uppercase">Active Plan</h2>
+                                                <h2 className="text-base sm:text-lg font-black text-white tracking-tight uppercase">Active Plan</h2>
                                             </div>
-                                            <div className="flex items-center gap-3">
-                                                <span className="text-2xl font-black text-white uppercase tracking-tight">{user?.planType || 'Free'} Plan</span>
+                                            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                                                <span className="text-xl sm:text-2xl font-black text-white uppercase tracking-tight">{user?.planType || 'Free'} Plan</span>
                                                 <span className="px-3 py-1 bg-emerald-500/20 text-emerald-400 text-[10px] font-black uppercase tracking-widest rounded-full border border-emerald-500/25">Active</span>
                                             </div>
                                         </div>
@@ -1064,20 +1064,20 @@ const Settings = () => {
                         )}
 
                         {activeTab === 'staff' && (
-                            <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-300">
-                                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
-                                    <div className="flex items-center gap-4">
-                                        <div className="w-12 h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-sm">
+                            <div className="space-y-6 sm:space-y-8 animate-in fade-in slide-in-from-right-4 duration-300">
+                                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 sm:pb-5">
+                                    <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+                                        <div className="w-11 h-11 sm:w-12 sm:h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-sm shrink-0">
                                             <Users size={22} />
                                         </div>
-                                        <div>
-                                            <h3 className="text-xl font-black text-navy-900 tracking-tight uppercase">Staff Logins</h3>
+                                        <div className="min-w-0">
+                                            <h3 className="text-lg sm:text-xl font-black text-navy-900 tracking-tight uppercase">Staff Logins</h3>
                                             <p className="text-xs text-slate-500 font-medium">Create restricted accounts for your employees</p>
                                         </div>
                                     </div>
                                     <button 
                                         onClick={handleOpenAddStaff}
-                                        className="px-6 py-3 bg-accent-600 text-white rounded-xl font-black uppercase tracking-widest text-[10px] hover:bg-accent-700 transition-all flex items-center gap-2 shadow-md shadow-accent-600/20 active:scale-95"
+                                        className="w-full sm:w-auto px-6 py-3 bg-accent-600 text-white rounded-xl font-black uppercase tracking-widest text-[10px] hover:bg-accent-700 transition-all flex items-center justify-center gap-2 shadow-md shadow-accent-600/20 active:scale-95 shrink-0"
                                     >
                                         <Plus size={16} /> Add Staff
                                     </button>
@@ -1100,20 +1100,21 @@ const Settings = () => {
                                             const hasDateEdit = Boolean(staffPerms.sales?.editInvoiceDate);
 
                                             return (
-                                                <div key={s._id} className="p-5 bg-surface rounded-2xl flex flex-col justify-between group/item hover:bg-white hover:shadow-md transition-all border border-slate-200/80 gap-4">
-                                                    <div className="flex items-start justify-between">
-                                                        <div className="flex items-center gap-3.5">
-                                                            <div className="w-11 h-11 bg-navy-900 text-accent-400 rounded-xl flex items-center justify-center font-black shadow-sm">
+                                                <div key={s._id} className="p-4 sm:p-5 bg-surface rounded-2xl flex flex-col justify-between group/item hover:bg-white hover:shadow-md transition-all border border-slate-200/80 gap-4 min-w-0">
+                                                    <div className="flex items-start justify-between gap-2 min-w-0">
+                                                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                                                            <div className="w-10 h-10 sm:w-11 sm:h-11 bg-navy-900 text-accent-400 rounded-xl flex items-center justify-center font-black shadow-sm shrink-0">
                                                                 {s.name.charAt(0).toUpperCase()}
                                                             </div>
-                                                            <div>
-                                                                <p className="font-black text-navy-900 uppercase tracking-tight">{s.name}</p>
-                                                                <p className="text-[10px] text-slate-500 font-bold tracking-wider flex items-center gap-1">
-                                                                    <Mail size={10} /> {s.email}
+                                                            <div className="min-w-0 flex-1">
+                                                                <p className="font-black text-navy-900 uppercase tracking-tight truncate">{s.name}</p>
+                                                                <p className="text-[10px] text-slate-500 font-bold tracking-wider flex items-center gap-1 min-w-0">
+                                                                    <Mail size={10} className="shrink-0" />
+                                                                    <span className="truncate">{s.email}</span>
                                                                 </p>
                                                             </div>
                                                         </div>
-                                                        <div className="flex items-center gap-1">
+                                                        <div className="flex items-center gap-1 shrink-0">
                                                             <button 
                                                                 onClick={() => handleOpenEditStaff(s)}
                                                                 className="p-2 text-navy-700 bg-navy-50 hover:bg-navy-900 hover:text-white rounded-xl transition-all active:scale-90"
@@ -1178,8 +1179,8 @@ const Settings = () => {
                                     )}
                                 </div>
 
-                                <div className="p-5 bg-navy-50/70 rounded-2xl border border-navy-100 flex items-start gap-4">
-                                    <div className="p-2 bg-white rounded-xl text-accent-600 border border-navy-100 shadow-sm mt-0.5">
+                                <div className="p-4 sm:p-5 bg-navy-50/70 rounded-2xl border border-navy-100 flex items-start gap-3 sm:gap-4">
+                                    <div className="p-2 bg-white rounded-xl text-accent-600 border border-navy-100 shadow-sm mt-0.5 shrink-0">
                                         <ShieldCheck size={18} />
                                     </div>
                                     <p className="text-[11px] text-navy-900/80 font-bold leading-relaxed">
@@ -1191,13 +1192,13 @@ const Settings = () => {
                         )}
 
                         {activeTab === 'catalog' && (
-                            <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-300">
-                                <div className="flex items-center gap-4 border-b border-slate-100 pb-5">
-                                    <div className="w-12 h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-sm">
+                            <div className="space-y-6 sm:space-y-8 animate-in fade-in slide-in-from-right-4 duration-300">
+                                <div className="flex items-center gap-3.5 sm:gap-4 border-b border-slate-100 pb-4 sm:pb-5">
+                                    <div className="w-11 h-11 sm:w-12 sm:h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-sm shrink-0">
                                         <Globe size={22} />
                                     </div>
-                                    <div>
-                                        <h3 className="text-xl font-black text-navy-900 tracking-tight uppercase">Digital Catalog</h3>
+                                    <div className="min-w-0">
+                                        <h3 className="text-lg sm:text-xl font-black text-navy-900 tracking-tight uppercase">Digital Catalog</h3>
                                         <p className="text-xs text-slate-500 font-medium">Launch your online storefront in seconds</p>
                                     </div>
                                 </div>
@@ -1239,23 +1240,23 @@ const Settings = () => {
                                         </div>
 
                                         {/* ── Public Store Link Card ── */}
-                                        <div className="p-7 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 rounded-3xl shadow-xl shadow-navy-950/20 relative overflow-hidden group/link">
+                                        <div className="p-5 sm:p-7 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 rounded-2xl sm:rounded-3xl shadow-xl shadow-navy-950/20 relative overflow-hidden group/link">
                                             <div className="absolute -right-10 -bottom-10 p-12 text-white/5 opacity-20 group-hover/link:scale-110 transition-transform pointer-events-none">
                                                 <ExternalLink size={160} />
                                             </div>
-                                            <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-6">
-                                                <div className="flex items-center gap-4 min-w-0">
-                                                    <div className="p-4 bg-white/10 rounded-2xl text-accent-400 backdrop-blur-md shrink-0">
-                                                        <Link size={22} />
+                                            <div className="relative z-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 sm:gap-6">
+                                                <div className="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
+                                                    <div className="p-3 sm:p-4 bg-white/10 rounded-2xl text-accent-400 backdrop-blur-md shrink-0">
+                                                        <Link size={20} />
                                                     </div>
-                                                    <div className="min-w-0">
+                                                    <div className="min-w-0 flex-1">
                                                         <p className="text-[10px] font-black text-navy-200 uppercase tracking-widest mb-1">Your Public Store Link</p>
-                                                        <p className="text-sm font-bold text-white truncate max-w-[200px] sm:max-w-md">
+                                                        <p className="text-xs sm:text-sm font-bold text-white truncate">
                                                             {window.location.origin}/catalog/{formData.slug || 'your-slug'}
                                                         </p>
                                                     </div>
                                                 </div>
-                                                <div className="flex items-center gap-3 w-full sm:w-auto">
+                                                <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto shrink-0">
                                                     <button 
                                                         type="button"
                                                         onClick={() => {
@@ -1320,7 +1321,7 @@ const Settings = () => {
 
                                             {/* DNS Instructions — shown only when domain is saved */}
                                             {savedCustomDomain && (
-                                                <div className="p-6 bg-amber-50 border border-amber-200 rounded-[1.5rem] space-y-4">
+                                                <div className="p-4 sm:p-6 bg-amber-50 border border-amber-200 rounded-2xl sm:rounded-[1.5rem] space-y-4 min-w-0">
                                                     <div className="flex items-start gap-3">
                                                         <div className="w-7 h-7 bg-amber-100 text-amber-600 rounded-xl flex items-center justify-center shrink-0 mt-0.5">
                                                             <AlertCircle size={14} />
@@ -1354,9 +1355,9 @@ const Settings = () => {
 
                                             {/* Status + Verify/Remove */}
                                             {savedCustomDomain && (
-                                                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5 bg-slate-50 rounded-[1.5rem] border border-slate-100">
-                                                    <div className="flex items-center gap-3">
-                                                        <div className="text-sm font-bold text-slate-700 truncate">{savedCustomDomain}</div>
+                                                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 sm:p-5 bg-slate-50 rounded-2xl sm:rounded-[1.5rem] border border-slate-100">
+                                                    <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0 w-full sm:w-auto">
+                                                        <div className="text-sm font-bold text-slate-700 break-all">{savedCustomDomain}</div>
                                                         {customDomainStatus === 'active' && (
                                                             <span className="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-[9px] font-black uppercase tracking-widest flex items-center gap-1">
                                                                 <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
@@ -1376,7 +1377,7 @@ const Settings = () => {
                                                             </span>
                                                         )}
                                                     </div>
-                                                    <div className="flex gap-2 w-full sm:w-auto">
+                                                    <div className="flex flex-wrap gap-2 w-full sm:w-auto">
                                                         {customDomainStatus !== 'active' && (
                                                             <button
                                                                 id="btn-verify-custom-domain"
@@ -1417,14 +1418,14 @@ const Settings = () => {
                                 )}
 
                                 {/* Payment Gateway (Razorpay) Settings */}
-                                <div className="p-7 bg-surface rounded-3xl border border-slate-200/80 space-y-6">
-                                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-200/70 pb-5">
-                                        <div className="flex items-center gap-4">
-                                            <div className="w-12 h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-sm">
+                                <div className="p-4 sm:p-7 bg-surface rounded-2xl sm:rounded-3xl border border-slate-200/80 space-y-5 sm:space-y-6">
+                                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 border-b border-slate-200/70 pb-4 sm:pb-5">
+                                        <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+                                            <div className="w-11 h-11 sm:w-12 sm:h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-sm shrink-0">
                                                 <CreditCard size={22} />
                                             </div>
-                                            <div>
-                                                <h4 className="font-black text-navy-900 uppercase tracking-tight text-base">Payment Gateway (Razorpay)</h4>
+                                            <div className="min-w-0">
+                                                <h4 className="font-black text-navy-900 uppercase tracking-tight text-sm sm:text-base">Payment Gateway (Razorpay)</h4>
                                                 <p className="text-xs text-slate-500 font-medium">Allow customers to pay online directly from your catalog website</p>
                                             </div>
                                         </div>
@@ -1485,7 +1486,7 @@ const Settings = () => {
                                                 Find your API Keys in <a href="https://dashboard.razorpay.com/#/app/keys" target="_blank" rel="noreferrer" className="text-accent-600 font-bold underline inline-flex items-center gap-0.5">Razorpay Dashboard <ExternalLink size={11} /></a>
                                             </p>
 
-                                            <div className="flex items-center gap-2 w-full sm:w-auto">
+                                            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                                                 {gatewayStatus.isActive && (
                                                     <button
                                                         type="button"
@@ -1513,13 +1514,13 @@ const Settings = () => {
                         )}
 
                         {activeTab === 'system' && (
-                            <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-300">
-                                <div className="flex items-center gap-4 border-b border-slate-100 pb-5">
-                                    <div className="w-12 h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-sm">
+                            <div className="space-y-6 sm:space-y-8 animate-in fade-in slide-in-from-right-4 duration-300">
+                                <div className="flex items-center gap-3.5 sm:gap-4 border-b border-slate-100 pb-4 sm:pb-5">
+                                    <div className="w-11 h-11 sm:w-12 sm:h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-sm shrink-0">
                                         <Save size={22} />
                                     </div>
-                                    <div>
-                                        <h3 className="text-xl font-black text-navy-900 tracking-tight uppercase">{t('settings.system_pref')}</h3>
+                                    <div className="min-w-0">
+                                        <h3 className="text-lg sm:text-xl font-black text-navy-900 tracking-tight uppercase">{t('settings.system_pref')}</h3>
                                         <p className="text-xs text-slate-500 font-medium">Customize your application experience</p>
                                     </div>
                                 </div>
@@ -1550,7 +1551,7 @@ const Settings = () => {
                                     </div>
                                     
                                     <div className="space-y-3">
-                                        <div className="flex items-center justify-between">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
                                             <label className="text-[10px] font-black text-navy-700 uppercase tracking-widest ml-1">Enable Inventory Image Upload</label>
                                             {profile?.tenantId?.planType !== 'business' && (
                                                 <div className="flex items-center gap-1 text-[9px] font-bold text-accent-700 bg-accent-50 border border-accent-100 px-2.5 py-0.5 rounded-md">
@@ -1581,34 +1582,34 @@ const Settings = () => {
                         )}
 
                         {activeTab === 'support' && (
-                            <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-300">
-                                <div className="flex items-center gap-4 border-b border-slate-100 pb-5">
-                                    <div className="w-12 h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-sm">
+                            <div className="space-y-6 sm:space-y-8 animate-in fade-in slide-in-from-right-4 duration-300">
+                                <div className="flex items-center gap-3.5 sm:gap-4 border-b border-slate-100 pb-4 sm:pb-5">
+                                    <div className="w-11 h-11 sm:w-12 sm:h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-sm shrink-0">
                                         <MessageSquare size={22} />
                                     </div>
-                                    <div>
-                                        <h3 className="text-xl font-black text-navy-900 tracking-tight uppercase">Support & Feedback</h3>
+                                    <div className="min-w-0">
+                                        <h3 className="text-lg sm:text-xl font-black text-navy-900 tracking-tight uppercase">Support & Feedback</h3>
                                         <p className="text-xs text-slate-500 font-medium">We're here to help you grow your business</p>
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                                    <NavLink to="/dashboard/contact" className="p-7 bg-surface rounded-3xl hover:bg-white hover:shadow-md transition-all group/card border border-slate-200/80 hover:border-navy-200">
-                                        <div className="w-12 h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center mb-5 shadow-sm group-hover/card:bg-accent-600 group-hover/card:text-white transition-colors">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                                    <NavLink to="/dashboard/contact" className="p-5 sm:p-7 bg-surface rounded-2xl sm:rounded-3xl hover:bg-white hover:shadow-md transition-all group/card border border-slate-200/80 hover:border-navy-200">
+                                        <div className="w-11 h-11 sm:w-12 sm:h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center mb-4 sm:mb-5 shadow-sm group-hover/card:bg-accent-600 group-hover/card:text-white transition-colors">
                                             <Mail size={22} />
                                         </div>
                                         <h4 className="font-black text-navy-900 uppercase tracking-tight mb-1.5">Contact Us</h4>
                                         <p className="text-xs text-slate-500 font-medium leading-relaxed">Direct support from our dedicated customer success team.</p>
                                     </NavLink>
-                                    <NavLink to="/dashboard/contact?subject=Report%20a%20Bug" className="p-7 bg-surface rounded-3xl hover:bg-white hover:shadow-md transition-all group/card border border-slate-200/80 hover:border-navy-200">
-                                        <div className="w-12 h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center mb-5 shadow-sm group-hover/card:bg-rose-600 group-hover/card:text-white transition-colors">
+                                    <NavLink to="/dashboard/contact?subject=Report%20a%20Bug" className="p-5 sm:p-7 bg-surface rounded-2xl sm:rounded-3xl hover:bg-white hover:shadow-md transition-all group/card border border-slate-200/80 hover:border-navy-200">
+                                        <div className="w-11 h-11 sm:w-12 sm:h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center mb-4 sm:mb-5 shadow-sm group-hover/card:bg-rose-600 group-hover/card:text-white transition-colors">
                                             <Bug size={22} />
                                         </div>
                                         <h4 className="font-black text-navy-900 uppercase tracking-tight mb-1.5">Report Bug</h4>
                                         <p className="text-xs text-slate-500 font-medium leading-relaxed">Found something broken? Let us know and we'll fix it ASAP.</p>
                                     </NavLink>
-                                    <NavLink to="/dashboard/contact?subject=Request%20a%20Feature" className="p-7 bg-surface rounded-3xl hover:bg-white hover:shadow-md transition-all group/card border border-slate-200/80 hover:border-navy-200">
-                                        <div className="w-12 h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center mb-5 shadow-sm group-hover/card:bg-emerald-600 group-hover/card:text-white transition-colors">
+                                    <NavLink to="/dashboard/contact?subject=Request%20a%20Feature" className="p-5 sm:p-7 bg-surface rounded-2xl sm:rounded-3xl hover:bg-white hover:shadow-md transition-all group/card border border-slate-200/80 hover:border-navy-200">
+                                        <div className="w-11 h-11 sm:w-12 sm:h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center mb-4 sm:mb-5 shadow-sm group-hover/card:bg-emerald-600 group-hover/card:text-white transition-colors">
                                             <Lightbulb size={22} />
                                         </div>
                                         <h4 className="font-black text-navy-900 uppercase tracking-tight mb-1.5">Request Feature</h4>
@@ -1619,19 +1620,19 @@ const Settings = () => {
                         )}
 
                         {activeTab === 'danger' && (
-                            <div className="space-y-10 animate-in fade-in slide-in-from-right-4 duration-500">
-                                <div className="flex items-center gap-4 border-b border-slate-100 pb-6">
-                                    <div className="w-12 h-12 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center">
+                            <div className="space-y-6 sm:space-y-10 animate-in fade-in slide-in-from-right-4 duration-500">
+                                <div className="flex items-center gap-3.5 sm:gap-4 border-b border-slate-100 pb-4 sm:pb-6">
+                                    <div className="w-11 h-11 sm:w-12 sm:h-12 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center shrink-0">
                                         <AlertTriangle size={24} />
                                     </div>
-                                    <div>
-                                        <h3 className="text-xl font-black text-rose-600 tracking-tight uppercase">Danger Zone</h3>
+                                    <div className="min-w-0">
+                                        <h3 className="text-lg sm:text-xl font-black text-rose-600 tracking-tight uppercase">Danger Zone</h3>
                                         <p className="text-xs text-slate-400 font-medium">Critical account actions and data deletion</p>
                                     </div>
                                 </div>
 
-                                <div className="p-8 bg-rose-50 rounded-[2.5rem] border border-rose-100">
-                                    <div className="flex flex-col md:flex-row items-center justify-between gap-8">
+                                <div className="p-5 sm:p-8 bg-rose-50 rounded-3xl sm:rounded-[2.5rem] border border-rose-100">
+                                    <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-5 sm:gap-8">
                                         <div className="space-y-2">
                                             <h4 className="font-black text-rose-900 uppercase tracking-tight">Delete Account permanently</h4>
                                             <p className="text-xs text-rose-900/60 font-medium max-w-md leading-relaxed">
@@ -1655,26 +1656,26 @@ const Settings = () => {
 
             {isDeleteModalOpen && createPortal(
                 <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-300">
-                    <div className="bg-white rounded-[3rem] p-10 max-w-md w-full shadow-2xl animate-in zoom-in-95 duration-300 border border-slate-100">
-                        <div className="w-20 h-20 bg-rose-100 rounded-[2rem] flex items-center justify-center text-rose-600 mb-8 mx-auto shadow-xl shadow-rose-100">
-                            <AlertTriangle size={40} />
+                    <div className="bg-white rounded-3xl sm:rounded-[3rem] p-6 sm:p-10 max-w-md w-full shadow-2xl animate-in zoom-in-95 duration-300 border border-slate-100">
+                        <div className="w-16 h-16 sm:w-20 sm:h-20 bg-rose-100 rounded-2xl sm:rounded-[2rem] flex items-center justify-center text-rose-600 mb-6 sm:mb-8 mx-auto shadow-xl shadow-rose-100">
+                            <AlertTriangle size={34} />
                         </div>
-                        <h3 className="text-2xl font-black text-center text-slate-900 uppercase tracking-tight mb-3">Delete Account?</h3>
-                        <p className="text-center text-slate-500 font-medium text-sm mb-10 leading-relaxed">
+                        <h3 className="text-xl sm:text-2xl font-black text-center text-slate-900 uppercase tracking-tight mb-3">Delete Account?</h3>
+                        <p className="text-center text-slate-500 font-medium text-sm mb-7 sm:mb-10 leading-relaxed">
                             Are you absolutely sure? All your business data will be permanently erased from our servers.
                         </p>
                         <div className="flex flex-col gap-3">
                             <button
                                 onClick={handleDeleteAccount}
                                 disabled={deleteMutation.isPending}
-                                className="w-full py-5 bg-rose-600 hover:bg-rose-700 text-white rounded-2xl font-black uppercase tracking-widest text-[10px] transition-all flex items-center justify-center gap-2 disabled:opacity-50 shadow-xl shadow-rose-200"
+                                className="w-full py-4 sm:py-5 bg-rose-600 hover:bg-rose-700 text-white rounded-2xl font-black uppercase tracking-widest text-[10px] transition-all flex items-center justify-center gap-2 disabled:opacity-50 shadow-xl shadow-rose-200"
                             >
                                 {deleteMutation.isPending ? <Loader2 size={18} className="animate-spin" /> : <Trash2 size={18} />}
                                 {deleteMutation.isPending ? 'Processing...' : 'Yes, Delete Everything'}
                             </button>
                             <button
                                 onClick={() => setIsDeleteModalOpen(false)}
-                                className="w-full py-5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl font-black uppercase tracking-widest text-[10px] transition-all"
+                                className="w-full py-4 sm:py-5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl font-black uppercase tracking-widest text-[10px] transition-all"
                             >
                                 Cancel
                             </button>
@@ -1685,23 +1686,23 @@ const Settings = () => {
             )}
 
             {showStaffModal && createPortal(
-                <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-navy-950/60 backdrop-blur-md animate-in fade-in duration-300 overflow-y-auto">
-                    <div className="bg-white rounded-3xl max-w-2xl w-full shadow-2xl animate-in zoom-in-95 duration-300 border border-slate-200/80 max-h-[92vh] flex flex-col overflow-hidden">
-                        <div className="bg-navy-900 text-white px-7 py-5 flex items-center justify-between shrink-0">
-                            <div>
-                                <h3 className="text-xl font-black uppercase tracking-tight">
+                <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-navy-950/60 backdrop-blur-md animate-in fade-in duration-300 overflow-y-auto">
+                    <div className="bg-white rounded-2xl sm:rounded-3xl max-w-2xl w-full shadow-2xl animate-in zoom-in-95 duration-300 border border-slate-200/80 max-h-[92vh] flex flex-col overflow-hidden">
+                        <div className="bg-navy-900 text-white px-5 py-4 sm:px-7 sm:py-5 flex items-center justify-between gap-3 shrink-0">
+                            <div className="min-w-0">
+                                <h3 className="text-lg sm:text-xl font-black uppercase tracking-tight truncate">
                                     {editingStaffId ? 'Edit Staff Permissions' : 'Add Staff Login'}
                                 </h3>
-                                <p className="text-[10px] text-accent-400 font-bold uppercase tracking-widest mt-0.5">
+                                <p className="text-[10px] text-accent-400 font-bold uppercase tracking-widest mt-0.5 truncate">
                                     Employee Access & Feature Permissions
                                 </p>
                             </div>
-                            <button onClick={() => setShowStaffModal(false)} className="w-9 h-9 bg-white/10 hover:bg-accent-600 text-white rounded-xl flex items-center justify-center transition-all active:scale-90">
+                            <button onClick={() => setShowStaffModal(false)} className="w-9 h-9 bg-white/10 hover:bg-accent-600 text-white rounded-xl flex items-center justify-center transition-all active:scale-90 shrink-0">
                                 <X size={18} />
                             </button>
                         </div>
 
-                        <form onSubmit={handleCreateStaff} className="space-y-6 p-6 sm:p-8 overflow-y-auto flex-1 custom-scrollbar">
+                        <form onSubmit={handleCreateStaff} className="space-y-5 sm:space-y-6 p-4 sm:p-8 overflow-y-auto flex-1 custom-scrollbar">
                             {/* Basic Credentials */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="space-y-2">
@@ -1787,18 +1788,18 @@ const Settings = () => {
                                 </h4>
 
                                 {/* 1. SALES & BILLING */}
-                                <div className="p-4 bg-slate-50/70 rounded-2xl border border-slate-200/60 space-y-3">
-                                    <div className="flex items-center justify-between">
-                                        <div className="flex items-center gap-2.5">
-                                            <div className="p-2 bg-violet-100 text-violet-700 rounded-xl">
+                                <div className="p-3.5 sm:p-4 bg-slate-50/70 rounded-2xl border border-slate-200/60 space-y-3">
+                                    <div className="flex flex-wrap items-center justify-between gap-2.5">
+                                        <div className="flex items-center gap-2.5 min-w-0">
+                                            <div className="p-2 bg-violet-100 text-violet-700 rounded-xl shrink-0">
                                                 <Receipt size={16} />
                                             </div>
-                                            <div>
+                                            <div className="min-w-0">
                                                 <p className="text-xs font-black text-slate-800 uppercase tracking-tight">Sales & Billing</p>
                                                 <p className="text-[10px] text-slate-400 font-medium">Invoices, POS & counter sales</p>
                                             </div>
                                         </div>
-                                        <label className="flex items-center gap-2 cursor-pointer select-none">
+                                        <label className="flex items-center gap-2 cursor-pointer select-none shrink-0">
                                             <input 
                                                 type="checkbox"
                                                 checked={Boolean(staffFormData.permissions.sales?.view)}
@@ -1810,8 +1811,8 @@ const Settings = () => {
                                     </div>
 
                                     {staffFormData.permissions.sales?.view && (
-                                        <div className="pl-4 border-l-2 border-purple-200 pt-1 space-y-2">
-                                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                        <div className="pl-3 sm:pl-4 border-l-2 border-purple-200 pt-1 space-y-2">
+                                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                                                 <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700 select-none">
                                                     <input 
                                                         type="checkbox"
@@ -1893,18 +1894,18 @@ const Settings = () => {
                                 </div>
 
                                 {/* 2. INVENTORY */}
-                                <div className="p-4 bg-slate-50/70 rounded-2xl border border-slate-200/60 space-y-3">
-                                    <div className="flex items-center justify-between">
-                                        <div className="flex items-center gap-2.5">
-                                            <div className="p-2 bg-blue-100 text-blue-700 rounded-xl">
+                                <div className="p-3.5 sm:p-4 bg-slate-50/70 rounded-2xl border border-slate-200/60 space-y-3">
+                                    <div className="flex flex-wrap items-center justify-between gap-2.5">
+                                        <div className="flex items-center gap-2.5 min-w-0">
+                                            <div className="p-2 bg-blue-100 text-blue-700 rounded-xl shrink-0">
                                                 <Box size={16} />
                                             </div>
-                                            <div>
+                                            <div className="min-w-0">
                                                 <p className="text-xs font-black text-slate-800 uppercase tracking-tight">Inventory & Stock</p>
                                                 <p className="text-[10px] text-slate-400 font-medium">Product master, stock counts & barcodes</p>
                                             </div>
                                         </div>
-                                        <label className="flex items-center gap-2 cursor-pointer select-none">
+                                        <label className="flex items-center gap-2 cursor-pointer select-none shrink-0">
                                             <input 
                                                 type="checkbox"
                                                 checked={Boolean(staffFormData.permissions.inventory?.view)}
@@ -1916,7 +1917,7 @@ const Settings = () => {
                                     </div>
 
                                     {staffFormData.permissions.inventory?.view && (
-                                        <div className="pl-4 border-l-2 border-blue-200 pt-1 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                        <div className="pl-3 sm:pl-4 border-l-2 border-blue-200 pt-1 grid grid-cols-2 sm:grid-cols-3 gap-2">
                                             <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700 select-none">
                                                 <input 
                                                     type="checkbox"
@@ -1949,18 +1950,18 @@ const Settings = () => {
                                 </div>
 
                                 {/* 3. PURCHASES */}
-                                <div className="p-4 bg-slate-50/70 rounded-2xl border border-slate-200/60 space-y-3">
-                                    <div className="flex items-center justify-between">
-                                        <div className="flex items-center gap-2.5">
-                                            <div className="p-2 bg-amber-100 text-amber-700 rounded-xl">
+                                <div className="p-3.5 sm:p-4 bg-slate-50/70 rounded-2xl border border-slate-200/60 space-y-3">
+                                    <div className="flex flex-wrap items-center justify-between gap-2.5">
+                                        <div className="flex items-center gap-2.5 min-w-0">
+                                            <div className="p-2 bg-amber-100 text-amber-700 rounded-xl shrink-0">
                                                 <ShoppingCart size={16} />
                                             </div>
-                                            <div>
+                                            <div className="min-w-0">
                                                 <p className="text-xs font-black text-slate-800 uppercase tracking-tight">Purchases</p>
                                                 <p className="text-[10px] text-slate-400 font-medium">Vendor bills and supplier records</p>
                                             </div>
                                         </div>
-                                        <label className="flex items-center gap-2 cursor-pointer select-none">
+                                        <label className="flex items-center gap-2 cursor-pointer select-none shrink-0">
                                             <input 
                                                 type="checkbox"
                                                 checked={Boolean(staffFormData.permissions.purchases?.view)}
@@ -1972,7 +1973,7 @@ const Settings = () => {
                                     </div>
 
                                     {staffFormData.permissions.purchases?.view && (
-                                        <div className="pl-4 border-l-2 border-amber-200 pt-1 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                        <div className="pl-3 sm:pl-4 border-l-2 border-amber-200 pt-1 grid grid-cols-2 sm:grid-cols-3 gap-2">
                                             <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700 select-none">
                                                 <input 
                                                     type="checkbox"
@@ -2005,18 +2006,18 @@ const Settings = () => {
                                 </div>
 
                                 {/* 4. CUSTOMERS & KHATA */}
-                                <div className="p-4 bg-slate-50/70 rounded-2xl border border-slate-200/60 space-y-3">
-                                    <div className="flex items-center justify-between">
-                                        <div className="flex items-center gap-2.5">
-                                            <div className="p-2 bg-cyan-100 text-cyan-700 rounded-xl">
+                                <div className="p-3.5 sm:p-4 bg-slate-50/70 rounded-2xl border border-slate-200/60 space-y-3">
+                                    <div className="flex flex-wrap items-center justify-between gap-2.5">
+                                        <div className="flex items-center gap-2.5 min-w-0">
+                                            <div className="p-2 bg-cyan-100 text-cyan-700 rounded-xl shrink-0">
                                                 <UserRound size={16} />
                                             </div>
-                                            <div>
+                                            <div className="min-w-0">
                                                 <p className="text-xs font-black text-slate-800 uppercase tracking-tight">Customers & Khata</p>
                                                 <p className="text-[10px] text-slate-400 font-medium">Customer balance, ledger and payments</p>
                                             </div>
                                         </div>
-                                        <label className="flex items-center gap-2 cursor-pointer select-none">
+                                        <label className="flex items-center gap-2 cursor-pointer select-none shrink-0">
                                             <input 
                                                 type="checkbox"
                                                 checked={Boolean(staffFormData.permissions.customers?.view)}
@@ -2028,7 +2029,7 @@ const Settings = () => {
                                     </div>
 
                                     {staffFormData.permissions.customers?.view && (
-                                        <div className="pl-4 border-l-2 border-cyan-200 pt-1 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                        <div className="pl-3 sm:pl-4 border-l-2 border-cyan-200 pt-1 grid grid-cols-2 sm:grid-cols-3 gap-2">
                                             <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700 select-none">
                                                 <input 
                                                     type="checkbox"
@@ -2061,18 +2062,18 @@ const Settings = () => {
                                 </div>
 
                                 {/* 5. ATTENDANCE & PAYROLL */}
-                                <div className="p-4 bg-slate-50/70 rounded-2xl border border-slate-200/60 space-y-3">
-                                    <div className="flex items-center justify-between">
-                                        <div className="flex items-center gap-2.5">
-                                            <div className="p-2 bg-emerald-100 text-emerald-700 rounded-xl">
+                                <div className="p-3.5 sm:p-4 bg-slate-50/70 rounded-2xl border border-slate-200/60 space-y-3">
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                        <div className="flex items-center gap-2.5 min-w-0">
+                                            <div className="p-2 bg-emerald-100 text-emerald-700 rounded-xl shrink-0">
                                                 <CalendarCheck size={16} />
                                             </div>
-                                            <div>
+                                            <div className="min-w-0">
                                                 <p className="text-xs font-black text-slate-800 uppercase tracking-tight">Staff & Attendance</p>
                                                 <p className="text-[10px] text-slate-400 font-medium">Workers list and daily attendance tracking</p>
                                             </div>
                                         </div>
-                                        <div className="flex items-center gap-4">
+                                        <div className="flex flex-wrap items-center gap-4 shrink-0 pl-1 sm:pl-0">
                                             <label className="flex items-center gap-1.5 cursor-pointer select-none">
                                                 <input 
                                                     type="checkbox"
@@ -2096,17 +2097,17 @@ const Settings = () => {
                                 </div>
 
                                 {/* 6. REPORTS & LEDGER */}
-                                <div className="p-4 bg-slate-50/70 rounded-2xl border border-slate-200/60 flex items-center justify-between">
-                                    <div className="flex items-center gap-2.5">
-                                        <div className="p-2 bg-rose-100 text-rose-700 rounded-xl">
+                                <div className="p-3.5 sm:p-4 bg-slate-50/70 rounded-2xl border border-slate-200/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <div className="flex items-center gap-2.5 min-w-0">
+                                        <div className="p-2 bg-rose-100 text-rose-700 rounded-xl shrink-0">
                                             <BarChart3 size={16} />
                                         </div>
-                                        <div>
+                                        <div className="min-w-0">
                                             <p className="text-xs font-black text-slate-800 uppercase tracking-tight">Reports & Ledger</p>
                                             <p className="text-[10px] text-slate-400 font-medium">Business analytics, GST and full accounts ledger</p>
                                         </div>
                                     </div>
-                                    <div className="flex items-center gap-4">
+                                    <div className="flex flex-wrap items-center gap-4 shrink-0 pl-1 sm:pl-0">
                                         <label className="flex items-center gap-1.5 cursor-pointer select-none">
                                             <input 
                                                 type="checkbox"

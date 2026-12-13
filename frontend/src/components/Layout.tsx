@@ -28,6 +28,7 @@ import { useAuth } from "../context/AuthContext";
 import { cn } from "../lib/utils";
 import AIAssistant from "./AIAssistant";
 import OrderNotifications from "./OrderNotifications";
+import NewSaleButton from "./NewSaleButton";
 
 import { canUseFeature, type PlanType } from "../utils/planLimits";
 import ErrorBoundary from "./ErrorBoundary";
@@ -46,39 +47,6 @@ const Layout = () => {
     } else {
       navigate("/dashboard/sales", { state: { openModal: Date.now() } });
     }
-  };
-
-  const renderNewSaleButton = (compact = false) => {
-    if (isContractor || !can("sales", "create")) return null;
-    return (
-      <div className="relative shrink-0">
-        <span className="pointer-events-none absolute -inset-1 rounded-full bg-accent-500/30 animate-ping opacity-75" />
-        <button
-          type="button"
-          onClick={handleOpenNewSale}
-          title="Create New Sale (Alt + S)"
-          className={cn(
-            "group relative flex items-center rounded-full bg-gradient-to-r from-accent-600 to-accent-500 hover:from-accent-700 hover:to-accent-600 text-white font-black uppercase tracking-wider shadow-[0_14px_32px_-4px_rgba(234,88,12,0.7)] hover:shadow-[0_18px_40px_-4px_rgba(234,88,12,0.85)] hover:-translate-y-0.5 transition-all duration-300 active:scale-95 border border-white/25",
-            compact
-              ? "gap-1.5 pl-2 pr-3 py-1.5 text-[10px]"
-              : "gap-2 pl-3 pr-4 py-2.5 text-[11px]",
-          )}
-        >
-          <span
-            className={cn(
-              "rounded-full bg-white/20 flex items-center justify-center shrink-0",
-              compact ? "w-5 h-5" : "w-6 h-6",
-            )}
-          >
-            <Plus
-              size={compact ? 12 : 14}
-              className="group-hover:rotate-90 transition-transform duration-300"
-            />
-          </span>
-          <span>{t("billing.new_sale") || "New Sale"}</span>
-        </button>
-      </div>
-    );
   };
 
   const isExpired = user?.subscriptionStatus === 'inactive';
@@ -460,7 +428,9 @@ const Layout = () => {
             <span className="text-navy-700 font-semibold">{user.businessType || 'Retail'}</span>
           </div>
           <div className="flex items-center gap-3">
-            {renderNewSaleButton(false)}
+            {!isContractor && can("sales", "create") && (
+              <NewSaleButton onClick={handleOpenNewSale} />
+            )}
             <OrderNotifications />
           </div>
         </div>
@@ -479,7 +449,6 @@ const Layout = () => {
             </span>
           </div>
           <div className="flex items-center gap-2">
-            {renderNewSaleButton(true)}
             <OrderNotifications />
             <button
               onClick={logout}
