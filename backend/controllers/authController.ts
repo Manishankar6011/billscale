@@ -44,14 +44,22 @@ const createUniqueSlug = async (baseName: string): Promise<string> => {
     const baseSlug = slugify(baseName) || `store-${Date.now()}`;
     const existing = await Tenant.findOne({ slug: baseSlug }).select('_id');
     if (!existing) return baseSlug;
-    return `${baseSlug}-${Math.floor(1000 + Math.random() * 9000)}`;
+    for (let i = 0; i < 5; i++) {
+        const candidate = `${baseSlug}-${Math.floor(1000 + Math.random() * 9000)}`;
+        const collision = await Tenant.findOne({ slug: candidate }).select('_id');
+        if (!collision) return candidate;
+    }
+    return `${baseSlug}-${Date.now().toString(36)}`;
 };
 
 export const registerContractor = async (req: Request, res: Response, next: NextFunction) => {
     const { name, email, password, companyName, businessType, referralCode } = req.body;
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+
+    let createdTenantId: string | null = null;
 
     try {
-        const userExists = await User.findOne({ email });
+        const userExists = await User.findOne({ email: normalizedEmail });
 
         if (userExists) {
             return res.status(400).json({ message: 'User already exists' });
@@ -65,20 +73,23 @@ export const registerContractor = async (req: Request, res: Response, next: Next
             }
         }
 
+        const uniqueSlug = await createUniqueSlug(companyName || name || 'store');
+
         const tenant = await Tenant.create({
             companyName,
-            email,
+            email: normalizedEmail,
             businessType: businessType || 'Retail',
             planType: 'basic',
             subscriptionStatus: 'trial',
             subscriptionExpiryDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days trial on Basic Plan
             referredBy,
-            slug: slugify(companyName)
+            slug: uniqueSlug
         });
+        createdTenantId = tenant._id.toString();
 
         const user = await User.create({
             name,
-            email,
+            email: normalizedEmail,
             password,
             role: 'owner',
             tenantId: tenant._id
@@ -93,8 +104,15 @@ export const registerContractor = async (req: Request, res: Response, next: Next
             });
         }
     } catch (error: any) {
+        if (createdTenantId) {
+            await Tenant.findByIdAndDelete(createdTenantId).catch(() => {});
+        }
         if (error.code === 11000) {
-            return res.status(400).json({ message: 'User already exists with this email. Please login.' });
+            const duplicateField = Object.keys(error.keyPattern || error.keyValue || {})[0];
+            if (duplicateField === 'email') {
+                return res.status(400).json({ message: 'User already exists with this email. Please login.' });
+            }
+            return res.status(400).json({ message: 'An account with these business details already exists. Please try again.' });
         }
         res.status(500).json({ message: error.message });
     }
@@ -166,7 +184,10 @@ export const googleAuth = async (req: Request, res: Response) => {
             .split(',')
             .map((id) => id.trim())
             .filter(Boolean);
-        if (configuredClientIds.length > 0 && !configuredClientIds.includes(payload.aud)) {
+        if (configuredClientIds.length === 0) {
+            return res.status(500).json({ message: 'Google authentication is not configured on the server' });
+        }
+        if (!configuredClientIds.includes(payload.aud)) {
             return res.status(401).json({ message: 'Google token audience mismatch' });
         }
 
@@ -216,27 +237,36 @@ export const googleAuth = async (req: Request, res: Response) => {
                 : 'Retail';
         const uniqueSlug = await createUniqueSlug(resolvedCompanyName);
 
-        const tenant = await Tenant.create({
-            companyName: resolvedCompanyName,
-            email,
-            businessType: resolvedBusinessType,
-            planType: 'basic',
-            subscriptionStatus: 'trial',
-            subscriptionExpiryDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-            referredBy,
-            slug: uniqueSlug,
-            onboardingCompleted: hasCustomCompany,
-        });
+        let createdTenantId: string | null = null;
+        try {
+            const tenant = await Tenant.create({
+                companyName: resolvedCompanyName,
+                email,
+                businessType: resolvedBusinessType,
+                planType: 'basic',
+                subscriptionStatus: 'trial',
+                subscriptionExpiryDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+                referredBy,
+                slug: uniqueSlug,
+                onboardingCompleted: hasCustomCompany,
+            });
+            createdTenantId = tenant._id.toString();
 
-        user = await User.create({
-            name: displayName,
-            email,
-            googleId: payload.sub,
-            avatar: payload.picture,
-            authProvider: 'google',
-            role: 'owner',
-            tenantId: tenant._id,
-        });
+            user = await User.create({
+                name: displayName,
+                email,
+                googleId: payload.sub,
+                avatar: payload.picture,
+                authProvider: 'google',
+                role: 'owner',
+                tenantId: tenant._id,
+            });
+        } catch (creationError) {
+            if (createdTenantId) {
+                await Tenant.findByIdAndDelete(createdTenantId).catch(() => {});
+            }
+            throw creationError;
+        }
 
         const populatedUser = await User.findById(user._id).select('-password').populate('tenantId');
         const token = generateToken(user._id.toString());
@@ -424,9 +454,10 @@ export const getReferralStats = async (req: AuthRequest, res: Response) => {
 
 export const forgotPassword = async (req: Request, res: Response, next: NextFunction) => {
     const { email } = req.body;
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
 
     try {
-        const user = await User.findOne({ email });
+        const user = await User.findOne({ email: normalizedEmail });
 
         if (!user) {
             return res.status(404).json({ message: 'User not found' });
@@ -563,7 +594,8 @@ export const createStaffUser = async (req: AuthRequest, res: Response) => {
             return res.status(400).json({ message: 'Please provide name, email and password' });
         }
 
-        const userExists = await User.findOne({ email });
+        const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+        const userExists = await User.findOne({ email: normalizedEmail });
         if (userExists) {
             return res.status(400).json({ message: 'User already exists with this email' });
         }
@@ -585,7 +617,7 @@ export const createStaffUser = async (req: AuthRequest, res: Response) => {
 
         const user = await User.create({
             name,
-            email,
+            email: normalizedEmail,
             password,
             role: 'staff',
             tenantId,
@@ -622,12 +654,13 @@ export const updateStaffUser = async (req: AuthRequest, res: Response) => {
         }
 
         if (name) user.name = name;
-        if (email && email !== user.email) {
-            const emailExists = await User.findOne({ email, _id: { $ne: user._id } });
+        const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+        if (normalizedEmail && normalizedEmail !== user.email) {
+            const emailExists = await User.findOne({ email: normalizedEmail, _id: { $ne: user._id } });
             if (emailExists) {
                 return res.status(400).json({ message: 'Email is already taken by another account' });
             }
-            user.email = email;
+            user.email = normalizedEmail;
         }
         if (password) {
             user.password = password; // Trigger mongoose pre-save hash

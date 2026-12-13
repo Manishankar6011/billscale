@@ -1,4 +1,4 @@
-import  { createContext, useState, useContext, useEffect, type ReactNode } from 'react';
+import  { createContext, useState, useContext, useEffect, useCallback, useMemo, useRef, type ReactNode } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -34,10 +34,13 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
+    const userTokenRef = useRef<string | undefined>(undefined);
     const navigate = useNavigate();
     const queryClient = useQueryClient();
 
-    const flattenUser = (data: any, token?: string): User => {
+    userTokenRef.current = user?.token;
+
+    const flattenUser = useCallback((data: any, token?: string): User => {
         const t = data.tenantId || {};
         return {
             ...data,
@@ -66,7 +69,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             enableInventoryImageUpload: t.enableInventoryImageUpload ?? data.enableInventoryImageUpload ?? false,
             token: token || data.token
         };
-    };
+    }, []);
 
     useEffect(() => {
         const storedUser = localStorage.getItem('user');
@@ -85,33 +88,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             }
         };
 
-        if (storedUser) {
-            const userData = JSON.parse(storedUser);
-            
-            // Inactivity Check: 30 Days
-            const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
-            const now = Date.now();
-            
-            if (lastActiveAt && (now - parseInt(lastActiveAt)) > THIRTY_DAYS_MS) {
-                console.log('Session expired due to 5 days of inactivity.');
-                logout();
-            } else {
-                setUser(userData);
-                axios.defaults.headers.common['Authorization'] = `Bearer ${userData.token}`;
-                localStorage.setItem('last_active_at', now.toString());
-                
-                // Sync profile fresh from DB
-                syncProfile(userData.token);
-            }
-        }
-        setLoading(false);
-
-        // Setup axios interceptor to automatically handle 401 responses 
-        // (like when a token genuinely expires or JWT_SECRET changes preventing signature validation)
+        // Setup axios interceptor to automatically handle 401 responses
+        // (like when a token genuinely expires or JWT_SECRET changes), while
+        // ignoring unauthenticated / auth endpoint failures so login/register/One Tap errors stay on-page.
         const interceptor = axios.interceptors.response.use(
             (response) => response,
             (error) => {
-                if (error.response?.status === 401) {
+                const reqUrl = String(error.config?.url || '');
+                const isAuthEndpoint =
+                    reqUrl.includes('/api/auth/login') ||
+                    reqUrl.includes('/api/auth/register') ||
+                    reqUrl.includes('/api/auth/google') ||
+                    reqUrl.includes('/api/auth/forgot-password') ||
+                    reqUrl.includes('/api/auth/reset-password');
+                const hasActiveSession = Boolean(localStorage.getItem('user'));
+
+                if (error.response?.status === 401 && !isAuthEndpoint && hasActiveSession) {
                     console.warn('Unauthorized request - Token likely invalid or expired. Logging out.');
                     setUser(null);
                     localStorage.removeItem('user');
@@ -123,33 +115,60 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             }
         );
 
+        if (storedUser) {
+            try {
+                const userData = JSON.parse(storedUser);
+                const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+                const now = Date.now();
+
+                if (lastActiveAt && (now - parseInt(lastActiveAt, 10)) > THIRTY_DAYS_MS) {
+                    console.log('Session expired due to 30 days of inactivity.');
+                    localStorage.removeItem('user');
+                    localStorage.removeItem('last_active_at');
+                    delete axios.defaults.headers.common['Authorization'];
+                    setUser(null);
+                } else if (userData?.token) {
+                    setUser(userData);
+                    axios.defaults.headers.common['Authorization'] = `Bearer ${userData.token}`;
+                    localStorage.setItem('last_active_at', now.toString());
+
+                    // Sync profile fresh from DB
+                    syncProfile(userData.token);
+                }
+            } catch {
+                localStorage.removeItem('user');
+                localStorage.removeItem('last_active_at');
+            }
+        }
+        setLoading(false);
+
         return () => {
             axios.interceptors.response.eject(interceptor);
         };
     }, []);
 
-    const updateStateAndStorage = (userData: User | null): User | null => {
+    const updateStateAndStorage = useCallback((userData: User | null): User | null => {
         if (!userData) {
             setUser(null);
             localStorage.removeItem('user');
             return null;
         }
         // Preserve existing token if not provided in new data
-        const flattened = flattenUser(userData, userData.token || user?.token);
+        const flattened = flattenUser(userData, userData.token || userTokenRef.current);
         setUser(flattened);
         localStorage.setItem('user', JSON.stringify(flattened));
         return flattened;
-    };
+    }, [flattenUser]);
 
-    const login = async (email: string, password: string) => {
+    const login = useCallback(async (email: string, password: string) => {
         const { data } = await axios.post('/api/auth/login', { email, password });
         const flattened = updateStateAndStorage(data);
         localStorage.setItem('last_active_at', Date.now().toString());
         axios.defaults.headers.common['Authorization'] = `Bearer ${data.token}`;
         navigate(flattened?.onboardingCompleted === false ? '/onboarding' : '/dashboard');
-    };
+    }, [navigate, updateStateAndStorage]);
 
-    const googleLogin = async (credential: string, options?: GoogleLoginOptions | string) => {
+    const googleLogin = useCallback(async (credential: string, options?: GoogleLoginOptions | string) => {
         const body =
             typeof options === 'string'
                 ? { credential, referralCode: options }
@@ -164,35 +183,41 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         localStorage.setItem('last_active_at', Date.now().toString());
         axios.defaults.headers.common['Authorization'] = `Bearer ${data.token}`;
         navigate(flattened?.onboardingCompleted === false ? '/onboarding' : '/dashboard');
-    };
+    }, [navigate, updateStateAndStorage]);
 
-    const completeOnboarding = async (payload: OnboardingPayload) => {
+    const completeOnboarding = useCallback(async (payload: OnboardingPayload) => {
         const { data } = await axios.put('/api/auth/onboarding', payload);
         updateStateAndStorage(data);
         localStorage.setItem('last_active_at', Date.now().toString());
         navigate('/dashboard');
-    };
+    }, [navigate, updateStateAndStorage]);
 
-    const register = async (name: string, email: string, password: string, companyName: string, businessType: string, referralCode?: string) => {
+    const register = useCallback(async (name: string, email: string, password: string, companyName: string, businessType: string, referralCode?: string) => {
         const { data } = await axios.post('/api/auth/register', { name, email, password, companyName, businessType, referralCode });
         updateStateAndStorage(data);
         localStorage.setItem('last_active_at', Date.now().toString());
         axios.defaults.headers.common['Authorization'] = `Bearer ${data.token}`;
         navigate('/dashboard');
-    };
+    }, [navigate, updateStateAndStorage]);
 
-    const logout = () => {
+    const logout = useCallback(() => {
         try {
             (window as any).google?.accounts?.id?.disableAutoSelect?.();
         } catch {}
         updateStateAndStorage(null);
+        localStorage.removeItem('last_active_at');
         delete axios.defaults.headers.common['Authorization'];
         queryClient.clear();
         navigate('/login');
-    };
+    }, [navigate, queryClient, updateStateAndStorage]);
+
+    const contextValue = useMemo(
+        () => ({ user, setUser: updateStateAndStorage, loading, login, googleLogin, completeOnboarding, register, logout }),
+        [user, updateStateAndStorage, loading, login, googleLogin, completeOnboarding, register, logout]
+    );
 
     return (
-        <AuthContext.Provider value={{ user, setUser: updateStateAndStorage, loading, login, googleLogin, completeOnboarding, register, logout }}>
+        <AuthContext.Provider value={contextValue}>
             {!loading && children}
         </AuthContext.Provider>
     );

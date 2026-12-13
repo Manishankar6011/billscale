@@ -371,7 +371,7 @@ const AIAssistant = () => {
                             <div>
                                 <h4 className="font-black text-sm tracking-tight leading-none mb-1">BillScale AI</h4>
                                 <div className="flex items-center gap-1.5">
-                                    <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
+                                    <div className="w-1.5 h-1.5 bg-accent-500 rounded-full animate-pulse" />
                                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                                         {isSpeaking ? "Speaking..." : isListening ? "Listening..." : "Online"}
                                     </span>

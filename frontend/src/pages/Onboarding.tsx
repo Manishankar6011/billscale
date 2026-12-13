@@ -16,6 +16,7 @@ import {
     Sparkles,
     Receipt,
     ShieldCheck,
+    LogOut,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -52,7 +53,7 @@ const ONBOARDING_HIGHLIGHTS: AuthHighlight[] = [
 ];
 
 const Onboarding: React.FC = () => {
-    const { user, completeOnboarding } = useAuth();
+    const { user, completeOnboarding, logout } = useAuth();
     const { showToast } = useToast();
 
     const defaultPlaceholderName =
@@ -269,14 +270,26 @@ const Onboarding: React.FC = () => {
                     )}
                 </button>
 
-                <button
-                    type="button"
-                    disabled={loading}
-                    onClick={handleSkip}
-                    className="w-full py-2 text-xs font-bold text-slate-400 hover:text-navy-800 transition-colors"
-                >
-                    Skip for now (use default settings)
-                </button>
+                <div className="flex items-center justify-between gap-3 pt-1">
+                    <button
+                        type="button"
+                        disabled={loading}
+                        onClick={handleSkip}
+                        className="py-2 text-xs font-bold text-slate-400 hover:text-navy-800 transition-colors"
+                    >
+                        Skip for now (use default settings)
+                    </button>
+
+                    <button
+                        type="button"
+                        disabled={loading}
+                        onClick={logout}
+                        className="inline-flex items-center gap-1.5 py-2 text-xs font-bold text-rose-500 hover:text-rose-600 transition-colors shrink-0"
+                    >
+                        <LogOut size={13} />
+                        Switch Account
+                    </button>
+                </div>
             </form>
         </AuthShell>
     );

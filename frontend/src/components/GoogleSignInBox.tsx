@@ -2,7 +2,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { GOOGLE_CLIENT_ID, ensureGoogleInitialized } from './GoogleOneTap';
+import {
+    GOOGLE_CLIENT_ID,
+    acquireGoogleAuthLock,
+    ensureGoogleInitialized,
+    registerGoogleHandler,
+    releaseGoogleAuthLock,
+} from './GoogleOneTap';
 
 const GoogleLogoIcon = () => (
     <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -59,6 +65,7 @@ const GoogleSignInBox: React.FC<GoogleSignInBoxProps> = ({
     };
 
     const handleGoogleCredential = async (credential: string) => {
+        if (!acquireGoogleAuthLock()) return;
         setLoadingState(true);
         try {
             const params = new URLSearchParams(window.location.search);
@@ -72,9 +79,13 @@ const GoogleSignInBox: React.FC<GoogleSignInBoxProps> = ({
         } catch (error: any) {
             showToast(error.response?.data?.message || 'Google sign-in failed', 'error');
         } finally {
+            releaseGoogleAuthLock();
             setLoadingState(false);
         }
     };
+
+    const handleCredentialRef = useRef(handleGoogleCredential);
+    handleCredentialRef.current = handleGoogleCredential;
 
     useEffect(() => {
         if (!GOOGLE_CLIENT_ID) return;
@@ -82,14 +93,19 @@ const GoogleSignInBox: React.FC<GoogleSignInBoxProps> = ({
         let cancelled = false;
         let attempts = 0;
 
+        const onCredential = (credential: string) => {
+            handleCredentialRef.current(credential);
+        };
+
         const renderGoogleButton = () => {
             if (cancelled) return;
             const container = googleBtnRef.current;
-            const ready = ensureGoogleInitialized(handleGoogleCredential);
+            const ready = ensureGoogleInitialized(onCredential, 'button');
 
             if (ready && container && window.google?.accounts?.id) {
                 container.innerHTML = '';
-                const width = Math.min(440, Math.max(240, container.offsetWidth || 360));
+                const measuredWidth = container.clientWidth || container.parentElement?.clientWidth || 300;
+                const width = Math.min(400, Math.max(200, measuredWidth));
                 window.google.accounts.id.renderButton(container, {
                     theme: 'outline',
                     size: 'large',
@@ -112,6 +128,7 @@ const GoogleSignInBox: React.FC<GoogleSignInBoxProps> = ({
 
         return () => {
             cancelled = true;
+            registerGoogleHandler('button', null);
         };
     }, [buttonText]);
 
@@ -123,7 +140,7 @@ const GoogleSignInBox: React.FC<GoogleSignInBoxProps> = ({
             );
             return;
         }
-        if (ensureGoogleInitialized(handleGoogleCredential)) {
+        if (ensureGoogleInitialized((c) => handleCredentialRef.current(c), 'button')) {
             window.google?.accounts?.id?.prompt?.();
         } else {
             showToast('Google Sign-In is still loading, please try again.', 'info');
@@ -136,9 +153,19 @@ const GoogleSignInBox: React.FC<GoogleSignInBoxProps> = ({
                 <span className="text-[11px] font-black uppercase tracking-wider text-navy-800">
                     {label}
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-accent-50 border border-accent-200 text-accent-700 text-[10px] font-bold">
-                    <span className="w-1.5 h-1.5 rounded-full bg-accent-500 animate-pulse" />
-                    One Tap Ready
+                <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                        gisReady
+                            ? 'bg-accent-50 border-accent-200 text-accent-700'
+                            : 'bg-white border-navy-200 text-navy-700'
+                    }`}
+                >
+                    <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                            gisReady ? 'bg-accent-500 animate-pulse' : 'bg-navy-400'
+                        }`}
+                    />
+                    {gisReady ? 'One Tap Ready' : 'Quick Sign-In'}
                 </span>
             </div>
 
@@ -151,7 +178,11 @@ const GoogleSignInBox: React.FC<GoogleSignInBoxProps> = ({
                 <>
                     <div
                         ref={googleBtnRef}
-                        className={gisReady ? 'w-full flex justify-center min-h-[44px]' : 'hidden'}
+                        className={
+                            gisReady
+                                ? 'w-full flex justify-center min-h-[44px]'
+                                : 'w-full h-0 overflow-hidden opacity-0 pointer-events-none'
+                        }
                     />
                     {!gisReady && (
                         <button

@@ -877,6 +877,7 @@ const Sales = () => {
     setSpecialDiscountPercent("");
     setRemoveItemDiscounts(false);
     setDate(format(new Date(), "yyyy-MM-dd"));
+    setShowGstFields(false);
     setIsAdditionalChargesOpen(false);
     setIsDirectSaleOpen(false);
   };

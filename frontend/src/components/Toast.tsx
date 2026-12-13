@@ -21,16 +21,16 @@ export const ToastContainer: React.FC = () => {
                         exit={{ opacity: 0, x: 20, scale: 0.95 }}
                         className={cn(
                             "group pointer-events-auto p-4 rounded-2xl shadow-2xl shadow-navy-950/30 border border-navy-800 border-l-4 bg-navy-950/95 text-white flex items-center gap-3.5 relative overflow-hidden backdrop-blur-md transition-all",
-                            toast.type === 'success' && "border-l-emerald-500",
+                            toast.type === 'success' && "border-l-accent-500",
                             toast.type === 'error' && "border-l-rose-500",
-                            toast.type === 'info' && "border-l-accent-500"
+                            toast.type === 'info' && "border-l-navy-400"
                         )}
                     >
                         <div className={cn(
                             "flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center",
-                            toast.type === 'success' && "bg-emerald-500/15 text-emerald-400",
+                            toast.type === 'success' && "bg-accent-500/15 text-accent-400",
                             toast.type === 'error' && "bg-rose-500/15 text-rose-400",
-                            toast.type === 'info' && "bg-accent-500/15 text-accent-400"
+                            toast.type === 'info' && "bg-navy-600/30 text-navy-200"
                         )}>
                             {toast.type === 'success' && <CheckCircle className="w-5 h-5" />}
                             {toast.type === 'error' && <XCircle className="w-5 h-5" />}
@@ -40,9 +40,9 @@ export const ToastContainer: React.FC = () => {
                         <div className="flex-1 min-w-0">
                             <p className={cn(
                                 "text-[10px] font-black uppercase tracking-widest mb-0.5",
-                                toast.type === 'success' && "text-emerald-400",
+                                toast.type === 'success' && "text-accent-400",
                                 toast.type === 'error' && "text-rose-400",
-                                toast.type === 'info' && "text-accent-400"
+                                toast.type === 'info' && "text-navy-200"
                             )}>
                                 {toast.type === 'success' ? 'Success' : toast.type === 'error' ? 'Error' : 'Notification'}
                             </p>
@@ -63,9 +63,9 @@ export const ToastContainer: React.FC = () => {
                             transition={{ duration: 5, ease: 'linear' }}
                             className={cn(
                                 "absolute bottom-0 left-0 h-1",
-                                toast.type === 'success' && "bg-emerald-500",
+                                toast.type === 'success' && "bg-accent-500",
                                 toast.type === 'error' && "bg-rose-500",
-                                toast.type === 'info' && "bg-accent-500"
+                                toast.type === 'info' && "bg-navy-400"
                             )}
                         />
                     </motion.div>

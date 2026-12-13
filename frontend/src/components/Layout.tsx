@@ -325,9 +325,9 @@ const Layout = () => {
                   className={cn(
                     "text-[8px] px-1.5 py-0.5 rounded-full font-black uppercase tracking-wider",
                     user.subscriptionStatus === 'active'
-                      ? "bg-emerald-500/20 text-emerald-300"
+                      ? "bg-accent-500/20 text-accent-300"
                       : user.subscriptionStatus === 'trial'
-                        ? "bg-accent-500/20 text-accent-300"
+                        ? "bg-navy-700/90 text-navy-200 border border-navy-600"
                         : "bg-rose-500/20 text-rose-300",
                   )}
                 >
