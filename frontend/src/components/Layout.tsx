@@ -48,6 +48,39 @@ const Layout = () => {
     }
   };
 
+  const renderNewSaleButton = (compact = false) => {
+    if (isContractor || !can("sales", "create")) return null;
+    return (
+      <div className="relative shrink-0">
+        <span className="pointer-events-none absolute -inset-1 rounded-full bg-accent-500/30 animate-ping opacity-75" />
+        <button
+          type="button"
+          onClick={handleOpenNewSale}
+          title="Create New Sale (Alt + S)"
+          className={cn(
+            "group relative flex items-center rounded-full bg-gradient-to-r from-accent-600 to-accent-500 hover:from-accent-700 hover:to-accent-600 text-white font-black uppercase tracking-wider shadow-[0_14px_32px_-4px_rgba(234,88,12,0.7)] hover:shadow-[0_18px_40px_-4px_rgba(234,88,12,0.85)] hover:-translate-y-0.5 transition-all duration-300 active:scale-95 border border-white/25",
+            compact
+              ? "gap-1.5 pl-2 pr-3 py-1.5 text-[10px]"
+              : "gap-2 pl-3 pr-4 py-2.5 text-[11px]",
+          )}
+        >
+          <span
+            className={cn(
+              "rounded-full bg-white/20 flex items-center justify-center shrink-0",
+              compact ? "w-5 h-5" : "w-6 h-6",
+            )}
+          >
+            <Plus
+              size={compact ? 12 : 14}
+              className="group-hover:rotate-90 transition-transform duration-300"
+            />
+          </span>
+          <span>{t("billing.new_sale") || "New Sale"}</span>
+        </button>
+      </div>
+    );
+  };
+
   const isExpired = user?.subscriptionStatus === 'inactive';
   const daysLeft = user?.subscriptionExpiryDate 
     ? Math.ceil((new Date(user.subscriptionExpiryDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24)) 
@@ -427,15 +460,7 @@ const Layout = () => {
             <span className="text-navy-700 font-semibold">{user.businessType || 'Retail'}</span>
           </div>
           <div className="flex items-center gap-3">
-            {!isContractor && can('sales', 'create') && (
-              <button
-                onClick={handleOpenNewSale}
-                className="group relative px-4 py-2 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-[11px] font-black uppercase tracking-wider shadow-[0_10px_24px_-6px_rgba(234,88,12,0.55)] hover:shadow-[0_14px_28px_-4px_rgba(234,88,12,0.7)] hover:-translate-y-0.5 flex items-center gap-1.5 transition-all active:scale-95"
-              >
-                <Plus size={14} className="group-hover:rotate-90 transition-transform duration-300" />
-                New Sale
-              </button>
-            )}
+            {renderNewSaleButton(false)}
             <OrderNotifications />
           </div>
         </div>
@@ -454,6 +479,7 @@ const Layout = () => {
             </span>
           </div>
           <div className="flex items-center gap-2">
+            {renderNewSaleButton(true)}
             <OrderNotifications />
             <button
               onClick={logout}
@@ -468,24 +494,6 @@ const Layout = () => {
         <ErrorBoundary>
           <Outlet />
         </ErrorBoundary>
-
-        {/* Global Floating Right-Side New Sale Button (All Screens) */}
-        {!isContractor && can('sales', 'create') && (
-          <div className="fixed right-4 sm:right-6 bottom-[164px] lg:bottom-[108px] z-[55] print:hidden">
-            <span className="pointer-events-none absolute -inset-1 rounded-full bg-accent-500/30 animate-ping opacity-75" />
-            <button
-              type="button"
-              onClick={handleOpenNewSale}
-              className="group relative flex items-center gap-2 pl-3.5 pr-4 sm:pl-4 sm:pr-5 py-3 sm:py-3.5 rounded-full bg-gradient-to-r from-accent-600 to-accent-500 hover:from-accent-700 hover:to-accent-600 text-white font-black uppercase tracking-wider text-[11px] shadow-[0_14px_32px_-4px_rgba(234,88,12,0.7)] hover:shadow-[0_18px_40px_-4px_rgba(234,88,12,0.85)] hover:-translate-y-1 transition-all duration-300 active:scale-95 border border-white/25"
-              title="Create New Sale (Alt + S)"
-            >
-              <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center shrink-0">
-                <Plus size={15} className="group-hover:rotate-90 transition-transform duration-300" />
-              </span>
-              <span>{t("billing.new_sale") || "New Sale"}</span>
-            </button>
-          </div>
-        )}
 
         <div className="print:hidden">
           <AIAssistant />
