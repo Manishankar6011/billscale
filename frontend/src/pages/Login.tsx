@@ -2,18 +2,50 @@ import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Construction } from 'lucide-react';
+import {
+    Receipt,
+    BarChart3,
+    ShieldCheck,
+    Eye,
+    EyeOff,
+    Mail,
+    Lock,
+    Loader2,
+} from 'lucide-react';
 import { useToast } from '../context/ToastContext';
-
 import axios from 'axios';
+import SEO from '../components/SEO';
+import AuthShell, { type AuthHighlight } from '../components/AuthShell';
+import GoogleSignInBox from '../components/GoogleSignInBox';
+
+const LOGIN_HIGHLIGHTS: AuthHighlight[] = [
+    {
+        icon: Receipt,
+        title: '3-Second GST & Thermal Bills',
+        desc: 'Generate A4, GST & 80mm POS invoices with instant WhatsApp sharing.',
+    },
+    {
+        icon: BarChart3,
+        title: 'Live Stock & Margin Control',
+        desc: 'Track real-time inventory, low-stock alerts, and item-wise profit.',
+    },
+    {
+        icon: ShieldCheck,
+        title: 'Customer Khata & Staff RBAC',
+        desc: 'Automated udhaar ledger, payment reminders, and role-based access.',
+    },
+];
 
 const Login: React.FC = () => {
     const { t } = useTranslation();
     const { showToast } = useToast();
+    const { login } = useAuth();
+
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const { login } = useAuth();
+    const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [googleLoading, setGoogleLoading] = useState(false);
     const [forgotMode, setForgotMode] = useState(false);
     const [resetToken, setResetToken] = useState<string | null>(null);
 
@@ -35,7 +67,7 @@ const Login: React.FC = () => {
         setLoading(true);
         try {
             const { data } = await axios.post('/api/auth/forgot-password', { email });
-            setResetToken(data.resetToken);
+            setResetToken(data.resetToken || null);
             showToast(t('auth.reset_email_sent'), 'success');
         } catch (error: any) {
             showToast(error.response?.data?.message || 'Error occurred', 'error');
@@ -45,95 +77,170 @@ const Login: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50 font-['Inter']">
-            <div className="max-w-md w-full animate-in zoom-in-95 duration-500">
-                <div className="text-center mb-10">
-                    <div className="inline-flex items-center justify-center w-20 h-20 bg-primary-600 rounded-[2rem] text-white shadow-2xl mb-6 shadow-primary-200">
-                        <Construction size={40} />
+        <AuthShell
+            badgeText="GST Billing Software"
+            headline="Bill faster. Track every rupee with confidence."
+            subheadline="Built for Indian retail shops, wholesalers, pharmacies, and growing businesses."
+            highlights={LOGIN_HIGHLIGHTS}
+            footerLeft="256-bit Cloud Sync"
+            mobileTag="Billing OS"
+            topRightLabel="Secure Login"
+            maxWidthClass="max-w-md"
+        >
+            <SEO
+                title="Login - BillScale | Smart GST Billing & Inventory Software"
+                description="Sign in to BillScale with Google One Tap or email to manage GST billing, invoices, inventory, and customer accounts."
+                path="/login"
+            />
+
+            <div className="mb-6">
+                <h2 className="text-2xl font-black text-navy-900 tracking-tight">
+                    {forgotMode ? t('auth.reset_password') : t('auth.welcome_back')}
+                </h2>
+                <p className="text-sm text-slate-500 font-medium mt-1">
+                    {forgotMode
+                        ? 'Enter your registered email to receive a reset link.'
+                        : 'Sign in with Google for instant access or use your email.'}
+                </p>
+            </div>
+
+            {!forgotMode && (
+                <>
+                    <GoogleSignInBox
+                        label="Continue with Google"
+                        buttonText="continue_with"
+                        onLoadingChange={setGoogleLoading}
+                    />
+
+                    <div className="relative flex items-center justify-center my-6">
+                        <div className="absolute inset-0 flex items-center">
+                            <div className="w-full border-t border-slate-200" />
+                        </div>
+                        <span className="relative bg-white px-3 text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">
+                            or login with email
+                        </span>
                     </div>
-                    <h1 className="text-4xl font-black text-slate-900 tracking-tighter uppercase">BuildMate ERP</h1>
-                    <p className="text-slate-500 font-bold text-sm tracking-tight mt-1 uppercase opacity-60">Operations Management System</p>
+                </>
+            )}
+
+            <form
+                onSubmit={forgotMode ? handleForgotPassword : handleSubmit}
+                className="space-y-4"
+            >
+                <div className="space-y-1.5">
+                    <label className="text-[11px] font-black text-navy-800 uppercase tracking-wider ml-0.5 block">
+                        {t('common.email')}
+                    </label>
+                    <div className="relative">
+                        <Mail
+                            size={16}
+                            className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                        />
+                        <input
+                            type="email"
+                            className="w-full pl-11 pr-4 py-3.5 rounded-xl bg-surface-50 border border-slate-200 text-sm font-semibold text-navy-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 transition-all"
+                            placeholder={t('placeholders.email')}
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            required
+                        />
+                    </div>
                 </div>
 
-                <div className="card p-10 bg-white/80 backdrop-blur-md rounded-[2.5rem] shadow-2xl shadow-slate-200 border-white">
-                    <h2 className="text-2xl font-black mb-8 text-slate-800 tracking-tight uppercase">
-                        {forgotMode ? t('auth.reset_password') : t('auth.welcome_back')}
-                    </h2>
-                    
-                    <form onSubmit={forgotMode ? handleForgotPassword : handleSubmit} className="space-y-6">
-                        <div className="space-y-2">
-                            <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">{t('common.email')}</label>
-                            <input 
-                                type="email" 
-                                className="input py-4 font-bold bg-slate-50 border-none rounded-2xl" 
-                                placeholder={t('placeholders.email')} 
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
+                {!forgotMode && (
+                    <div className="space-y-1.5">
+                        <div className="flex items-center justify-between">
+                            <label className="text-[11px] font-black text-navy-800 uppercase tracking-wider ml-0.5">
+                                {t('common.password')}
+                            </label>
+                            <button
+                                type="button"
+                                onClick={() => setForgotMode(true)}
+                                className="text-[11px] font-bold text-navy-700 hover:text-accent-600 transition-colors"
+                            >
+                                {t('auth.forgot_password')}
+                            </button>
+                        </div>
+                        <div className="relative">
+                            <Lock
+                                size={16}
+                                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                            />
+                            <input
+                                type={showPassword ? 'text' : 'password'}
+                                className="w-full pl-11 pr-11 py-3.5 rounded-xl bg-surface-50 border border-slate-200 text-sm font-semibold text-navy-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 transition-all"
+                                placeholder={t('placeholders.password')}
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
                                 required
                             />
-                        </div>
-                        
-                        {!forgotMode && (
-                            <div className="space-y-2">
-                                <div className="flex items-center justify-between">
-                                    <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">{t('common.password')}</label>
-                                    <button 
-                                        type="button" 
-                                        onClick={() => setForgotMode(true)}
-                                        className="text-[10px] font-black text-primary-600 uppercase tracking-widest hover:underline"
-                                    >
-                                        {t('auth.forgot_password')}
-                                    </button>
-                                </div>
-                                <input 
-                                    type="password" 
-                                    className="input py-4 font-bold bg-slate-50 border-none rounded-2xl" 
-                                    placeholder={t('placeholders.password')} 
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    required
-                                />
-                            </div>
-                        )}
-
-                        {resetToken && (
-                            <div className="p-4 bg-emerald-50 border border-emerald-100 rounded-2xl">
-                                <p className="text-[11px] font-black text-emerald-600 uppercase mb-2">Simulated Reset Token (Normally sent via Email)</p>
-                                <code className="block text-xs font-mono break-all font-bold text-emerald-800">{resetToken}</code>
-                                <NavLink to={`/reset-password/${resetToken}`} className="mt-4 block text-center btn-primary py-2 text-[10px]">
-                                    Go to Reset Page
-                                </NavLink>
-                            </div>
-                        )}
-
-                        <button 
-                            type="submit" 
-                            disabled={loading}
-                            className="btn-primary w-full py-5 text-sm font-black uppercase tracking-[0.2em] shadow-xl hover:shadow-primary-100 mt-4 rounded-2xl active:scale-[0.98] transition-all disabled:opacity-50"
-                        >
-                            {loading ? t('auth.signing_in') : (forgotMode ? t('auth.send_reset_link') : t('common.login'))}
-                        </button>
-
-                        {forgotMode && (
-                            <button 
+                            <button
                                 type="button"
-                                onClick={() => { setForgotMode(false); setResetToken(null); }}
-                                className="w-full text-[10px] font-black text-slate-400 uppercase tracking-widest hover:text-slate-600 mt-2"
+                                onClick={() => setShowPassword((prev) => !prev)}
+                                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-navy-700 p-1"
                             >
-                                {t('auth.back_to_login')}
+                                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                             </button>
-                        )}
-                    </form>
+                        </div>
+                    </div>
+                )}
 
-                    <div className="mt-10 pt-8 border-t border-slate-50 text-center text-xs">
-                        <span className="text-slate-400 font-bold uppercase tracking-widest">{t('auth.no_account')} </span>
-                        <NavLink to="/register" className="text-primary-600 font-black uppercase tracking-widest hover:underline ml-1">
-                            {t('common.register')}
+                {resetToken && (
+                    <div className="p-4 bg-accent-50 border border-accent-200 rounded-2xl">
+                        <p className="text-[11px] font-black text-accent-700 uppercase mb-2">
+                            Reset Token Generated
+                        </p>
+                        <code className="block text-xs font-mono break-all font-bold text-accent-900">
+                            {resetToken}
+                        </code>
+                        <NavLink
+                            to={`/reset-password/${resetToken}`}
+                            className="mt-3 block text-center btn-accent py-2 text-[11px]"
+                        >
+                            Go to Reset Page
                         </NavLink>
                     </div>
-                </div>
+                )}
+
+                {/* 10% Orange Accent Primary CTA */}
+                <button
+                    type="submit"
+                    disabled={loading || googleLoading}
+                    className="w-full py-3.5 px-6 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-xs font-black uppercase tracking-[0.16em] shadow-[0_12px_24px_-6px_rgba(234,88,12,0.45)] hover:shadow-[0_16px_28px_-6px_rgba(234,88,12,0.55)] active:scale-[0.99] transition-all disabled:opacity-50 mt-2 flex items-center justify-center gap-2"
+                >
+                    {loading && <Loader2 size={15} className="animate-spin" />}
+                    {loading
+                        ? t('auth.signing_in')
+                        : forgotMode
+                          ? t('auth.send_reset_link')
+                          : t('common.login')}
+                </button>
+
+                {forgotMode && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setForgotMode(false);
+                            setResetToken(null);
+                        }}
+                        className="w-full py-2 text-xs font-bold text-slate-500 hover:text-navy-900 transition-colors"
+                    >
+                        {t('auth.back_to_login')}
+                    </button>
+                )}
+            </form>
+
+            <div className="mt-6 pt-5 border-t border-slate-100 text-center text-xs">
+                <span className="text-slate-500 font-medium">{t('auth.no_account')} </span>
+                <NavLink
+                    to="/register"
+                    className="text-accent-600 hover:text-accent-700 font-extrabold hover:underline ml-1"
+                >
+                    {t('common.register')}
+                </NavLink>
             </div>
-        </div>
+        </AuthShell>
     );
 };
 

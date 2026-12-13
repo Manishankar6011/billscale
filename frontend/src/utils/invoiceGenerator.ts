@@ -5,7 +5,7 @@ import QRCode from 'qrcode';
 
 export const generateInvoice = async (
     sale: any, 
-    businessName: string = 'BuildMate ERP', 
+    businessName: string = 'BillScale', 
     ownerName?: string,
     companyLogo?: string,
     companyAddress?: string,

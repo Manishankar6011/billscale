@@ -599,26 +599,23 @@ const Settings = () => {
 
     if (loading) return (
         <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4">
-            <div className="w-12 h-12 border-4 border-primary-100 border-t-primary-600 rounded-full animate-spin"></div>
-            <p className="text-slate-400 font-black uppercase tracking-widest text-xs">{t('common.loading')}</p>
+            <div className="w-12 h-12 border-4 border-navy-100 border-t-accent-600 rounded-full animate-spin"></div>
+            <p className="text-navy-700 font-black uppercase tracking-widest text-xs">{t('common.loading')}</p>
         </div>
     );
 
     return (
-        <div className=" mx-auto pb-20 animate-in fade-in duration-700 px-4 md:px-0 overflow-hidden">
+        <div className="mx-auto pb-20 animate-in fade-in duration-500 px-2 md:px-0 overflow-hidden">
             {/* Header */}
-            <div 
-                style={{ maxWidth: 'stretch' }}
-                className="w-full flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4 md:mb-10 bg-white/50 p-4 md:p-8 rounded-[1.5rem] md:rounded-[2.5rem] border border-white/40 backdrop-blur-md shadow-sm ring-1 ring-slate-200/50"
-            >
-                <div className="flex items-center gap-4 md:gap-5">
-                    <div className="w-12 h-12 md:w-16 md:h-16 bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl md:rounded-3xl flex items-center justify-center shadow-xl shadow-slate-200 transition-transform hover:scale-105 duration-500">
-                        <SettingsIcon className="text-white w-6 h-6 md:w-8 md:h-8" />
+            <div className="w-full flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 md:mb-8 bg-white p-5 md:p-7 rounded-3xl border border-slate-200/80 shadow-sm">
+                <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 md:w-14 md:h-14 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-lg shadow-navy-950/20 shrink-0">
+                        <SettingsIcon className="w-6 h-6 md:w-7 md:h-7" />
                     </div>
                     <div>
-                        <h1 className="text-2xl md:text-3xl font-black text-slate-800 tracking-tight leading-none mb-1">{t('settings.title')}</h1>
-                        <p className="text-slate-500 font-bold uppercase tracking-widest text-[8px] md:text-[10px] opacity-60 flex items-center gap-2">
-                            <ShieldCheck size={10} className="text-primary-500 md:w-3 md:h-3" />
+                        <h1 className="text-2xl md:text-3xl font-black text-navy-900 tracking-tight leading-none mb-1">{t('settings.title')}</h1>
+                        <p className="text-slate-500 font-bold uppercase tracking-widest text-[9px] md:text-[10px] flex items-center gap-2">
+                            <ShieldCheck size={12} className="text-accent-600" />
                             {t('settings.identity_org_management')}
                         </p>
                     </div>
@@ -627,84 +624,81 @@ const Settings = () => {
                 <button 
                     onClick={() => handleSubmit()} 
                     disabled={saving} 
-                    className="btn-primary px-8 md:px-10 py-3 md:py-4 text-[10px] md:text-xs font-black uppercase tracking-widest shadow-xl hover:shadow-primary-300 flex items-center justify-center gap-3 rounded-xl md:rounded-2xl active:scale-[0.98] transition-all group"
+                    className="bg-accent-600 hover:bg-accent-700 text-white px-7 md:px-9 py-3.5 text-[11px] font-black uppercase tracking-widest shadow-lg shadow-accent-600/20 flex items-center justify-center gap-2.5 rounded-2xl active:scale-[0.98] transition-all group"
                 >
                     {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} className="group-hover:scale-110 transition-transform" />}
                     {t('common.save')}
                 </button>
             </div>
 
-            <div 
-                style={{ maxWidth: 'stretch' }}
-                className="flex flex-col lg:flex-row gap-6 md:gap-10 items-start w-full"
-            >
-                <div className="w-full lg:w-72 shrink-0 bg-white/70 backdrop-blur-xl border border-white/40 shadow-xl shadow-slate-200/30 rounded-[1.5rem] md:rounded-[2.5rem] p-1 md:p-4 sticky top-16 md:top-24 z-30 overflow-hidden">
-                    <nav className="flex flex-row lg:flex-col overflow-x-auto lg:overflow-x-visible p-1 gap-2 custom-horizontal-scrollbar w-full">
+            <div className="flex flex-col lg:flex-row gap-6 md:gap-8 items-start w-full">
+                <div className="w-full lg:w-72 shrink-0 bg-white border border-slate-200/80 shadow-sm rounded-3xl p-2 md:p-3 sticky top-16 md:top-24 z-30 overflow-hidden">
+                    <nav className="flex flex-row lg:flex-col overflow-x-auto lg:overflow-x-visible p-1 gap-1.5 custom-horizontal-scrollbar w-full">
                         {tabs.filter(t => !t.ownerOnly || user?.role === 'owner').map((tab) => (
                             <button
                                 key={tab.id}
                                 onClick={() => setActiveTab(tab.id)}
                                 className={cn(
-                                    "flex items-center gap-3 md:gap-4 px-4 md:px-5 py-2.5 md:py-4 rounded-xl md:rounded-2xl text-left transition-all duration-300 group whitespace-nowrap lg:whitespace-normal shrink-0 lg:shrink",
+                                    "flex items-center gap-3 px-4 py-3 rounded-2xl text-left transition-all duration-200 group whitespace-nowrap lg:whitespace-normal shrink-0 lg:shrink",
                                     activeTab === tab.id 
-                                        ? "bg-slate-900 text-white shadow-lg shadow-slate-200 scale-[1.02] lg:scale-105 z-10" 
-                                        : "text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+                                        ? "bg-navy-900 text-white shadow-md shadow-navy-950/15" 
+                                        : "text-slate-600 hover:bg-navy-50 hover:text-navy-900"
                                 )}
                             >
                                 <div className={cn(
-                                    "w-7 h-7 md:w-8 md:h-8 rounded-lg md:rounded-xl flex items-center justify-center transition-colors",
-                                    activeTab === tab.id ? "bg-white/10" : "bg-slate-100 group-hover:bg-white"
+                                    "w-8 h-8 rounded-xl flex items-center justify-center transition-colors shrink-0",
+                                    activeTab === tab.id ? "bg-white/10 text-accent-400" : "bg-navy-50 text-navy-700 group-hover:bg-white"
                                 )}>
-                                    <tab.icon size={16} className={activeTab === tab.id ? "text-white" : "text-slate-400"} />
+                                    <tab.icon size={16} />
                                 </div>
-                                <span className="font-black uppercase tracking-widest text-[9px] md:text-[10px]">{tab.label}</span>
-                                {activeTab === tab.id && <ChevronRight size={14} className="ml-auto opacity-50 hidden lg:block" />}
+                                <span className="font-black uppercase tracking-widest text-[10px]">{tab.label}</span>
+                                {activeTab === tab.id && <ChevronRight size={14} className="ml-auto text-accent-400 hidden lg:block" />}
                             </button>
                         ))}
                     </nav>
                 </div>
 
                 <div className="flex-1 w-full min-w-0">
-                    <div className="card p-6 md:p-12 bg-white/70 backdrop-blur-xl border border-white/40 shadow-2xl shadow-slate-200/50 rounded-[2rem] md:rounded-[3rem] min-h-[400px] md:min-h-[600px]">
+                    <div className="p-6 md:p-10 bg-white border border-slate-200/80 shadow-sm rounded-3xl min-h-[420px] md:min-h-[600px]">
                         {activeTab === 'account' && (
-                            <div className="space-y-10 animate-in fade-in slide-in-from-right-4 duration-500">
-                                <div className="flex items-center gap-4 border-b border-slate-100 pb-6">
-                                    <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center">
-                                        <User size={24} />
+                            <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-300">
+                                <div className="flex items-center gap-4 border-b border-slate-100 pb-5">
+                                    <div className="w-12 h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-sm">
+                                        <User size={22} />
                                     </div>
                                     <div>
-                                        <h3 className="text-xl font-black text-slate-800 tracking-tight uppercase">{t('settings.personnel')}</h3>
-                                        <p className="text-xs text-slate-400 font-medium">Manage your personal identity and security</p>
+                                        <h3 className="text-xl font-black text-navy-900 tracking-tight uppercase">{t('settings.personnel')}</h3>
+                                        <p className="text-xs text-slate-500 font-medium">Manage your personal identity and security</p>
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                    <div className="space-y-3">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">{t('common.name')}</label>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div className="space-y-2.5">
+                                        <label className="text-[10px] font-black text-navy-700 uppercase tracking-widest ml-1">{t('common.name')}</label>
                                         <div className="relative group">
-                                            <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-500 transition-colors w-4 h-4" />
+                                            <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-accent-600 transition-colors w-4 h-4" />
                                             <input 
                                                 type="text" 
-                                                className="input pl-12 py-4 font-bold bg-slate-50 border-none transition-all focus:ring-2 focus:ring-indigo-500/20 focus:bg-white rounded-2xl w-full" 
+                                                className="pl-12 py-3.5 font-bold bg-surface border border-slate-200 text-navy-900 transition-all focus:border-navy-700 focus:bg-white rounded-2xl w-full outline-none" 
                                                 value={formData.name} 
                                                 onChange={(e) => setFormData({...formData, name: e.target.value})} 
                                                 required 
                                             />
                                         </div>
                                     </div>
-                                    <div className="space-y-3">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">{t('common.email')}</label>
+                                    <div className="space-y-2.5">
+                                        <label className="text-[10px] font-black text-navy-700 uppercase tracking-widest ml-1">{t('common.email')}</label>
                                         <div className="relative">
-                                            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 w-4 h-4" />
+                                            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
                                             <input 
                                                 type="email" 
-                                                className="input pl-12 py-4 font-bold bg-slate-100 border-none text-slate-400 cursor-not-allowed rounded-2xl w-full" 
+                                                className="pl-12 py-3.5 font-bold bg-slate-100 border border-slate-200 text-slate-500 cursor-not-allowed rounded-2xl w-full outline-none" 
                                                 value={user?.email} 
                                                 disabled 
                                             />
                                         </div>
-                                        <p className="text-[9px] text-slate-400 font-bold ml-1 flex items-center gap-1">
-                                            <ShieldCheck size={10} className="text-emerald-500" />
+                                        <p className="text-[10px] text-slate-400 font-bold ml-1 flex items-center gap-1">
+                                            <ShieldCheck size={11} className="text-emerald-600" />
                                             {t('settings.email_security_msg')}
                                         </p>
                                     </div>
@@ -713,22 +707,22 @@ const Settings = () => {
                         )}
 
                         {activeTab === 'business' && (
-                            <div className="space-y-10 animate-in fade-in slide-in-from-right-4 duration-500">
-                                <div className="flex items-center gap-4 border-b border-slate-100 pb-6">
-                                    <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center">
-                                        <Building2 size={24} />
+                            <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-300">
+                                <div className="flex items-center gap-4 border-b border-slate-100 pb-5">
+                                    <div className="w-12 h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-sm">
+                                        <Building2 size={22} />
                                     </div>
                                     <div>
-                                        <h3 className="text-xl font-black text-slate-800 tracking-tight uppercase">{t('settings.organization')}</h3>
-                                        <p className="text-xs text-slate-400 font-medium">Configure your business branding and contact info</p>
+                                        <h3 className="text-xl font-black text-navy-900 tracking-tight uppercase">{t('settings.organization')}</h3>
+                                        <p className="text-xs text-slate-500 font-medium">Configure your business branding and contact info</p>
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                                    <div className="space-y-8">
-                                        <div className="space-y-3">
-                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">{t('settings.company_logo')}</label>
-                                            <div className="flex items-center gap-6 p-6 bg-slate-50 rounded-[2rem] border border-dashed border-slate-200 group/upload relative overflow-hidden">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    <div className="space-y-6">
+                                        <div className="space-y-2.5">
+                                            <label className="text-[10px] font-black text-navy-700 uppercase tracking-widest ml-1">{t('settings.company_logo')}</label>
+                                            <div className="flex items-center gap-5 p-5 bg-surface rounded-2xl border border-dashed border-slate-300 group/upload relative overflow-hidden">
                                                 {formData.logoUrl ? (
                                                     <div className="relative shrink-0">
                                                         <img src={formData.logoUrl} alt="Logo" className="w-24 h-24 object-contain rounded-2xl bg-white p-2 shadow-sm border border-slate-100" />
@@ -750,7 +744,7 @@ const Settings = () => {
                                                         type="button" 
                                                         onClick={() => logoInputRef.current?.click()} 
                                                         disabled={!!uploading}
-                                                        className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-white text-slate-800 rounded-2xl font-black uppercase tracking-widest text-[10px] border border-slate-200 shadow-sm hover:shadow-md hover:bg-slate-50 transition-all active:scale-95 disabled:opacity-50"
+                                                        className="w-full flex items-center justify-center gap-2 px-5 py-3.5 bg-navy-900 hover:bg-accent-600 text-white rounded-xl font-black uppercase tracking-widest text-[10px] shadow-sm transition-all active:scale-95 disabled:opacity-50"
                                                     >
                                                         {uploading === 'logo' ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />} 
                                                         {uploading === 'logo' ? 'Wait...' : 'Pick Logo'}
@@ -764,9 +758,9 @@ const Settings = () => {
                                             </div>
                                         </div>
 
-                                        <div className="space-y-3">
-                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">{t('settings.digital_signature')}</label>
-                                            <div className="flex items-center gap-6 p-6 bg-slate-50 rounded-[2rem] border border-dashed border-slate-200">
+                                        <div className="space-y-2.5">
+                                            <label className="text-[10px] font-black text-navy-700 uppercase tracking-widest ml-1">{t('settings.digital_signature')}</label>
+                                            <div className="flex items-center gap-5 p-5 bg-surface rounded-2xl border border-dashed border-slate-300">
                                                 {formData.signature ? (
                                                     <div className="relative shrink-0">
                                                         <img src={formData.signature} alt="Signature" className="h-16 w-32 object-contain rounded-2xl bg-white px-2 shadow-sm border border-slate-100" />
@@ -788,7 +782,7 @@ const Settings = () => {
                                                         type="button" 
                                                         onClick={() => sigInputRef.current?.click()} 
                                                         disabled={!!uploading}
-                                                        className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-white text-slate-800 rounded-2xl font-black uppercase tracking-widest text-[10px] border border-slate-200 shadow-sm hover:shadow-md hover:bg-slate-50 transition-all active:scale-95 disabled:opacity-50"
+                                                        className="w-full flex items-center justify-center gap-2 px-5 py-3 bg-navy-900 hover:bg-accent-600 text-white rounded-xl font-black uppercase tracking-widest text-[10px] shadow-sm transition-all active:scale-95 disabled:opacity-50"
                                                     >
                                                         {uploading === 'signature' ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
                                                         {uploading === 'signature' ? 'Wait...' : 'Pick Signature'}
@@ -802,14 +796,14 @@ const Settings = () => {
                                         </div>
                                     </div>
 
-                                    <div className="space-y-6">
-                                        <div className="space-y-3">
-                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">{t('settings.company_reg_name')}</label>
+                                    <div className="space-y-5">
+                                        <div className="space-y-2">
+                                            <label className="text-[10px] font-black text-navy-700 uppercase tracking-widest ml-1">{t('settings.company_reg_name')}</label>
                                             <div className="relative group">
-                                                <Building2 className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-emerald-500 transition-colors w-4 h-4" />
+                                                <Building2 className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-accent-600 transition-colors w-4 h-4" />
                                                 <input 
                                                     type="text" 
-                                                    className="input pl-12 py-4 font-bold bg-slate-50 border-none focus:ring-2 focus:ring-emerald-500/20 focus:bg-white rounded-2xl w-full transition-all" 
+                                                    className="pl-12 py-3.5 font-bold bg-surface border border-slate-200 text-navy-900 focus:border-navy-700 focus:bg-white rounded-2xl w-full transition-all outline-none" 
                                                     value={formData.companyName} 
                                                     onChange={(e) => setFormData({...formData, companyName: e.target.value})} 
                                                     required 
@@ -817,29 +811,29 @@ const Settings = () => {
                                             </div>
                                         </div>
 
-                                        <div className="space-y-3">
-                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">{t('common.phone')}</label>
+                                        <div className="space-y-2">
+                                            <label className="text-[10px] font-black text-navy-700 uppercase tracking-widest ml-1">{t('common.phone')}</label>
                                             <div className="relative group">
-                                                <Phone className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-emerald-500 transition-colors w-4 h-4" />
+                                                <Phone className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-accent-600 transition-colors w-4 h-4" />
                                                 <input 
                                                     type="tel" 
-                                                    className="input pl-12 py-4 font-bold bg-slate-50 border-none focus:ring-2 focus:ring-emerald-500/20 focus:bg-white rounded-2xl w-full transition-all" 
+                                                    className="pl-12 py-3.5 font-bold bg-surface border border-slate-200 text-navy-900 focus:border-navy-700 focus:bg-white rounded-2xl w-full transition-all outline-none" 
                                                     value={formData.phone} 
                                                     onChange={(e) => setFormData({...formData, phone: e.target.value})} 
                                                     placeholder="e.g. 919876543210" 
                                                 />
                                             </div>
-                                            <p className="text-[9px] text-emerald-600 font-bold ml-1 flex items-center gap-1">
+                                            <p className="text-[10px] text-emerald-600 font-bold ml-1 flex items-center gap-1">
                                                 <MessageSquare size={10} /> Used for WhatsApp Catalog orders.
                                             </p>
                                         </div>
 
-                                        <div className="space-y-3">
-                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">{t('settings.billing_address_label')}</label>
+                                        <div className="space-y-2">
+                                            <label className="text-[10px] font-black text-navy-700 uppercase tracking-widest ml-1">{t('settings.billing_address_label')}</label>
                                             <div className="relative group">
-                                                <MapPin className="absolute left-4 top-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors w-4 h-4" />
+                                                <MapPin className="absolute left-4 top-4 text-slate-400 group-focus-within:text-accent-600 transition-colors w-4 h-4" />
                                                 <textarea 
-                                                    className="input pl-12 py-4 font-bold bg-slate-50 border-none focus:ring-2 focus:ring-emerald-500/20 focus:bg-white rounded-2xl w-full min-h-[100px] transition-all" 
+                                                    className="pl-12 py-3.5 font-bold bg-surface border border-slate-200 text-navy-900 focus:border-navy-700 focus:bg-white rounded-2xl w-full min-h-[96px] transition-all outline-none" 
                                                     value={formData.billingAddress} 
                                                     onChange={(e) => setFormData({...formData, billingAddress: e.target.value})} 
                                                     placeholder="Full shop address..." 
@@ -847,19 +841,19 @@ const Settings = () => {
                                             </div>
                                         </div>
 
-                                        <div className="space-y-3">
-                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">{t('settings.upi_id_label')}</label>
+                                        <div className="space-y-2">
+                                            <label className="text-[10px] font-black text-navy-700 uppercase tracking-widest ml-1">{t('settings.upi_id_label')}</label>
                                             <div className="relative group">
-                                                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[10px] font-black text-slate-400">UPI</div>
+                                                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[10px] font-black text-navy-700">UPI</div>
                                                 <input 
                                                     type="text" 
-                                                    className="input pl-14 py-4 font-bold bg-slate-50 border-none focus:ring-2 focus:ring-emerald-500/20 focus:bg-white rounded-2xl w-full transition-all" 
+                                                    className="pl-14 py-3.5 font-bold bg-surface border border-slate-200 text-navy-900 focus:border-navy-700 focus:bg-white rounded-2xl w-full transition-all outline-none" 
                                                     value={formData.upiId} 
                                                     onChange={(e) => setFormData({...formData, upiId: e.target.value})} 
                                                     placeholder="yourname@bank" 
                                                 />
                                             </div>
-                                            <p className="text-[9px] text-slate-400 font-bold ml-1 italic">Used for dynamic QR codes on bills</p>
+                                            <p className="text-[10px] text-slate-400 font-bold ml-1 italic">Used for dynamic QR codes on bills</p>
                                         </div>
                                     </div>
                                 </div>
@@ -868,19 +862,19 @@ const Settings = () => {
                                 <div className="pt-8 border-t border-slate-100">
                                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center shrink-0">
-                                                <Share2 size={20} />
+                                            <div className="w-10 h-10 bg-navy-900 text-accent-400 rounded-xl flex items-center justify-center shrink-0">
+                                                <Share2 size={18} />
                                             </div>
                                             <div>
-                                                <h4 className="text-base font-black text-slate-800 uppercase tracking-tight">
+                                                <h4 className="text-base font-black text-navy-900 uppercase tracking-tight">
                                                     Social Media & WhatsApp Bill Share
                                                 </h4>
-                                                <p className="text-xs text-slate-400 font-medium">
+                                                <p className="text-xs text-slate-500 font-medium">
                                                     Turn on the channels you want to share with customers on WhatsApp bills
                                                 </p>
                                             </div>
                                         </div>
-                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 w-fit">
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 w-fit">
                                             <Sparkles size={12} /> WhatsApp Enabled
                                         </span>
                                     </div>
@@ -923,7 +917,7 @@ const Settings = () => {
                                                             aria-checked={isEnabled}
                                                             onClick={() => toggleSocialPlatform(platform.id)}
                                                             className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                                                                isEnabled ? 'bg-emerald-600' : 'bg-slate-200'
+                                                                isEnabled ? 'bg-accent-600' : 'bg-slate-200'
                                                             }`}
                                                             title={`Toggle ${platform.label}`}
                                                         >
@@ -963,15 +957,15 @@ const Settings = () => {
                                     </div>
 
                                     {/* Real-time WhatsApp Message Preview */}
-                                    <div className="mt-6 p-5 bg-gradient-to-br from-emerald-50/60 to-teal-50/60 rounded-3xl border border-emerald-100">
-                                        <div className="flex items-center gap-2 mb-2 text-emerald-800 font-black text-xs uppercase tracking-wider">
-                                            <MessageSquare size={14} className="text-emerald-600" />
+                                    <div className="mt-6 p-5 bg-navy-50/70 rounded-2xl border border-navy-100">
+                                        <div className="flex items-center gap-2 mb-2 text-navy-900 font-black text-xs uppercase tracking-wider">
+                                            <MessageSquare size={14} className="text-accent-600" />
                                             WhatsApp Bill Share Message Preview
                                         </div>
                                         <p className="text-[11px] text-slate-500 font-medium mb-3">
                                             When you click "WhatsApp Share" on any bill, the message will include your enabled links like this:
                                         </p>
-                                        <div className="bg-white p-4 rounded-2xl border border-emerald-200/60 shadow-sm text-xs font-mono whitespace-pre-wrap text-slate-700 leading-relaxed">
+                                        <div className="bg-white p-4 rounded-2xl border border-navy-100 shadow-sm text-xs font-mono whitespace-pre-wrap text-navy-900 leading-relaxed">
                                             {buildWhatsAppBillMessage(
                                                 {
                                                     customerName: 'Rahul Sharma',
@@ -990,53 +984,53 @@ const Settings = () => {
                         )}
 
                         {activeTab === 'billing' && (
-                            <div className="space-y-10 animate-in fade-in slide-in-from-right-4 duration-500">
-                                <div className="flex items-center gap-4 border-b border-slate-100 pb-6">
-                                    <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center">
-                                        <ShieldCheck size={24} />
+                            <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-300">
+                                <div className="flex items-center gap-4 border-b border-slate-100 pb-5">
+                                    <div className="w-12 h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-sm">
+                                        <ShieldCheck size={22} />
                                     </div>
                                     <div>
-                                        <h3 className="text-xl font-black text-slate-800 tracking-tight uppercase">GST & Subscription</h3>
-                                        <p className="text-xs text-slate-400 font-medium">Manage tax identification and plan details</p>
+                                        <h3 className="text-xl font-black text-navy-900 tracking-tight uppercase">GST & Subscription</h3>
+                                        <p className="text-xs text-slate-500 font-medium">Manage tax identification and plan details</p>
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                    <div className="space-y-3">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">GSTIN</label>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div className="space-y-2">
+                                        <label className="text-[10px] font-black text-navy-700 uppercase tracking-widest ml-1">GSTIN</label>
                                         <input 
                                             type="text" 
-                                            className="input py-4 font-bold bg-slate-50 border-none focus:ring-2 focus:ring-blue-500/20 focus:bg-white rounded-2xl w-full transition-all" 
+                                            className="py-3.5 px-4 font-bold bg-surface border border-slate-200 text-navy-900 focus:border-navy-700 focus:bg-white rounded-2xl w-full transition-all outline-none" 
                                             value={formData.gstin} 
                                             onChange={(e) => setFormData({...formData, gstin: e.target.value.toUpperCase()})} 
                                             placeholder="27AAAAA0000A1Z5" 
                                         />
                                     </div>
-                                    <div className="space-y-3">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">PAN Number</label>
+                                    <div className="space-y-2">
+                                        <label className="text-[10px] font-black text-navy-700 uppercase tracking-widest ml-1">PAN Number</label>
                                         <input 
                                             type="text" 
-                                            className="input py-4 font-bold bg-slate-50 border-none focus:ring-2 focus:ring-blue-500/20 focus:bg-white rounded-2xl w-full transition-all" 
+                                            className="py-3.5 px-4 font-bold bg-surface border border-slate-200 text-navy-900 focus:border-navy-700 focus:bg-white rounded-2xl w-full transition-all outline-none" 
                                             value={formData.pan} 
                                             onChange={(e) => setFormData({...formData, pan: e.target.value.toUpperCase()})} 
                                             placeholder="ABCDE1234F" 
                                         />
                                     </div>
-                                    <div className="space-y-3">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">State Name</label>
+                                    <div className="space-y-2">
+                                        <label className="text-[10px] font-black text-navy-700 uppercase tracking-widest ml-1">State Name</label>
                                         <input 
                                             type="text" 
-                                            className="input py-4 font-bold bg-slate-50 border-none focus:ring-2 focus:ring-blue-500/20 focus:bg-white rounded-2xl w-full transition-all" 
+                                            className="py-3.5 px-4 font-bold bg-surface border border-slate-200 text-navy-900 focus:border-navy-700 focus:bg-white rounded-2xl w-full transition-all outline-none" 
                                             value={formData.stateName} 
                                             onChange={(e) => setFormData({...formData, stateName: e.target.value})} 
                                             placeholder="Bihar" 
                                         />
                                     </div>
-                                    <div className="space-y-3">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">State Code</label>
+                                    <div className="space-y-2">
+                                        <label className="text-[10px] font-black text-navy-700 uppercase tracking-widest ml-1">State Code</label>
                                         <input 
                                             type="text" 
-                                            className="input py-4 font-bold bg-slate-50 border-none focus:ring-2 focus:ring-blue-500/20 focus:bg-white rounded-2xl w-full transition-all" 
+                                            className="py-3.5 px-4 font-bold bg-surface border border-slate-200 text-navy-900 focus:border-navy-700 focus:bg-white rounded-2xl w-full transition-all outline-none" 
                                             value={formData.stateCode} 
                                             onChange={(e) => setFormData({...formData, stateCode: e.target.value})} 
                                             placeholder="10" 
@@ -1044,26 +1038,24 @@ const Settings = () => {
                                     </div>
                                 </div>
 
-                                <div className="p-8 bg-slate-900 rounded-[2.5rem] relative overflow-hidden group/plan">
-                                    <div className="absolute top-0 right-0 p-8 text-white opacity-5 group-hover/plan:scale-110 transition-transform">
+                                <div className="p-8 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 rounded-3xl relative overflow-hidden group/plan shadow-xl shadow-navy-950/20">
+                                    <div className="absolute top-0 right-0 p-8 text-white opacity-5 group-hover/plan:scale-110 transition-transform pointer-events-none">
                                         <Crown size={120} />
                                     </div>
-                                    <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
-                                        <div className="space-y-4">
-                                            <div className="flex items-center gap-4">
-                                                <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-white backdrop-blur-md">
-                                                    <Crown className="text-amber-400" size={24} />
+                                    <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+                                        <div className="space-y-3">
+                                            <div className="flex items-center gap-3">
+                                                <div className="w-11 h-11 bg-white/10 rounded-2xl flex items-center justify-center backdrop-blur-md">
+                                                    <Crown className="text-accent-400" size={22} />
                                                 </div>
-                                                <h2 className="text-xl font-black text-white tracking-tight uppercase">Active Plan</h2>
+                                                <h2 className="text-lg font-black text-white tracking-tight uppercase">Active Plan</h2>
                                             </div>
-                                            <div className="space-y-1">
-                                                <div className="flex items-center gap-3">
-                                                    <span className="text-2xl font-black text-white uppercase tracking-tighter">{user?.planType || 'Free'} Plan</span>
-                                                    <span className="px-3 py-1 bg-emerald-500/20 text-emerald-400 text-[10px] font-black uppercase tracking-widest rounded-full border border-emerald-500/20">Active</span>
-                                                </div>
+                                            <div className="flex items-center gap-3">
+                                                <span className="text-2xl font-black text-white uppercase tracking-tight">{user?.planType || 'Free'} Plan</span>
+                                                <span className="px-3 py-1 bg-emerald-500/20 text-emerald-400 text-[10px] font-black uppercase tracking-widest rounded-full border border-emerald-500/25">Active</span>
                                             </div>
                                         </div>
-                                        <NavLink to="/dashboard/pricing" className="w-full md:w-auto px-8 py-4 bg-white text-slate-900 hover:bg-slate-50 rounded-2xl font-black uppercase tracking-widest text-[10px] transition-all flex items-center justify-center gap-3">
+                                        <NavLink to="/dashboard/pricing" className="w-full md:w-auto px-7 py-3.5 bg-accent-600 hover:bg-accent-500 text-white rounded-2xl font-black uppercase tracking-widest text-[11px] shadow-lg shadow-accent-600/25 transition-all flex items-center justify-center gap-2.5">
                                             Upgrade Plan <ArrowRight size={16} />
                                         </NavLink>
                                     </div>
@@ -1072,30 +1064,30 @@ const Settings = () => {
                         )}
 
                         {activeTab === 'staff' && (
-                            <div className="space-y-10 animate-in fade-in slide-in-from-right-4 duration-500">
-                                <div className="flex items-center justify-between border-b border-slate-100 pb-6">
+                            <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-300">
+                                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
                                     <div className="flex items-center gap-4">
-                                        <div className="w-12 h-12 bg-purple-50 text-purple-600 rounded-2xl flex items-center justify-center">
-                                            <Users size={24} />
+                                        <div className="w-12 h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-sm">
+                                            <Users size={22} />
                                         </div>
                                         <div>
-                                            <h3 className="text-xl font-black text-slate-800 tracking-tight uppercase">Staff Logins</h3>
-                                            <p className="text-xs text-slate-400 font-medium">Create restricted accounts for your employees</p>
+                                            <h3 className="text-xl font-black text-navy-900 tracking-tight uppercase">Staff Logins</h3>
+                                            <p className="text-xs text-slate-500 font-medium">Create restricted accounts for your employees</p>
                                         </div>
                                     </div>
                                     <button 
                                         onClick={handleOpenAddStaff}
-                                        className="px-6 py-3 bg-purple-600 text-white rounded-xl font-black uppercase tracking-widest text-[10px] hover:bg-purple-700 transition-all flex items-center gap-2 shadow-lg shadow-purple-100 active:scale-95"
+                                        className="px-6 py-3 bg-accent-600 text-white rounded-xl font-black uppercase tracking-widest text-[10px] hover:bg-accent-700 transition-all flex items-center gap-2 shadow-md shadow-accent-600/20 active:scale-95"
                                     >
                                         <Plus size={16} /> Add Staff
                                     </button>
                                 </div>
 
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                     {staffUsers.length === 0 ? (
-                                        <div className="col-span-full py-16 text-center bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-100 flex flex-col items-center">
-                                            <div className="w-16 h-16 bg-white rounded-3xl flex items-center justify-center text-slate-200 mb-4">
-                                                <Users size={32} />
+                                        <div className="col-span-full py-16 text-center bg-surface rounded-3xl border-2 border-dashed border-slate-200 flex flex-col items-center">
+                                            <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center text-navy-300 border border-slate-100 mb-3">
+                                                <Users size={28} />
                                             </div>
                                             <p className="text-slate-400 font-black uppercase tracking-widest text-[10px]">No staff accounts created yet</p>
                                         </div>
@@ -1108,15 +1100,15 @@ const Settings = () => {
                                             const hasDateEdit = Boolean(staffPerms.sales?.editInvoiceDate);
 
                                             return (
-                                                <div key={s._id} className="p-6 bg-slate-50/50 rounded-3xl flex flex-col justify-between group/item hover:bg-white hover:shadow-xl hover:shadow-slate-100 transition-all border border-transparent hover:border-slate-100 gap-4">
+                                                <div key={s._id} className="p-5 bg-surface rounded-2xl flex flex-col justify-between group/item hover:bg-white hover:shadow-md transition-all border border-slate-200/80 gap-4">
                                                     <div className="flex items-start justify-between">
-                                                        <div className="flex items-center gap-4">
-                                                            <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center text-purple-600 font-black shadow-sm ring-1 ring-slate-100">
+                                                        <div className="flex items-center gap-3.5">
+                                                            <div className="w-11 h-11 bg-navy-900 text-accent-400 rounded-xl flex items-center justify-center font-black shadow-sm">
                                                                 {s.name.charAt(0).toUpperCase()}
                                                             </div>
                                                             <div>
-                                                                <p className="font-black text-slate-800 uppercase tracking-tight">{s.name}</p>
-                                                                <p className="text-[10px] text-slate-400 font-bold tracking-widest flex items-center gap-1">
+                                                                <p className="font-black text-navy-900 uppercase tracking-tight">{s.name}</p>
+                                                                <p className="text-[10px] text-slate-500 font-bold tracking-wider flex items-center gap-1">
                                                                     <Mail size={10} /> {s.email}
                                                                 </p>
                                                             </div>
@@ -1124,45 +1116,45 @@ const Settings = () => {
                                                         <div className="flex items-center gap-1">
                                                             <button 
                                                                 onClick={() => handleOpenEditStaff(s)}
-                                                                className="p-2.5 text-purple-600 bg-purple-50 hover:bg-purple-100 rounded-xl transition-all active:scale-90"
+                                                                className="p-2 text-navy-700 bg-navy-50 hover:bg-navy-900 hover:text-white rounded-xl transition-all active:scale-90"
                                                                 title="Configure Permissions"
                                                             >
-                                                                <KeyRound size={16} />
+                                                                <KeyRound size={15} />
                                                             </button>
                                                             <button 
                                                                 onClick={() => handleDeleteStaff(s._id)}
-                                                                className="p-2.5 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-all active:scale-90"
+                                                                className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all active:scale-90"
                                                                 title="Delete Account"
                                                             >
-                                                                <Trash2 size={16} />
+                                                                <Trash2 size={15} />
                                                             </button>
                                                         </div>
                                                     </div>
 
                                                     {/* Permissions Pills */}
-                                                    <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-1.5">
+                                                    <div className="pt-2.5 border-t border-slate-200/60 flex flex-wrap items-center gap-1.5">
                                                         {staffPerms.sales?.view && (
-                                                            <span className="px-2.5 py-1 bg-violet-50 text-violet-700 text-[9px] font-black uppercase tracking-wider rounded-lg border border-violet-100 flex items-center gap-1">
+                                                            <span className="px-2.5 py-1 bg-navy-50 text-navy-800 text-[9px] font-black uppercase tracking-wider rounded-lg border border-navy-100 flex items-center gap-1">
                                                                 <Receipt size={10} /> Sales {staffPerms.sales?.create ? '(Billing)' : ''}
                                                             </span>
                                                         )}
                                                         {staffPerms.inventory?.view && (
-                                                            <span className="px-2.5 py-1 bg-blue-50 text-blue-700 text-[9px] font-black uppercase tracking-wider rounded-lg border border-blue-100 flex items-center gap-1">
+                                                            <span className="px-2.5 py-1 bg-navy-50 text-navy-800 text-[9px] font-black uppercase tracking-wider rounded-lg border border-navy-100 flex items-center gap-1">
                                                                 <Box size={10} /> Inventory {staffPerms.inventory?.edit ? '(Edit)' : ''}
                                                             </span>
                                                         )}
                                                         {staffPerms.purchases?.view && (
-                                                            <span className="px-2.5 py-1 bg-amber-50 text-amber-700 text-[9px] font-black uppercase tracking-wider rounded-lg border border-amber-100 flex items-center gap-1">
+                                                            <span className="px-2.5 py-1 bg-accent-50 text-accent-700 text-[9px] font-black uppercase tracking-wider rounded-lg border border-accent-100 flex items-center gap-1">
                                                                 <ShoppingCart size={10} /> Purchases
                                                             </span>
                                                         )}
                                                         {staffPerms.customers?.view && (
-                                                            <span className="px-2.5 py-1 bg-cyan-50 text-cyan-700 text-[9px] font-black uppercase tracking-wider rounded-lg border border-cyan-100 flex items-center gap-1">
+                                                            <span className="px-2.5 py-1 bg-navy-50 text-navy-800 text-[9px] font-black uppercase tracking-wider rounded-lg border border-navy-100 flex items-center gap-1">
                                                                 <UserRound size={10} /> Customers
                                                             </span>
                                                         )}
                                                         {hasProfit ? (
-                                                            <span className="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[9px] font-black uppercase tracking-wider rounded-lg border border-emerald-100 flex items-center gap-1">
+                                                            <span className="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[9px] font-black uppercase tracking-wider rounded-lg border border-emerald-200 flex items-center gap-1">
                                                                 ⭐ Profit View ON
                                                             </span>
                                                         ) : (
@@ -1171,7 +1163,7 @@ const Settings = () => {
                                                             </span>
                                                         )}
                                                         {hasDateEdit ? (
-                                                            <span className="px-2.5 py-1 bg-blue-50 text-blue-700 text-[9px] font-black uppercase tracking-wider rounded-lg border border-blue-100 flex items-center gap-1">
+                                                            <span className="px-2.5 py-1 bg-navy-50 text-navy-800 text-[9px] font-black uppercase tracking-wider rounded-lg border border-navy-100 flex items-center gap-1">
                                                                 📅 Date Edit ON
                                                             </span>
                                                         ) : (
@@ -1186,12 +1178,12 @@ const Settings = () => {
                                     )}
                                 </div>
 
-                                <div className="p-5 bg-purple-50 rounded-3xl border border-purple-100 flex items-start gap-4">
-                                    <div className="p-2 bg-white rounded-xl text-purple-600 shadow-sm mt-0.5">
+                                <div className="p-5 bg-navy-50/70 rounded-2xl border border-navy-100 flex items-start gap-4">
+                                    <div className="p-2 bg-white rounded-xl text-accent-600 border border-navy-100 shadow-sm mt-0.5">
                                         <ShieldCheck size={18} />
                                     </div>
-                                    <p className="text-[11px] text-purple-900/60 font-bold leading-relaxed">
-                                        <span className="text-purple-900 block mb-1 uppercase tracking-widest text-[10px]">Granular Access Control:</span>
+                                    <p className="text-[11px] text-navy-900/80 font-bold leading-relaxed">
+                                        <span className="text-navy-900 block mb-1 uppercase tracking-widest text-[10px]">Granular Access Control:</span>
                                         You have full control over what each staff member sees and does. Click the key icon on any staff card to customize their tab visibility, editing permissions, or toggle the Net Profit card & margin metrics.
                                     </p>
                                 </div>
@@ -1199,29 +1191,29 @@ const Settings = () => {
                         )}
 
                         {activeTab === 'catalog' && (
-                            <div className="space-y-10 animate-in fade-in slide-in-from-right-4 duration-500">
-                                <div className="flex items-center gap-4 border-b border-slate-100 pb-6">
-                                    <div className="w-12 h-12 bg-teal-50 text-teal-600 rounded-2xl flex items-center justify-center">
-                                        <Globe size={24} />
+                            <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-300">
+                                <div className="flex items-center gap-4 border-b border-slate-100 pb-5">
+                                    <div className="w-12 h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-sm">
+                                        <Globe size={22} />
                                     </div>
                                     <div>
-                                        <h3 className="text-xl font-black text-slate-800 tracking-tight uppercase">Digital Catalog</h3>
-                                        <p className="text-xs text-slate-400 font-medium">Launch your online storefront in seconds</p>
+                                        <h3 className="text-xl font-black text-navy-900 tracking-tight uppercase">Digital Catalog</h3>
+                                        <p className="text-xs text-slate-500 font-medium">Launch your online storefront in seconds</p>
                                     </div>
                                 </div>
 
                                 {!canUseFeature(user?.planType || 'free', 'hasDigitalCatalog') ? (
-                                    <div className="py-20 text-center flex flex-col items-center">
-                                        <div className="w-20 h-20 bg-emerald-50 text-emerald-600 rounded-[2rem] flex items-center justify-center mb-6 shadow-xl shadow-emerald-50">
+                                    <div className="py-16 text-center flex flex-col items-center">
+                                        <div className="w-20 h-20 bg-navy-900 text-accent-400 rounded-3xl flex items-center justify-center mb-6 shadow-xl shadow-navy-950/20">
                                             <Lock size={32} />
                                         </div>
-                                        <h4 className="text-2xl font-black text-slate-800 tracking-tight uppercase mb-3">Feature Locked</h4>
-                                        <p className="text-slate-500 text-sm font-medium max-w-sm mb-10 leading-relaxed">
+                                        <h4 className="text-2xl font-black text-navy-900 tracking-tight uppercase mb-3">Feature Locked</h4>
+                                        <p className="text-slate-500 text-sm font-medium max-w-sm mb-8 leading-relaxed">
                                             Digital Catalog and WhatsApp Ordering are premium features available in Basic & Business plans.
                                         </p>
                                         <button 
                                             onClick={() => navigate('/dashboard/pricing')}
-                                            className="px-10 py-4 bg-emerald-600 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl shadow-emerald-100 hover:bg-emerald-700 transition-all flex items-center gap-3 active:scale-95"
+                                            className="px-9 py-4 bg-accent-600 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-lg shadow-accent-600/25 hover:bg-accent-700 transition-all flex items-center gap-3 active:scale-95"
                                         >
                                             Upgrade Now <ArrowRight size={18} />
                                         </button>
@@ -1229,15 +1221,15 @@ const Settings = () => {
                                 ) : (
                                     <div className="space-y-8">
                                         {/* ── Slug Section ── */}
-                                        <div className="space-y-4">
-                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Your Shop URL Slug</label>
+                                        <div className="space-y-3">
+                                            <label className="text-[10px] font-black text-navy-700 uppercase tracking-widest ml-1">Your Shop URL Slug</label>
                                             <div className="flex flex-col sm:flex-row items-stretch gap-2">
-                                                <div className="bg-slate-100 px-6 py-4 rounded-2xl text-slate-500 font-black text-xs border border-slate-200 flex items-center">
-                                                    buildmate.com/catalog/
+                                                <div className="bg-navy-50 px-5 py-3.5 rounded-2xl text-navy-800 font-black text-xs border border-navy-100 flex items-center">
+                                                    billscale.in/catalog/
                                                 </div>
                                                 <input 
                                                     type="text"
-                                                    className="flex-grow bg-slate-50 border-none rounded-2xl py-4 px-6 text-sm font-black focus:ring-2 focus:ring-emerald-500/20 focus:bg-white transition-all outline-none"
+                                                    className="flex-grow bg-surface border border-slate-200 rounded-2xl py-3.5 px-5 text-sm font-black text-navy-900 focus:border-navy-700 focus:bg-white transition-all outline-none"
                                                     placeholder="your-shop-name"
                                                     value={formData.slug}
                                                     onChange={(e) => setFormData({ ...formData, slug: e.target.value.toLowerCase().replace(/\s+/g, '-') })}
@@ -1247,18 +1239,18 @@ const Settings = () => {
                                         </div>
 
                                         {/* ── Public Store Link Card ── */}
-                                        <div className="p-8 bg-slate-900 rounded-[2.5rem] border border-white/10 shadow-2xl relative overflow-hidden group/link">
-                                            <div className="absolute -right-10 -bottom-10 p-12 text-white/5 opacity-20 group-hover/link:scale-110 transition-transform">
+                                        <div className="p-7 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 rounded-3xl shadow-xl shadow-navy-950/20 relative overflow-hidden group/link">
+                                            <div className="absolute -right-10 -bottom-10 p-12 text-white/5 opacity-20 group-hover/link:scale-110 transition-transform pointer-events-none">
                                                 <ExternalLink size={160} />
                                             </div>
                                             <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-6">
-                                                <div className="flex items-center gap-5">
-                                                    <div className="p-4 bg-white/10 rounded-2xl text-emerald-400 backdrop-blur-md">
-                                                        <Link size={24} />
+                                                <div className="flex items-center gap-4 min-w-0">
+                                                    <div className="p-4 bg-white/10 rounded-2xl text-accent-400 backdrop-blur-md shrink-0">
+                                                        <Link size={22} />
                                                     </div>
-                                                    <div>
-                                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Your Public Store Link</p>
-                                                        <p className="text-sm font-bold text-white truncate max-w-[200px] xs:max-w-[250px] md:max-w-md">
+                                                    <div className="min-w-0">
+                                                        <p className="text-[10px] font-black text-navy-200 uppercase tracking-widest mb-1">Your Public Store Link</p>
+                                                        <p className="text-sm font-bold text-white truncate max-w-[200px] sm:max-w-md">
                                                             {window.location.origin}/catalog/{formData.slug || 'your-slug'}
                                                         </p>
                                                     </div>
@@ -1270,7 +1262,7 @@ const Settings = () => {
                                                             navigator.clipboard.writeText(`${window.location.origin}/catalog/${formData.slug}`);
                                                             showToast('Link copied to clipboard!', 'success');
                                                         }}
-                                                        className="flex-1 sm:flex-none px-6 py-3.5 bg-white/10 hover:bg-white/20 text-white rounded-xl font-black uppercase tracking-widest text-[10px] border border-white/10 transition-all flex items-center justify-center gap-2"
+                                                        className="flex-1 sm:flex-none px-5 py-3.5 bg-white/10 hover:bg-white/20 text-white rounded-xl font-black uppercase tracking-widest text-[10px] border border-white/10 transition-all flex items-center justify-center gap-2"
                                                     >
                                                         Copy Link
                                                     </button>
@@ -1278,7 +1270,7 @@ const Settings = () => {
                                                         href={`/catalog/${formData.slug}`}
                                                         target="_blank"
                                                         rel="noreferrer"
-                                                        className="flex-1 sm:flex-none px-6 py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-black uppercase tracking-widest text-[10px] shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2"
+                                                        className="flex-1 sm:flex-none px-6 py-3.5 bg-accent-600 hover:bg-accent-500 text-white rounded-xl font-black uppercase tracking-widest text-[10px] shadow-lg shadow-accent-600/25 transition-all flex items-center justify-center gap-2"
                                                     >
                                                         Visit <ExternalLink size={14} />
                                                     </a>
@@ -1289,25 +1281,25 @@ const Settings = () => {
                                         {/* ══════════════════════════════════════════════
                                              CUSTOM DOMAIN SECTION
                                         ══════════════════════════════════════════════ */}
-                                        <div className="border-t border-slate-100 pt-8 space-y-6">
+                                        <div className="border-t border-slate-100 pt-8 space-y-5">
                                             <div className="flex items-center gap-3">
-                                                <div className="w-8 h-8 bg-violet-50 text-violet-600 rounded-xl flex items-center justify-center">
+                                                <div className="w-9 h-9 bg-navy-900 text-accent-400 rounded-xl flex items-center justify-center">
                                                     <Globe size={16} />
                                                 </div>
                                                 <div>
-                                                    <h4 className="text-sm font-black text-slate-800 uppercase tracking-tight">Custom Domain</h4>
-                                                    <p className="text-[10px] text-slate-400 font-medium">Connect your own domain like <span className="font-black text-slate-600">shop.yourdomain.com</span></p>
+                                                    <h4 className="text-sm font-black text-navy-900 uppercase tracking-tight">Custom Domain</h4>
+                                                    <p className="text-[10px] text-slate-500 font-medium">Connect your own domain like <span className="font-black text-navy-900">shop.yourdomain.com</span></p>
                                                 </div>
                                             </div>
 
                                             {/* Domain Input + Save */}
-                                            <div className="space-y-3">
-                                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Your Domain</label>
+                                            <div className="space-y-2.5">
+                                                <label className="text-[10px] font-black text-navy-700 uppercase tracking-widest ml-1">Your Domain</label>
                                                 <div className="flex flex-col sm:flex-row gap-3">
                                                     <input
                                                         id="custom-domain-input"
                                                         type="text"
-                                                        className="flex-grow bg-slate-50 border border-slate-200 rounded-2xl py-4 px-6 text-sm font-bold focus:ring-2 focus:ring-violet-500/20 focus:bg-white focus:border-violet-300 transition-all outline-none placeholder:text-slate-300"
+                                                        className="flex-grow bg-surface border border-slate-200 rounded-2xl py-3.5 px-5 text-sm font-bold text-navy-900 focus:border-navy-700 focus:bg-white transition-all outline-none placeholder:text-slate-400"
                                                         placeholder="shop.yourdomain.com"
                                                         value={customDomainInput}
                                                         onChange={(e) => setCustomDomainInput(e.target.value.toLowerCase().trim().replace(/^https?:\/\//, ''))}
@@ -1318,7 +1310,7 @@ const Settings = () => {
                                                         type="button"
                                                         onClick={handleSaveCustomDomain}
                                                         disabled={domainSaving || !customDomainInput.trim() || customDomainInput.trim() === savedCustomDomain}
-                                                        className="px-8 py-4 bg-violet-600 hover:bg-violet-700 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-lg shadow-violet-500/20 transition-all flex items-center justify-center gap-2 whitespace-nowrap active:scale-95"
+                                                        className="px-7 py-3.5 bg-accent-600 hover:bg-accent-700 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-md shadow-accent-600/20 transition-all flex items-center justify-center gap-2 whitespace-nowrap active:scale-95"
                                                     >
                                                         {domainSaving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
                                                         {domainSaving ? 'Saving...' : 'Save Domain'}
@@ -1338,8 +1330,8 @@ const Settings = () => {
                                                             <p className="text-[10px] text-amber-700 font-medium">Go to your domain registrar (GoDaddy, Namecheap, Cloudflare, etc.) and add:</p>
                                                         </div>
                                                     </div>
-                                                    <div className="bg-white border border-amber-200 rounded-xl overflow-hidden">
-                                                        <table className="w-full text-xs font-mono">
+                                                    <div className="bg-white border border-amber-200 rounded-xl overflow-x-auto">
+                                                        <table className="w-full min-w-[420px] text-xs font-mono">
                                                             <thead>
                                                                 <tr className="bg-amber-100/60">
                                                                     <th className="text-left px-4 py-2 text-amber-700 font-black uppercase tracking-widest text-[9px]">Type</th>
@@ -1391,7 +1383,7 @@ const Settings = () => {
                                                                 type="button"
                                                                 onClick={handleVerifyCustomDomain}
                                                                 disabled={domainVerifying}
-                                                                className="flex-1 sm:flex-none px-5 py-2.5 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white rounded-xl font-black uppercase tracking-widest text-[9px] shadow-md shadow-violet-200 transition-all flex items-center justify-center gap-2 active:scale-95"
+                                                                className="flex-1 sm:flex-none px-5 py-2.5 bg-navy-900 hover:bg-accent-600 disabled:opacity-50 text-white rounded-xl font-black uppercase tracking-widest text-[9px] shadow-sm transition-all flex items-center justify-center gap-2 active:scale-95"
                                                             >
                                                                 {domainVerifying ? <Loader2 size={12} className="animate-spin" /> : <ShieldCheck size={12} />}
                                                                 {domainVerifying ? 'Checking...' : 'Verify DNS'}
@@ -1425,14 +1417,14 @@ const Settings = () => {
                                 )}
 
                                 {/* Payment Gateway (Razorpay) Settings */}
-                                <div className="p-8 bg-slate-50/50 rounded-[2.5rem] border border-slate-100 space-y-6">
-                                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-200/60 pb-6">
+                                <div className="p-7 bg-surface rounded-3xl border border-slate-200/80 space-y-6">
+                                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-200/70 pb-5">
                                         <div className="flex items-center gap-4">
-                                            <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center shadow-sm">
-                                                <CreditCard size={24} />
+                                            <div className="w-12 h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-sm">
+                                                <CreditCard size={22} />
                                             </div>
                                             <div>
-                                                <h4 className="font-black text-slate-800 uppercase tracking-tight text-base">Payment Gateway (Razorpay)</h4>
+                                                <h4 className="font-black text-navy-900 uppercase tracking-tight text-base">Payment Gateway (Razorpay)</h4>
                                                 <p className="text-xs text-slate-500 font-medium">Allow customers to pay online directly from your catalog website</p>
                                             </div>
                                         </div>
@@ -1490,7 +1482,7 @@ const Settings = () => {
 
                                         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-2">
                                             <p className="text-xs text-slate-500 font-medium">
-                                                Find your API Keys in <a href="https://dashboard.razorpay.com/#/app/keys" target="_blank" rel="noreferrer" className="text-indigo-600 font-bold underline inline-flex items-center gap-0.5">Razorpay Dashboard <ExternalLink size={11} /></a>
+                                                Find your API Keys in <a href="https://dashboard.razorpay.com/#/app/keys" target="_blank" rel="noreferrer" className="text-accent-600 font-bold underline inline-flex items-center gap-0.5">Razorpay Dashboard <ExternalLink size={11} /></a>
                                             </p>
 
                                             <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -1508,7 +1500,7 @@ const Settings = () => {
                                                     type="button"
                                                     onClick={handleSaveGateway}
                                                     disabled={gatewaySaving || !razorpayKeyId.trim()}
-                                                    className="flex-1 sm:flex-none px-7 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-md shadow-indigo-200 transition-all flex items-center justify-center gap-2 active:scale-95"
+                                                    className="flex-1 sm:flex-none px-7 py-3 bg-accent-600 hover:bg-accent-700 disabled:opacity-50 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-md shadow-accent-600/20 transition-all flex items-center justify-center gap-2 active:scale-95"
                                                 >
                                                     {gatewaySaving ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
                                                     {gatewaySaving ? 'Connecting...' : gatewayStatus.isActive ? 'Update Gateway' : 'Connect Gateway'}
@@ -1521,22 +1513,22 @@ const Settings = () => {
                         )}
 
                         {activeTab === 'system' && (
-                            <div className="space-y-10 animate-in fade-in slide-in-from-right-4 duration-500">
-                                <div className="flex items-center gap-4 border-b border-slate-100 pb-6">
-                                    <div className="w-12 h-12 bg-orange-50 text-orange-600 rounded-2xl flex items-center justify-center">
-                                        <Save size={24} />
+                            <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-300">
+                                <div className="flex items-center gap-4 border-b border-slate-100 pb-5">
+                                    <div className="w-12 h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-sm">
+                                        <Save size={22} />
                                     </div>
                                     <div>
-                                        <h3 className="text-xl font-black text-slate-800 tracking-tight uppercase">{t('settings.system_pref')}</h3>
-                                        <p className="text-xs text-slate-400 font-medium">Customize your application experience</p>
+                                        <h3 className="text-xl font-black text-navy-900 tracking-tight uppercase">{t('settings.system_pref')}</h3>
+                                        <p className="text-xs text-slate-500 font-medium">Customize your application experience</p>
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                    <div className="space-y-3">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">{t('landing.choose_lang')}</label>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div className="space-y-2.5">
+                                        <label className="text-[10px] font-black text-navy-700 uppercase tracking-widest ml-1">{t('landing.choose_lang')}</label>
                                         <select 
-                                            className="input py-4 font-black bg-slate-50 border-none rounded-2xl cursor-pointer hover:bg-slate-100 transition-all outline-none focus:ring-2 focus:ring-orange-500/20 w-full" 
+                                            className="py-3.5 px-4 font-bold bg-surface border border-slate-200 text-navy-900 rounded-2xl cursor-pointer hover:bg-white transition-all outline-none focus:border-navy-700 w-full" 
                                             value={i18n.language?.startsWith('hi') ? 'hi' : 'en'} 
                                             onChange={(e) => i18n.changeLanguage(e.target.value)}
                                         >
@@ -1544,10 +1536,10 @@ const Settings = () => {
                                             <option value="hi">{t('settings.hindi_lang') || 'हिंदी (Hindi)'}</option>
                                         </select>
                                     </div>
-                                    <div className="space-y-3">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Default Invoice Format</label>
+                                    <div className="space-y-2.5">
+                                        <label className="text-[10px] font-black text-navy-700 uppercase tracking-widest ml-1">Default Invoice Format</label>
                                         <select 
-                                            className="input py-4 font-black bg-slate-50 border-none rounded-2xl cursor-pointer hover:bg-slate-100 transition-all outline-none focus:ring-2 focus:ring-orange-500/20 w-full" 
+                                            className="py-3.5 px-4 font-bold bg-surface border border-slate-200 text-navy-900 rounded-2xl cursor-pointer hover:bg-white transition-all outline-none focus:border-navy-700 w-full" 
                                             value={formData.invoiceFormat} 
                                             onChange={(e) => setFormData({...formData, invoiceFormat: e.target.value as any})}
                                         >
@@ -1559,9 +1551,9 @@ const Settings = () => {
                                     
                                     <div className="space-y-3">
                                         <div className="flex items-center justify-between">
-                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Enable Inventory Image Upload</label>
+                                            <label className="text-[10px] font-black text-navy-700 uppercase tracking-widest ml-1">Enable Inventory Image Upload</label>
                                             {profile?.tenantId?.planType !== 'business' && (
-                                                <div className="flex items-center gap-1 text-[9px] font-bold text-amber-500 bg-amber-50 px-2 py-0.5 rounded-md">
+                                                <div className="flex items-center gap-1 text-[9px] font-bold text-accent-700 bg-accent-50 border border-accent-100 px-2.5 py-0.5 rounded-md">
                                                     <Crown size={10} /> Business Plan
                                                 </div>
                                             )}
@@ -1570,8 +1562,8 @@ const Settings = () => {
                                             <button 
                                                 type="button"
                                                 disabled={profile?.tenantId?.planType !== 'business'}
-                                                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 ${
-                                                    formData.enableInventoryImageUpload ? 'bg-orange-500' : 'bg-slate-200'
+                                                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-accent-500 focus:ring-offset-2 ${
+                                                    formData.enableInventoryImageUpload ? 'bg-accent-600' : 'bg-slate-200'
                                                 } ${profile?.tenantId?.planType !== 'business' ? 'opacity-50 cursor-not-allowed' : ''}`}
                                                 onClick={() => setFormData({...formData, enableInventoryImageUpload: !formData.enableInventoryImageUpload})}
                                             >
@@ -1579,7 +1571,7 @@ const Settings = () => {
                                                     formData.enableInventoryImageUpload ? 'translate-x-6' : 'translate-x-1'
                                                 }`} />
                                             </button>
-                                            <span className="text-xs font-bold text-slate-600">
+                                            <span className="text-xs font-bold text-navy-800">
                                                 {formData.enableInventoryImageUpload ? 'Enabled' : 'Disabled'}
                                             </span>
                                         </div>
@@ -1589,38 +1581,38 @@ const Settings = () => {
                         )}
 
                         {activeTab === 'support' && (
-                            <div className="space-y-10 animate-in fade-in slide-in-from-right-4 duration-500">
-                                <div className="flex items-center gap-4 border-b border-slate-100 pb-6">
-                                    <div className="w-12 h-12 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center">
-                                        <MessageSquare size={24} />
+                            <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-300">
+                                <div className="flex items-center gap-4 border-b border-slate-100 pb-5">
+                                    <div className="w-12 h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-sm">
+                                        <MessageSquare size={22} />
                                     </div>
                                     <div>
-                                        <h3 className="text-xl font-black text-slate-800 tracking-tight uppercase">Support & Feedback</h3>
-                                        <p className="text-xs text-slate-400 font-medium">We're here to help you grow your business</p>
+                                        <h3 className="text-xl font-black text-navy-900 tracking-tight uppercase">Support & Feedback</h3>
+                                        <p className="text-xs text-slate-500 font-medium">We're here to help you grow your business</p>
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                                    <NavLink to="/dashboard/contact" className="p-8 bg-slate-50/50 rounded-[2.5rem] hover:bg-white hover:shadow-xl hover:shadow-slate-100 transition-all group/card border border-transparent hover:border-slate-100">
-                                        <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center text-slate-400 mb-6 shadow-sm group-hover/card:text-indigo-600 transition-colors">
-                                            <Mail size={24} />
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                    <NavLink to="/dashboard/contact" className="p-7 bg-surface rounded-3xl hover:bg-white hover:shadow-md transition-all group/card border border-slate-200/80 hover:border-navy-200">
+                                        <div className="w-12 h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center mb-5 shadow-sm group-hover/card:bg-accent-600 group-hover/card:text-white transition-colors">
+                                            <Mail size={22} />
                                         </div>
-                                        <h4 className="font-black text-slate-800 uppercase tracking-tight mb-2">Contact Us</h4>
-                                        <p className="text-[11px] text-slate-500 font-medium leading-relaxed">Direct support from our dedicated customer success team.</p>
+                                        <h4 className="font-black text-navy-900 uppercase tracking-tight mb-1.5">Contact Us</h4>
+                                        <p className="text-xs text-slate-500 font-medium leading-relaxed">Direct support from our dedicated customer success team.</p>
                                     </NavLink>
-                                    <NavLink to="/dashboard/contact?subject=Report%20a%20Bug" className="p-8 bg-slate-50/50 rounded-[2.5rem] hover:bg-white hover:shadow-xl hover:shadow-slate-100 transition-all group/card border border-transparent hover:border-slate-100">
-                                        <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center text-slate-400 mb-6 shadow-sm group-hover/card:text-rose-600 transition-colors">
-                                            <Bug size={24} />
+                                    <NavLink to="/dashboard/contact?subject=Report%20a%20Bug" className="p-7 bg-surface rounded-3xl hover:bg-white hover:shadow-md transition-all group/card border border-slate-200/80 hover:border-navy-200">
+                                        <div className="w-12 h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center mb-5 shadow-sm group-hover/card:bg-rose-600 group-hover/card:text-white transition-colors">
+                                            <Bug size={22} />
                                         </div>
-                                        <h4 className="font-black text-slate-800 uppercase tracking-tight mb-2">Report Bug</h4>
-                                        <p className="text-[11px] text-slate-500 font-medium leading-relaxed">Found something broken? Let us know and we'll fix it ASAP.</p>
+                                        <h4 className="font-black text-navy-900 uppercase tracking-tight mb-1.5">Report Bug</h4>
+                                        <p className="text-xs text-slate-500 font-medium leading-relaxed">Found something broken? Let us know and we'll fix it ASAP.</p>
                                     </NavLink>
-                                    <NavLink to="/dashboard/contact?subject=Request%20a%20Feature" className="p-8 bg-slate-50/50 rounded-[2.5rem] hover:bg-white hover:shadow-xl hover:shadow-slate-100 transition-all group/card border border-transparent hover:border-slate-100">
-                                        <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center text-slate-400 mb-6 shadow-sm group-hover/card:text-emerald-600 transition-colors">
-                                            <Lightbulb size={24} />
+                                    <NavLink to="/dashboard/contact?subject=Request%20a%20Feature" className="p-7 bg-surface rounded-3xl hover:bg-white hover:shadow-md transition-all group/card border border-slate-200/80 hover:border-navy-200">
+                                        <div className="w-12 h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center mb-5 shadow-sm group-hover/card:bg-emerald-600 group-hover/card:text-white transition-colors">
+                                            <Lightbulb size={22} />
                                         </div>
-                                        <h4 className="font-black text-slate-800 uppercase tracking-tight mb-2">Request Feature</h4>
-                                        <p className="text-[11px] text-slate-500 font-medium leading-relaxed">Have an idea for a new tool? We build what our users want.</p>
+                                        <h4 className="font-black text-navy-900 uppercase tracking-tight mb-1.5">Request Feature</h4>
+                                        <p className="text-xs text-slate-500 font-medium leading-relaxed">Have an idea for a new tool? We build what our users want.</p>
                                     </NavLink>
                                 </div>
                             </div>
@@ -1693,57 +1685,57 @@ const Settings = () => {
             )}
 
             {showStaffModal && createPortal(
-                <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-300 overflow-y-auto">
-                    <div className="bg-white rounded-[2.5rem] p-6 sm:p-8 max-w-2xl w-full shadow-2xl animate-in zoom-in-95 duration-300 border border-slate-100 max-h-[92vh] flex flex-col">
-                        <div className="flex items-center justify-between pb-6 border-b border-slate-100 shrink-0">
+                <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-navy-950/60 backdrop-blur-md animate-in fade-in duration-300 overflow-y-auto">
+                    <div className="bg-white rounded-3xl max-w-2xl w-full shadow-2xl animate-in zoom-in-95 duration-300 border border-slate-200/80 max-h-[92vh] flex flex-col overflow-hidden">
+                        <div className="bg-navy-900 text-white px-7 py-5 flex items-center justify-between shrink-0">
                             <div>
-                                <h3 className="text-xl font-black text-slate-900 uppercase tracking-tight">
+                                <h3 className="text-xl font-black uppercase tracking-tight">
                                     {editingStaffId ? 'Edit Staff Permissions' : 'Add Staff Login'}
                                 </h3>
-                                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1">
+                                <p className="text-[10px] text-accent-400 font-bold uppercase tracking-widest mt-0.5">
                                     Employee Access & Feature Permissions
                                 </p>
                             </div>
-                            <button onClick={() => setShowStaffModal(false)} className="p-3 text-slate-400 hover:bg-slate-50 rounded-2xl transition-all active:scale-90">
-                                <X size={20} />
+                            <button onClick={() => setShowStaffModal(false)} className="w-9 h-9 bg-white/10 hover:bg-accent-600 text-white rounded-xl flex items-center justify-center transition-all active:scale-90">
+                                <X size={18} />
                             </button>
                         </div>
 
-                        <form onSubmit={handleCreateStaff} className="space-y-6 pt-6 overflow-y-auto pr-1 flex-1">
+                        <form onSubmit={handleCreateStaff} className="space-y-6 p-6 sm:p-8 overflow-y-auto flex-1 custom-scrollbar">
                             {/* Basic Credentials */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Staff Name</label>
+                                    <label className="text-[10px] font-black text-navy-700 uppercase tracking-widest ml-1">Staff Name</label>
                                     <input 
                                         type="text" 
                                         required 
-                                        className="input py-3 font-bold bg-slate-50 border-none rounded-2xl w-full outline-none focus:ring-2 focus:ring-purple-500/20 transition-all text-sm" 
+                                        className="py-3 px-4 font-bold bg-surface border border-slate-200 text-navy-900 rounded-2xl w-full outline-none focus:border-navy-700 focus:bg-white transition-all text-sm" 
                                         placeholder="Full Name"
                                         value={staffFormData.name}
                                         onChange={(e) => setStaffFormData({...staffFormData, name: e.target.value})}
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Email Address</label>
+                                    <label className="text-[10px] font-black text-navy-700 uppercase tracking-widest ml-1">Email Address</label>
                                     <input 
                                         type="email" 
                                         required 
-                                        className="input py-3 font-bold bg-slate-50 border-none rounded-2xl w-full outline-none focus:ring-2 focus:ring-purple-500/20 transition-all text-sm" 
-                                        placeholder="staff@buildmate.com"
+                                        className="py-3 px-4 font-bold bg-surface border border-slate-200 text-navy-900 rounded-2xl w-full outline-none focus:border-navy-700 focus:bg-white transition-all text-sm" 
+                                        placeholder="staff@billscale.in"
                                         value={staffFormData.email}
                                         onChange={(e) => setStaffFormData({...staffFormData, email: e.target.value})}
                                     />
                                 </div>
                             </div>
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">
+                                <label className="text-[10px] font-black text-navy-700 uppercase tracking-widest ml-1">
                                     {editingStaffId ? 'New Password (leave empty to keep current)' : 'Login Password'}
                                 </label>
                                 <input 
                                     type="password" 
                                     required={!editingStaffId}
                                     minLength={editingStaffId ? 0 : 6}
-                                    className="input py-3 font-bold bg-slate-50 border-none rounded-2xl w-full outline-none focus:ring-2 focus:ring-purple-500/20 transition-all text-sm" 
+                                    className="py-3 px-4 font-bold bg-surface border border-slate-200 text-navy-900 rounded-2xl w-full outline-none focus:border-navy-700 focus:bg-white transition-all text-sm" 
                                     placeholder={editingStaffId ? '••••••••' : 'Min 6 characters'}
                                     value={staffFormData.password}
                                     onChange={(e) => setStaffFormData({...staffFormData, password: e.target.value})}
@@ -1751,30 +1743,30 @@ const Settings = () => {
                             </div>
 
                             {/* Quick Presets */}
-                            <div className="p-4 bg-purple-50/60 rounded-2xl border border-purple-100 space-y-2.5">
+                            <div className="p-4 bg-navy-50/70 rounded-2xl border border-navy-100 space-y-2.5">
                                 <div className="flex items-center gap-2">
-                                    <Sparkles size={14} className="text-purple-600" />
-                                    <span className="text-[10px] font-black uppercase tracking-wider text-purple-900">1-Click Quick Presets</span>
+                                    <Sparkles size={14} className="text-accent-600" />
+                                    <span className="text-[10px] font-black uppercase tracking-wider text-navy-900">1-Click Quick Presets</span>
                                 </div>
                                 <div className="flex flex-wrap gap-2">
                                     <button 
                                         type="button" 
                                         onClick={() => applyPreset('cashier')}
-                                        className="px-3 py-1.5 bg-white border border-purple-200 hover:bg-purple-100 rounded-xl text-[11px] font-bold text-purple-900 transition-all flex items-center gap-1.5 shadow-sm active:scale-95"
+                                        className="px-3 py-1.5 bg-white border border-navy-200 hover:bg-navy-900 hover:text-white rounded-xl text-[11px] font-bold text-navy-900 transition-all flex items-center gap-1.5 shadow-sm active:scale-95"
                                     >
                                         ⚡ Billing / Cashier
                                     </button>
                                     <button 
                                         type="button" 
                                         onClick={() => applyPreset('inventory')}
-                                        className="px-3 py-1.5 bg-white border border-purple-200 hover:bg-purple-100 rounded-xl text-[11px] font-bold text-purple-900 transition-all flex items-center gap-1.5 shadow-sm active:scale-95"
+                                        className="px-3 py-1.5 bg-white border border-navy-200 hover:bg-navy-900 hover:text-white rounded-xl text-[11px] font-bold text-navy-900 transition-all flex items-center gap-1.5 shadow-sm active:scale-95"
                                     >
                                         📦 Inventory Manager
                                     </button>
                                     <button 
                                         type="button" 
                                         onClick={() => applyPreset('manager')}
-                                        className="px-3 py-1.5 bg-white border border-purple-200 hover:bg-purple-100 rounded-xl text-[11px] font-bold text-purple-900 transition-all flex items-center gap-1.5 shadow-sm active:scale-95"
+                                        className="px-3 py-1.5 bg-white border border-navy-200 hover:bg-navy-900 hover:text-white rounded-xl text-[11px] font-bold text-navy-900 transition-all flex items-center gap-1.5 shadow-sm active:scale-95"
                                     >
                                         ⭐ Store Manager (All)
                                     </button>
@@ -2141,7 +2133,7 @@ const Settings = () => {
                                 <button 
                                     type="submit" 
                                     disabled={creatingStaff}
-                                    className="w-full py-4 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-xl shadow-slate-200 transition-all flex items-center justify-center gap-3 disabled:opacity-50 active:scale-95"
+                                    className="w-full py-4 bg-accent-600 hover:bg-accent-700 text-white rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-lg shadow-accent-600/25 transition-all flex items-center justify-center gap-3 disabled:opacity-50 active:scale-95"
                                 >
                                     {creatingStaff ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
                                     {creatingStaff ? 'Saving...' : editingStaffId ? 'Update Staff Permissions' : 'Create Staff Account'}

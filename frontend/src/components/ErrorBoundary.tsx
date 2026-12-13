@@ -61,7 +61,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <div className="flex gap-3 justify-center">
               <button
                 onClick={this.handleReset}
-                className="flex items-center gap-2 px-5 py-2.5 bg-primary-600 text-white rounded-xl text-xs font-black uppercase tracking-wider hover:bg-primary-700 transition-all shadow-md shadow-primary-200 active:scale-95"
+                className="flex items-center gap-2 px-5 py-2.5 bg-accent-600 text-white rounded-xl text-xs font-black uppercase tracking-wider hover:bg-accent-700 transition-all shadow-md shadow-accent-600/20 active:scale-95"
               >
                 <RefreshCw size={14} /> Reload Page
               </button>

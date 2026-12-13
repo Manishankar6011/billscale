@@ -10,9 +10,9 @@ const transporter = nodemailer.createTransport({
 
 export const sendSubscriptionEmail = async (email: string, companyName: string, plan: string, expiry: Date) => {
     const mailOptions = {
-        from: `"BuildMate ERP" <${process.env.EMAIL_USER}>`,
+        from: `"BillScale" <${process.env.EMAIL_USER}>`,
         to: email,
-        subject: '🎉 Subscription Activated - BuildMate ERP',
+        subject: '🎉 Subscription Activated - BillScale',
         html: `
             <div style="font-family: sans-serif; max-width: 600px; margin: auto; border: 1px solid #eee; padding: 20px; border-radius: 10px;">
                 <h2 style="color: #4f46e5;">Welcome to the ${plan.toUpperCase()} Plan!</h2>
@@ -31,7 +31,7 @@ export const sendSubscriptionEmail = async (email: string, companyName: string, 
                 </a>
                 
                 <hr style="border: 0; border-top: 1px solid #eee; margin-top: 30px;">
-                <p style="font-size: 12px; color: #6b7280; text-align: center;">BuildMate ERP - The Modern Way to Manage Business</p>
+                <p style="font-size: 12px; color: #6b7280; text-align: center;">BillScale - Smart GST Billing & Inventory Software</p>
             </div>
         `,
     };
@@ -45,7 +45,7 @@ export const sendSubscriptionEmail = async (email: string, companyName: string, 
 
 export const sendContactEmail = async (formData: { name: string; email: string; subject: string; message: string }) => {
     const mailOptions = {
-        from: `"BuildMate Support" <${process.env.EMAIL_USER}>`,
+        from: `"BillScale Support" <${process.env.EMAIL_USER}>`,
         to: 'manishankar6011@gmail.com', // Owner's email from request
         subject: `📩 New Contact Form: ${formData.subject}`,
         html: `
@@ -60,7 +60,7 @@ export const sendContactEmail = async (formData: { name: string; email: string; 
                     </div>
                 </div>
                 <hr style="border: 0; border-top: 1px solid #eee; margin-top: 30px;">
-                <p style="font-size: 10px; color: #9ca3af; text-align: center;">This message was sent from the BuildMate ERP contact form.</p>
+                <p style="font-size: 10px; color: #9ca3af; text-align: center;">This message was sent from the BillScale contact form.</p>
             </div>
         `,
     };

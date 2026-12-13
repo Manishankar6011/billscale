@@ -1,5 +1,5 @@
 {
-  "name": "buildmate-erp",
+  "name": "billscale",
   "version": "1.0.0",
   "scripts": {
     "start": "cd backend && npm run start",

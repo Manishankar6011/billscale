@@ -220,14 +220,14 @@ export const OrderNotifications: React.FC = () => {
                     }}
                     className={`relative p-2.5 rounded-2xl border transition-all duration-300 active:scale-95 flex items-center justify-center ${
                         pendingCount > 0
-                            ? 'bg-amber-50 border-amber-200 text-amber-700 shadow-md shadow-amber-100 hover:bg-amber-100'
-                            : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 shadow-sm'
+                            ? 'bg-accent-50 border-accent-200 text-accent-700 shadow-md shadow-accent-100 hover:bg-accent-100'
+                            : 'bg-white border-slate-200 text-navy-700 hover:bg-navy-50 hover:text-navy-900 shadow-sm'
                     }`}
                     title="Catalog Orders & Notifications"
                 >
                     <Bell size={18} className={pendingCount > 0 ? 'animate-bounce' : ''} />
                     {pendingCount > 0 && (
-                        <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1.5 bg-rose-600 text-white text-[10px] font-black rounded-full flex items-center justify-center border-2 border-white shadow-sm">
+                        <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1.5 bg-accent-600 text-white text-[10px] font-black rounded-full flex items-center justify-center border-2 border-white shadow-sm">
                             {pendingCount}
                         </span>
                     )}
@@ -236,31 +236,31 @@ export const OrderNotifications: React.FC = () => {
 
             {/* Slide-over Drawer / Modal */}
             {isOpen && (
-                <div className="fixed inset-0 z-50 flex items-start justify-end p-2 sm:p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200">
-                    <div className="w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[92vh] animate-in slide-in-from-right duration-300">
+                <div className="fixed inset-0 z-50 flex items-start justify-end p-2 sm:p-4 bg-navy-950/50 backdrop-blur-xs animate-in fade-in duration-200">
+                    <div className="w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden flex flex-col max-h-[92vh] animate-in slide-in-from-right duration-300">
                         {/* Drawer Header */}
-                        <div className="p-5 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-amber-50/40 flex items-center justify-between">
+                        <div className="p-5 bg-navy-900 text-white flex items-center justify-between">
                             <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shadow-md shadow-amber-200">
+                                <div className="w-10 h-10 rounded-2xl bg-accent-600 text-white flex items-center justify-center shadow-md shadow-accent-600/25">
                                     <ShoppingBag size={20} />
                                 </div>
                                 <div>
-                                    <h3 className="font-black text-slate-800 text-base leading-tight">Catalog Orders</h3>
-                                    <p className="text-xs text-slate-500 font-medium">Real-time orders from your online store</p>
+                                    <h3 className="font-black text-white text-base leading-tight">Catalog Orders</h3>
+                                    <p className="text-xs text-navy-200 font-medium">Real-time orders from your online store</p>
                                 </div>
                             </div>
                             <div className="flex items-center gap-2">
                                 <button
                                     onClick={fetchOrders}
                                     disabled={isLoading}
-                                    className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-all"
+                                    className="p-2 rounded-xl text-navy-200 hover:text-white hover:bg-white/10 transition-all"
                                     title="Refresh orders"
                                 >
                                     <RefreshCw size={16} className={isLoading ? 'animate-spin' : ''} />
                                 </button>
                                 <button
                                     onClick={() => setIsOpen(false)}
-                                    className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all"
+                                    className="p-2 rounded-xl text-navy-200 hover:text-white hover:bg-accent-600 transition-all"
                                 >
                                     <X size={18} />
                                 </button>
@@ -268,22 +268,22 @@ export const OrderNotifications: React.FC = () => {
                         </div>
 
                         {/* Online Revenue Stats Banner */}
-                        <div className="mx-5 mt-3 p-3 bg-gradient-to-r from-emerald-50 via-teal-50 to-indigo-50 border border-emerald-200/70 rounded-2xl flex items-center justify-between shadow-2xs">
+                        <div className="mx-5 mt-3 p-3.5 bg-navy-50 border border-navy-100 rounded-2xl flex items-center justify-between">
                             <div className="flex items-center gap-2.5">
-                                <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
-                                    <CreditCard size={15} />
+                                <div className="w-9 h-9 rounded-xl bg-navy-900 text-accent-400 flex items-center justify-center shadow-xs">
+                                    <CreditCard size={16} />
                                 </div>
                                 <div>
-                                    <p className="text-[9px] font-black uppercase tracking-widest text-emerald-800">
+                                    <p className="text-[9px] font-black uppercase tracking-widest text-navy-700">
                                         Online Collection
                                     </p>
-                                    <p className="text-sm font-black text-slate-900 leading-none mt-0.5">
+                                    <p className="text-sm font-black text-navy-900 leading-none mt-0.5">
                                         ₹{onlineSummary.totalAmount.toLocaleString()}
                                     </p>
                                 </div>
                             </div>
                             <div className="text-right">
-                                <span className="text-[10px] font-black px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-lg">
+                                <span className="text-[10px] font-black px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg">
                                     {onlineSummary.count} Paid Orders
                                 </span>
                             </div>
@@ -295,13 +295,13 @@ export const OrderNotifications: React.FC = () => {
                                 onClick={() => setFilter('pending')}
                                 className={`pb-2.5 px-3 text-xs font-black uppercase tracking-wider transition-all border-b-2 flex items-center gap-1.5 ${
                                     filter === 'pending'
-                                        ? 'border-amber-500 text-amber-600'
-                                        : 'border-transparent text-slate-400 hover:text-slate-600'
+                                        ? 'border-accent-600 text-accent-600'
+                                        : 'border-transparent text-slate-400 hover:text-navy-900'
                                 }`}
                             >
                                 Pending
                                 {pendingCount > 0 && (
-                                    <span className="px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-700 text-[10px]">
+                                    <span className="px-1.5 py-0.2 rounded-full bg-accent-100 text-accent-700 text-[10px]">
                                         {pendingCount}
                                     </span>
                                 )}
@@ -311,7 +311,7 @@ export const OrderNotifications: React.FC = () => {
                                 className={`pb-2.5 px-3 text-xs font-black uppercase tracking-wider transition-all border-b-2 flex items-center gap-1.5 ${
                                     filter === 'online'
                                         ? 'border-emerald-600 text-emerald-700'
-                                        : 'border-transparent text-slate-400 hover:text-slate-600'
+                                        : 'border-transparent text-slate-400 hover:text-navy-900'
                                 }`}
                             >
                                 💳 Online Paid ({onlineOrders.length})
@@ -320,8 +320,8 @@ export const OrderNotifications: React.FC = () => {
                                 onClick={() => setFilter('all')}
                                 className={`pb-2.5 px-3 text-xs font-black uppercase tracking-wider transition-all border-b-2 ${
                                     filter === 'all'
-                                        ? 'border-primary-600 text-primary-600'
-                                        : 'border-transparent text-slate-400 hover:text-slate-600'
+                                        ? 'border-navy-900 text-navy-900'
+                                        : 'border-transparent text-slate-400 hover:text-navy-900'
                                 }`}
                             >
                                 All Orders ({orders.length})
@@ -366,7 +366,7 @@ export const OrderNotifications: React.FC = () => {
                                                     {order.customerPhone && (
                                                         <a
                                                             href={`tel:${order.customerPhone}`}
-                                                            className="flex items-center gap-1 hover:text-primary-600"
+                                                            className="flex items-center gap-1 hover:text-accent-600"
                                                         >
                                                             <Phone size={10} /> {order.customerPhone}
                                                         </a>
@@ -425,9 +425,9 @@ export const OrderNotifications: React.FC = () => {
                                                     </span>
                                                 </div>
                                             ))}
-                                            <div className="border-t border-slate-100 pt-1.5 flex justify-between font-black text-slate-900 text-xs">
+                                            <div className="border-t border-slate-100 pt-1.5 flex justify-between font-black text-navy-900 text-xs">
                                                 <span>Total Amount</span>
-                                                <span className="text-primary-600 text-sm">₹{order.totalAmount.toLocaleString()}</span>
+                                                <span className="text-accent-600 text-sm">₹{order.totalAmount.toLocaleString()}</span>
                                             </div>
                                         </div>
 
@@ -460,7 +460,7 @@ export const OrderNotifications: React.FC = () => {
                                                 <button
                                                     type="button"
                                                     onClick={() => handleGenerateBill(order)}
-                                                    className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-xs font-black uppercase tracking-wider shadow-md shadow-primary-200 transition-all flex items-center gap-1.5 active:scale-95"
+                                                    className="px-4 py-2 bg-accent-600 hover:bg-accent-700 text-white rounded-xl text-xs font-black uppercase tracking-wider shadow-md shadow-accent-600/20 transition-all flex items-center gap-1.5 active:scale-95"
                                                 >
                                                     <Sparkles size={13} />
                                                     Generate Bill

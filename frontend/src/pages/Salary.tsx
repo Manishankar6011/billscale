@@ -137,12 +137,12 @@ const Salary = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">
+          <h1 className="text-2xl font-black text-navy-900 tracking-tight">
             {isContractor ? "Worker Salary & Wage Khata" : t("common.salary")}
           </h1>
-          <p className="text-slate-500 font-medium">
+          <p className="text-slate-500 text-sm font-medium mt-0.5">
             {isContractor 
               ? "Track daily wages, advance payments (Diyagaya paisa), and remaining balance (Baki) for all workers."
               : t("staff.track_earnings")
@@ -152,48 +152,48 @@ const Salary = () => {
       </div>
 
       {/* Search Bar */}
-      <div className="bg-white rounded-2xl border border-slate-100 p-2 flex items-center shadow-sm max-w-md">
+      <div className="bg-white rounded-2xl border border-slate-200/80 p-2 flex items-center shadow-sm max-w-md focus-within:border-navy-700 transition-colors">
         <Search className="text-slate-400 ml-3 mr-2" size={20} />
         <input 
           type="text" 
           placeholder="Search worker by name or role..." 
-          className="w-full bg-transparent border-none py-2 pl-2 pr-4 focus:ring-0 text-slate-800 font-medium placeholder:text-slate-400"
+          className="w-full bg-transparent border-none py-2 pl-2 pr-4 focus:ring-0 text-navy-900 font-bold placeholder:text-slate-400 placeholder:font-medium outline-none"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
       </div>
 
       {/* Main Workers Ledger Table */}
-      <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50/50">
-                <th className="px-6 py-4 text-xs font-black uppercase text-slate-400 tracking-widest">
+              <tr className="bg-navy-50/90 border-b border-navy-100">
+                <th className="px-6 py-4 text-[10px] font-black uppercase text-navy-700 tracking-widest">
                   Worker / Staff
                 </th>
-                <th className="px-6 py-4 text-xs font-black uppercase text-slate-400 tracking-widest">
+                <th className="px-6 py-4 text-[10px] font-black uppercase text-navy-700 tracking-widest">
                   Wage Type & Rate
                 </th>
-                <th className="px-6 py-4 text-xs font-black uppercase text-slate-400 tracking-widest text-right">
+                <th className="px-6 py-4 text-[10px] font-black uppercase text-navy-700 tracking-widest text-right">
                   Actions & Ledger
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-50">
+            <tbody className="divide-y divide-slate-100">
               {filteredStaff.map((staff) => (
                 <tr
                   key={staff._id}
-                  className="hover:bg-slate-50/50 transition-colors"
+                  className="hover:bg-navy-50/30 transition-colors"
                 >
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center font-bold text-base">
+                      <div className="w-10 h-10 bg-navy-900 text-accent-400 rounded-xl flex items-center justify-center font-black text-base shadow-sm">
                         {staff.name.charAt(0).toUpperCase()}
                       </div>
                       <div>
-                        <p className="font-bold text-slate-800">{staff.name}</p>
-                        <p className="text-xs text-indigo-600 font-bold uppercase tracking-wider">
+                        <p className="font-bold text-navy-900">{staff.name}</p>
+                        <p className="text-[10px] text-accent-600 font-black uppercase tracking-wider">
                           {staff.role}
                         </p>
                       </div>
@@ -201,14 +201,14 @@ const Salary = () => {
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <span className="font-black text-slate-800 text-base">
+                      <span className="font-black text-navy-900 text-base">
                         ₹{staff.salaryAmount.toLocaleString()}
                       </span>
                       <span
-                        className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${
+                        className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${
                           staff.salaryType === "monthly"
-                            ? "bg-indigo-50 text-indigo-600"
-                            : "bg-emerald-50 text-emerald-600"
+                            ? "bg-navy-50 text-navy-800 border-navy-100"
+                            : "bg-emerald-50 text-emerald-700 border-emerald-200"
                         }`}
                       >
                         {staff.salaryType === "monthly" ? "Per Month" : "Per Day"}
@@ -218,9 +218,9 @@ const Salary = () => {
                   <td className="px-6 py-4 text-right">
                     <button
                       onClick={() => fetchStaffSummary(staff._id!)}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-900 text-white text-xs font-black uppercase tracking-widest rounded-2xl hover:bg-indigo-600 transition-all shadow-md"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 bg-navy-900 text-white text-[11px] font-black uppercase tracking-widest rounded-xl hover:bg-accent-600 transition-all shadow-sm"
                     >
-                      <Eye size={16} /> Open Worker Khata
+                      <Eye size={15} /> Open Worker Khata
                     </button>
                   </td>
                 </tr>
@@ -229,7 +229,7 @@ const Salary = () => {
           </table>
 
           {filteredStaff.length === 0 && (
-            <div className="p-8 text-center text-slate-500 font-medium">
+            <div className="p-10 text-center text-slate-500 font-medium">
               No workers found. Go to Workers section to add team members.
             </div>
           )}
@@ -238,17 +238,17 @@ const Salary = () => {
 
       {/* Staff Ledger & Payout Modal */}
       {isModalOpen && selectedStaff && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-3xl rounded-[36px] shadow-2xl p-8 md:p-10 animate-in fade-in zoom-in duration-200 overflow-y-auto max-h-[90vh] relative custom-scrollbar">
+        <div className="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
+          <div className="bg-white w-full max-w-3xl rounded-3xl shadow-2xl border border-slate-200/80 p-7 md:p-9 animate-in fade-in zoom-in duration-200 overflow-y-auto max-h-[90vh] relative custom-scrollbar">
             
             {/* Header */}
-            <div className="flex justify-between items-start mb-8 pb-6 border-b border-slate-100">
+            <div className="flex justify-between items-start mb-6 pb-5 border-b border-slate-100">
               <div>
                 <div className="flex items-center gap-3 mb-1">
-                  <h2 className="text-2xl md:text-3xl font-black text-slate-800 tracking-tight">
+                  <h2 className="text-2xl md:text-3xl font-black text-navy-900 tracking-tight">
                     {selectedStaff.staff.name}
                   </h2>
-                  <span className="px-3 py-1 bg-indigo-50 text-indigo-600 text-xs font-bold rounded-full uppercase tracking-wider">
+                  <span className="px-3 py-1 bg-navy-50 text-navy-800 border border-navy-100 text-xs font-black rounded-full uppercase tracking-wider">
                     {selectedStaff.staff.role}
                   </span>
                 </div>
@@ -261,19 +261,19 @@ const Salary = () => {
                   setIsModalOpen(false);
                   setSelectedStaffId(null);
                 }}
-                className="bg-slate-100 p-2.5 rounded-2xl text-slate-400 hover:text-slate-800 transition-all font-bold"
+                className="bg-navy-50 hover:bg-navy-900 w-9 h-9 rounded-xl text-navy-700 hover:text-white transition-all font-bold flex items-center justify-center"
               >
                 ✕
               </button>
             </div>
 
             {/* Attendance & Wages Summary Cards */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-              <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-7">
+              <div className="bg-surface p-4 rounded-2xl border border-slate-200/80">
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">
                   Attendance
                 </p>
-                <p className="text-lg font-black text-slate-800">
+                <p className="text-lg font-black text-navy-900">
                   {selectedStaff.fullDays} Full <span className="text-slate-400 font-normal">|</span> {selectedStaff.halfDays} Half
                 </p>
                 <p className="text-[11px] font-semibold text-slate-500 mt-1">
@@ -281,8 +281,8 @@ const Salary = () => {
                 </p>
               </div>
 
-              <div className="bg-emerald-50/60 p-4 rounded-2xl border border-emerald-100">
-                <p className="text-[10px] font-black uppercase tracking-widest text-emerald-600 mb-1">
+              <div className="bg-emerald-50/70 p-4 rounded-2xl border border-emerald-200/80">
+                <p className="text-[10px] font-black uppercase tracking-widest text-emerald-700 mb-1">
                   Total Earned (Kamaee)
                 </p>
                 <p className="text-xl font-black text-emerald-700">
@@ -293,45 +293,45 @@ const Salary = () => {
                 </p>
               </div>
 
-              <div className="bg-blue-50/60 p-4 rounded-2xl border border-blue-100">
-                <p className="text-[10px] font-black uppercase tracking-widest text-blue-600 mb-1">
+              <div className="bg-navy-50/80 p-4 rounded-2xl border border-navy-100">
+                <p className="text-[10px] font-black uppercase tracking-widest text-navy-700 mb-1">
                   Total Paid (Diyagaya)
                 </p>
-                <p className="text-xl font-black text-blue-700">
+                <p className="text-xl font-black text-navy-900">
                   ₹{selectedStaff.totalPaid.toLocaleString()}
                 </p>
-                <p className="text-[11px] font-semibold text-blue-600 mt-1">
+                <p className="text-[11px] font-semibold text-navy-600 mt-1">
                   Advance + payouts
                 </p>
               </div>
 
-              <div className="bg-rose-50/80 p-4 rounded-2xl border border-rose-100">
-                <p className="text-[10px] font-black uppercase tracking-widest text-rose-600 mb-1">
+              <div className="bg-accent-50/70 p-4 rounded-2xl border border-accent-200/80">
+                <p className="text-[10px] font-black uppercase tracking-widest text-accent-700 mb-1">
                   Pending Dues (Baki)
                 </p>
-                <p className="text-xl font-black text-rose-700">
+                <p className="text-xl font-black text-accent-700">
                   ₹{selectedStaff.balance.toLocaleString()}
                 </p>
-                <p className="text-[11px] font-semibold text-rose-600 mt-1">
+                <p className="text-[11px] font-semibold text-accent-600 mt-1">
                   {selectedStaff.balance > 0 ? "To be paid" : "Settled / Clear"}
                 </p>
               </div>
             </div>
 
             {/* Record Payment Form */}
-            <div className="bg-slate-900 text-white p-6 rounded-3xl mb-8 shadow-xl">
+            <div className="bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white p-6 rounded-3xl mb-7 shadow-xl shadow-navy-950/20">
               <h3 className="text-base font-black mb-4 flex items-center gap-2">
-                <Send className="text-indigo-400" size={18} /> Give Payment / Advance (Paisa Diya)
+                <Send className="text-accent-400" size={18} /> Give Payment / Advance (Paisa Diya)
               </h3>
               <form onSubmit={handlePayment} className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div>
-                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1 block">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-navy-200 mb-1 block">
                     Amount (₹)
                   </label>
                   <input
                     required
                     type="number"
-                    className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white focus:ring-2 focus:ring-indigo-500 font-bold placeholder:text-slate-500"
+                    className="w-full bg-navy-900/90 border border-navy-700 rounded-xl p-3 text-white outline-none focus:ring-2 focus:ring-accent-500 font-bold placeholder:text-navy-400"
                     placeholder="Enter amount (e.g. 500)"
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
@@ -339,12 +339,12 @@ const Salary = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1 block">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-navy-200 mb-1 block">
                     Note / Purpose (Optional)
                   </label>
                   <input
                     type="text"
-                    className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white focus:ring-2 focus:ring-indigo-500 font-bold placeholder:text-slate-500"
+                    className="w-full bg-navy-900/90 border border-navy-700 rounded-xl p-3 text-white outline-none focus:ring-2 focus:ring-accent-500 font-bold placeholder:text-navy-400"
                     placeholder="e.g. Advance for site, Kharcha..."
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
@@ -354,7 +354,7 @@ const Salary = () => {
                   <button
                     type="submit"
                     disabled={payMutation.isPending}
-                    className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black uppercase tracking-widest rounded-xl transition-all shadow-lg flex items-center justify-center gap-2"
+                    className="w-full py-3.5 bg-accent-600 hover:bg-accent-500 text-white text-xs font-black uppercase tracking-widest rounded-xl transition-all shadow-lg shadow-accent-600/25 flex items-center justify-center gap-2"
                   >
                     {payMutation.isPending ? "Recording..." : "Record Payment"}
                   </button>
@@ -364,14 +364,14 @@ const Salary = () => {
 
             {/* Payment History (Kab-Kab kitna diya) */}
             <div>
-              <h3 className="text-base font-black text-slate-800 mb-4 flex items-center gap-2">
-                <History className="text-slate-500" size={18} /> Payment History (Kab Kitna Paisa Diya)
+              <h3 className="text-base font-black text-navy-900 mb-4 flex items-center gap-2">
+                <History className="text-accent-600" size={18} /> Payment History (Kab Kitna Paisa Diya)
               </h3>
 
               {selectedStaff.payments && selectedStaff.payments.length > 0 ? (
-                <div className="border border-slate-100 rounded-2xl overflow-hidden max-h-60 overflow-y-auto custom-scrollbar">
+                <div className="border border-slate-200/80 rounded-2xl overflow-hidden max-h-60 overflow-y-auto custom-scrollbar">
                   <table className="w-full text-left text-sm">
-                    <thead className="bg-slate-50 text-[10px] font-black uppercase tracking-widest text-slate-400 sticky top-0">
+                    <thead className="bg-navy-50 text-[10px] font-black uppercase tracking-widest text-navy-700 sticky top-0 border-b border-navy-100">
                       <tr>
                         <th className="px-4 py-3">Date</th>
                         <th className="px-4 py-3">Amount</th>
@@ -381,7 +381,7 @@ const Salary = () => {
                     </thead>
                     <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
                       {selectedStaff.payments.map((p) => (
-                        <tr key={p._id} className="hover:bg-slate-50/50">
+                        <tr key={p._id} className="hover:bg-navy-50/30">
                           <td className="px-4 py-3">
                             {new Date(p.date).toLocaleDateString("en-IN", {
                               day: "2-digit",
@@ -389,7 +389,7 @@ const Salary = () => {
                               year: "numeric"
                             })}
                           </td>
-                          <td className="px-4 py-3 font-black text-slate-900">
+                          <td className="px-4 py-3 font-black text-navy-900">
                             ₹{p.amount.toLocaleString()}
                           </td>
                           <td className="px-4 py-3 text-slate-500 text-xs">
@@ -414,7 +414,7 @@ const Salary = () => {
                   </table>
                 </div>
               ) : (
-                <div className="p-6 bg-slate-50 rounded-2xl text-center text-slate-400 text-xs font-semibold">
+                <div className="p-6 bg-surface border border-slate-100 rounded-2xl text-center text-slate-400 text-xs font-semibold">
                   No payment history recorded yet. Use the form above to record cash/advance given to worker.
                 </div>
               )}

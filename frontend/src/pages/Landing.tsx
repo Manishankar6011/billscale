@@ -3,13 +3,11 @@ import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Users,
   ChevronRight,
   Package,
   Menu,
   X,
   Zap,
-  BarChart3,
   ArrowRight,
   PlayCircle,
   Star,
@@ -18,6 +16,10 @@ import {
   BookOpen,
   Globe,
   ShieldCheck,
+  Receipt,
+  TrendingUp,
+  Plus,
+  Sparkles,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { clsx, type ClassValue } from "clsx";
@@ -49,43 +51,37 @@ const Landing = () => {
       icon: Zap,
       title: t("landing.ultra_fast_billing"),
       description: t("landing.billing_desc"),
-      color: "text-amber-500",
-      bg: "bg-amber-50",
+      featured: true,
     },
     {
       icon: Package,
       title: t("landing.smart_inventory"),
       description: t("landing.inventory_desc"),
-      color: "text-primary-600",
-      bg: "bg-primary-50",
+      featured: false,
     },
     {
       icon: Globe,
       title: t("landing.digital_catalog"),
       description: t("landing.digital_catalog_desc"),
-      color: "text-emerald-600",
-      bg: "bg-emerald-50",
+      featured: false,
     },
     {
       icon: ShieldCheck,
       title: t("landing.staff_rbac"),
       description: t("landing.staff_rbac_desc"),
-      color: "text-indigo-600",
-      bg: "bg-indigo-50",
+      featured: false,
     },
     {
       icon: BookOpen,
       title: t("landing.customer_ledger"),
       description: t("landing.customer_ledger_desc"),
-      color: "text-sky-600",
-      bg: "bg-sky-50",
+      featured: false,
     },
     {
       icon: LineChart,
       title: t("landing.analytics_reports"),
       description: t("landing.analytics_reports_desc"),
-      color: "text-rose-600",
-      bg: "bg-rose-50",
+      featured: false,
     },
   ];
 
@@ -108,84 +104,93 @@ const Landing = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-white font-sans selection:bg-primary-100 selection:text-primary-900 overflow-x-hidden">
+    <div className="min-h-screen bg-surface text-navy-900 font-['Inter'] selection:bg-accent-100 selection:text-accent-900 overflow-x-hidden">
       <SEO />
 
       {/* Header / Nav */}
       <nav
         className={cn(
-          "fixed top-0 w-full z-50 transition-all duration-500",
+          "fixed top-0 w-full z-50 transition-all duration-300",
           scrolled
-            ? "bg-white/80 backdrop-blur-xl border-b border-slate-100 py-4"
-            : "bg-transparent py-6",
+            ? "bg-white/90 backdrop-blur-xl border-b border-slate-200/80 shadow-sm py-3.5"
+            : "bg-surface/80 backdrop-blur-md py-5",
         )}
       >
-        <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 flex items-center justify-between">
           <div
-            className="flex items-center gap-2 group cursor-pointer"
+            className="flex items-center gap-2.5 group cursor-pointer"
             onClick={() => navigate("/")}
           >
-            <div className="w-10 h-10 bg-primary-600 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-primary-200 group-hover:rotate-12 transition-transform duration-500">
-              <Package size={22} />
+            <div className="w-10 h-10 bg-navy-900 rounded-xl flex items-center justify-center text-white shadow-md group-hover:bg-accent-600 transition-colors duration-300">
+              <span className="text-lg font-black">B</span>
             </div>
-            <span className="text-2xl font-black tracking-tighter text-slate-900">
-              BuildMate<span className="text-primary-600">ERP</span>
-            </span>
+            <div className="flex flex-col">
+              <span className="text-xl font-black tracking-tight text-navy-900 leading-none">
+                Bill<span className="text-accent-600">Scale</span>
+              </span>
+              <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-slate-400 mt-0.5">
+                Billing Software
+              </span>
+            </div>
           </div>
 
           {/* Desktop Menu */}
-          <div className="hidden md:flex items-center gap-10">
-            <div className="flex items-center gap-8 text-sm font-bold text-slate-500">
+          <div className="hidden md:flex items-center gap-8">
+            <div className="flex items-center gap-7 text-sm font-bold text-slate-600">
               <a
                 href="#features"
-                className="hover:text-primary-600 transition-colors"
+                className="hover:text-navy-900 transition-colors"
               >
                 {t("landing.features_link")}
               </a>
               <a
                 href="#how-it-works"
-                className="hover:text-primary-600 transition-colors"
+                className="hover:text-navy-900 transition-colors"
               >
                 {t("landing.how_it_works")}
               </a>
               <Link
                 to="/pricing"
-                className="hover:text-primary-600 transition-colors"
+                className="hover:text-navy-900 transition-colors"
               >
                 {t("landing.pricing")}
               </Link>
             </div>
 
-            <div className="h-6 w-px bg-slate-200"></div>
+            <div className="h-5 w-px bg-slate-200" />
 
-            <div className="flex items-center gap-6">
+            <div className="flex items-center gap-4">
               {/* Language Switcher */}
-              <div className="flex items-center gap-2 bg-slate-100 p-1 rounded-lg">
-                <button 
-                  onClick={() => changeLanguage('en')}
+              <div className="flex items-center gap-1 bg-navy-50 border border-navy-100 p-1 rounded-xl">
+                <button
+                  onClick={() => changeLanguage("en")}
                   className={cn(
-                    "px-3 py-1 rounded-md text-[10px] font-black transition-all",
-                    i18n.language === 'en' ? "bg-white text-primary-600 shadow-sm" : "text-slate-400 hover:text-slate-600"
+                    "px-2.5 py-1 rounded-lg text-[10px] font-black transition-all",
+                    i18n.language === "en"
+                      ? "bg-navy-900 text-white shadow-sm"
+                      : "text-navy-700 hover:text-navy-900",
                   )}
                 >
                   EN
                 </button>
-                <button 
-                  onClick={() => changeLanguage('hi')}
+                <button
+                  onClick={() => changeLanguage("hi")}
                   className={cn(
-                    "px-3 py-1 rounded-md text-[10px] font-black transition-all",
-                    i18n.language === 'hi' ? "bg-white text-primary-600 shadow-sm" : "text-slate-400 hover:text-slate-600"
+                    "px-2.5 py-1 rounded-lg text-[10px] font-black transition-all",
+                    i18n.language === "hi"
+                      ? "bg-navy-900 text-white shadow-sm"
+                      : "text-navy-700 hover:text-navy-900",
                   )}
                 >
                   हिन्दी
                 </button>
               </div>
 
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3">
                 {user ? (
                   <button
                     onClick={() => navigate("/dashboard")}
-                    className="px-6 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg shadow-slate-200"
+                    className="px-6 py-2.5 bg-accent-600 text-white rounded-xl text-xs font-black uppercase tracking-wider hover:bg-accent-700 transition-all shadow-lg shadow-accent-600/25"
                   >
                     {t("common.dashboard")}
                   </button>
@@ -193,13 +198,13 @@ const Landing = () => {
                   <>
                     <button
                       onClick={() => navigate("/login")}
-                      className="text-sm font-black text-slate-900 px-4"
+                      className="px-4 py-2 text-sm font-extrabold text-navy-900 hover:text-accent-600 transition-colors"
                     >
                       {t("common.login")}
                     </button>
                     <button
                       onClick={() => navigate("/register")}
-                      className="px-8 py-3 bg-primary-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-primary-700 transition-all shadow-xl shadow-primary-100"
+                      className="px-6 py-2.5 bg-accent-600 text-white rounded-xl text-xs font-black uppercase tracking-wider hover:bg-accent-700 transition-all shadow-[0_10px_20px_-6px_rgba(234,88,12,0.45)] active:scale-[0.98]"
                     >
                       {t("common.get_started")}
                     </button>
@@ -211,230 +216,401 @@ const Landing = () => {
 
           {/* Mobile Toggle */}
           <button
-            className="md:hidden p-2 text-slate-900"
+            className="md:hidden p-2 rounded-xl bg-navy-50 text-navy-900 border border-navy-100"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
+            aria-label="Toggle Menu"
           >
-            {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
+            {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
 
-        {/* Mobile Menu */}
+        {/* Mobile Menu (30% Navy Drawer) */}
         {isMenuOpen && (
-          <div className="md:hidden absolute top-0 left-0 w-full h-screen bg-white z-50 p-6 flex flex-col animate-in fade-in slide-in-from-top-4 duration-300">
-            <div className="flex justify-between items-center mb-12">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 bg-primary-600 rounded-xl flex items-center justify-center text-white">
-                  <Package size={18} />
+          <div className="md:hidden fixed inset-0 bg-navy-950 text-white z-50 p-6 flex flex-col animate-in fade-in duration-200">
+            <div className="flex justify-between items-center mb-10">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 bg-accent-600 rounded-xl flex items-center justify-center text-white font-black">
+                  B
                 </div>
-                <span className="text-xl font-black tracking-tighter">
-                  BuildMate ERP
+                <span className="text-xl font-black tracking-tight">
+                  Bill<span className="text-accent-400">Scale</span>
                 </span>
               </div>
-              <button onClick={() => setIsMenuOpen(false)}>
-                <X size={28} />
+              <button
+                onClick={() => setIsMenuOpen(false)}
+                className="p-2 rounded-xl bg-navy-800 text-white"
+                aria-label="Close Menu"
+              >
+                <X size={24} />
               </button>
             </div>
-            <div className="flex flex-col gap-6 text-2xl font-black text-slate-900 mb-12">
-              <a href="#features" onClick={() => setIsMenuOpen(false)}>
+
+            <div className="flex flex-col gap-5 text-xl font-black mb-10">
+              <a
+                href="#features"
+                onClick={() => setIsMenuOpen(false)}
+                className="py-2 border-b border-navy-800 hover:text-accent-400 transition-colors"
+              >
                 {t("landing.features_link")}
               </a>
-              <a href="#how-it-works" onClick={() => setIsMenuOpen(false)}>
+              <a
+                href="#how-it-works"
+                onClick={() => setIsMenuOpen(false)}
+                className="py-2 border-b border-navy-800 hover:text-accent-400 transition-colors"
+              >
                 {t("landing.how_it_works")}
               </a>
-              <a
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
+              <button
+                type="button"
+                onClick={() => {
                   navigate("/pricing");
                   setIsMenuOpen(false);
                 }}
+                className="py-2 border-b border-navy-800 text-left hover:text-accent-400 transition-colors"
               >
                 {t("landing.pricing")}
-              </a>
+              </button>
 
               {/* Mobile Language Switcher */}
-              <div className="flex items-center gap-4 pt-4 border-t border-slate-100">
-                <button 
-                  onClick={() => { changeLanguage('en'); setIsMenuOpen(false); }}
-                  className={cn("text-lg font-black", i18n.language === 'en' ? "text-primary-600" : "text-slate-400")}
+              <div className="flex items-center gap-3 pt-2">
+                <button
+                  onClick={() => {
+                    changeLanguage("en");
+                    setIsMenuOpen(false);
+                  }}
+                  className={cn(
+                    "px-4 py-2 rounded-xl text-sm font-black border",
+                    i18n.language === "en"
+                      ? "bg-accent-600 border-accent-500 text-white"
+                      : "bg-navy-900 border-navy-700 text-navy-200",
+                  )}
                 >
                   English
                 </button>
-                <button 
-                  onClick={() => { changeLanguage('hi'); setIsMenuOpen(false); }}
-                  className={cn("text-lg font-black", i18n.language === 'hi' ? "text-primary-600" : "text-slate-400")}
+                <button
+                  onClick={() => {
+                    changeLanguage("hi");
+                    setIsMenuOpen(false);
+                  }}
+                  className={cn(
+                    "px-4 py-2 rounded-xl text-sm font-black border",
+                    i18n.language === "hi"
+                      ? "bg-accent-600 border-accent-500 text-white"
+                      : "bg-navy-900 border-navy-700 text-navy-200",
+                  )}
                 >
                   हिन्दी
                 </button>
               </div>
             </div>
-            <div className="mt-auto flex flex-col gap-4">
-              <button
-                onClick={() => navigate("/login")}
-                className="w-full py-5 bg-slate-100 text-slate-900 rounded-2xl font-black"
-              >
-                {t("common.login")}
-              </button>
-              <button
-                onClick={() => navigate("/register")}
-                className="w-full py-5 bg-primary-600 text-white rounded-2xl font-black shadow-xl shadow-primary-100"
-              >
-                {t("landing.get_started_free")}
-              </button>
+
+            <div className="mt-auto flex flex-col gap-3">
+              {user ? (
+                <button
+                  onClick={() => {
+                    navigate("/dashboard");
+                    setIsMenuOpen(false);
+                  }}
+                  className="w-full py-4 bg-accent-600 text-white rounded-2xl font-black uppercase tracking-wider text-sm"
+                >
+                  {t("common.dashboard")}
+                </button>
+              ) : (
+                <>
+                  <button
+                    onClick={() => {
+                      navigate("/login");
+                      setIsMenuOpen(false);
+                    }}
+                    className="w-full py-4 bg-navy-800 border border-navy-700 text-white rounded-2xl font-black"
+                  >
+                    {t("common.login")}
+                  </button>
+                  <button
+                    onClick={() => {
+                      navigate("/register");
+                      setIsMenuOpen(false);
+                    }}
+                    className="w-full py-4 bg-accent-600 text-white rounded-2xl font-black shadow-xl shadow-accent-900/40"
+                  >
+                    {t("landing.get_started_free")}
+                  </button>
+                </>
+              )}
             </div>
           </div>
         )}
       </nav>
 
-      {/* Hero Section */}
-      <section className="relative pt-32 md:pt-48 pb-20 px-6 overflow-hidden">
-        {/* Background Decor */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-full -z-10">
-          <div className="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] bg-primary-50 rounded-full blur-[120px] opacity-60"></div>
-          <div className="absolute bottom-[-10%] left-[-10%] w-[400px] h-[400px] bg-blue-50 rounded-full blur-[100px] opacity-40"></div>
-        </div>
-
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-          <div className="text-center lg:text-left space-y-8 max-w-2xl mx-auto lg:mx-0">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary-50 rounded-full border border-primary-100 text-primary-600 text-[10px] font-black uppercase tracking-[0.2em] animate-in fade-in slide-in-from-bottom-4 duration-700">
-              <Star size={14} className="fill-primary-600" />
+      {/* Hero Section: 60% Off-White Canvas + 30% Navy POS Preview Card + 10% Orange CTA */}
+      <section className="relative pt-28 md:pt-36 pb-16 md:pb-24 px-5 sm:px-6 overflow-hidden">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+          {/* Left Hero Copy (60% off-white space) */}
+          <div className="lg:col-span-7 text-center lg:text-left space-y-7 max-w-2xl mx-auto lg:mx-0">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-navy-50 rounded-full border border-navy-100 text-navy-800 text-[11px] font-black uppercase tracking-[0.16em] animate-in fade-in slide-in-from-bottom-4 duration-700">
+              <Star size={14} className="fill-accent-500 text-accent-500" />
               {t("landing.hero_tagline")}
             </div>
 
-            <h1 className="text-5xl md:text-7xl font-black text-slate-900 tracking-[-0.04em] leading-[0.95] animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-100">
-              {t("landing.hero_title_part1")} <span className="text-primary-600">ERP</span> {t("landing.hero_title_part2")}
+            <h1 className="text-4xl sm:text-5xl md:text-6xl xl:text-[4rem] font-black text-navy-900 tracking-[-0.03em] leading-[1.06] animate-in fade-in slide-in-from-bottom-6 duration-700">
+              {t("landing.hero_title_part1")}{" "}
+              <span className="text-accent-600">
+                {t("landing.hero_highlight", { defaultValue: "Billing" })}
+              </span>{" "}
+              {t("landing.hero_title_part2")}
             </h1>
 
-            <p className="text-lg md:text-xl text-slate-500 font-medium leading-relaxed animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-200">
+            <p className="text-base sm:text-lg text-slate-600 font-medium leading-relaxed max-w-xl mx-auto lg:mx-0 animate-in fade-in slide-in-from-bottom-8 duration-700">
               {t("landing.hero_subtitle")}
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center gap-4 pt-4 animate-in fade-in slide-in-from-bottom-10 duration-1000 delay-300">
+            {/* Primary 10% Orange Accent CTA + Secondary Navy Outline */}
+            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2 animate-in fade-in slide-in-from-bottom-10 duration-700">
               <button
-                onClick={() => navigate("/register")}
-                className="w-full sm:w-auto px-10 py-5 bg-primary-600 text-white rounded-2xl font-black uppercase tracking-widest text-sm shadow-2xl shadow-primary-200 hover:bg-primary-700 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3"
+                onClick={() => navigate(user ? "/dashboard" : "/register")}
+                className="w-full sm:w-auto px-8 py-4 bg-accent-600 hover:bg-accent-700 text-white rounded-2xl font-black uppercase tracking-wider text-xs sm:text-sm shadow-[0_14px_30px_-8px_rgba(234,88,12,0.5)] hover:shadow-[0_18px_36px_-8px_rgba(234,88,12,0.6)] hover:-translate-y-0.5 active:scale-[0.98] transition-all flex items-center justify-center gap-2.5"
               >
-                {t("landing.get_started_free")} <ArrowRight size={20} />
+                {user ? t("common.dashboard") : t("landing.get_started_free")}
+                <ArrowRight size={18} />
               </button>
               <button
                 onClick={() => setShowVideo(true)}
-                className="w-full sm:w-auto px-10 py-5 bg-white text-slate-900 rounded-2xl font-black uppercase tracking-widest text-sm border-2 border-slate-100 hover:bg-slate-50 transition-all flex items-center justify-center gap-3"
+                className="w-full sm:w-auto px-7 py-4 bg-white text-navy-900 rounded-2xl font-black uppercase tracking-wider text-xs sm:text-sm border border-navy-100 hover:border-navy-200 hover:bg-navy-50/60 transition-all shadow-sm flex items-center justify-center gap-2.5"
               >
-                <PlayCircle size={20} className="text-primary-600" /> {t("landing.view_demo")}
+                <PlayCircle size={18} className="text-accent-600" />
+                {t("landing.view_demo")}
               </button>
             </div>
 
-            <div className="flex items-center justify-center lg:justify-start gap-8 pt-8 opacity-60 grayscale animate-in fade-in duration-1000 delay-500">
-              <div className="flex flex-col items-center lg:items-start">
-                <span className="text-2xl font-black text-slate-900">24/7</span>
-                <span className="text-[10px] font-bold uppercase tracking-widest">
+            {!user && (
+              <div className="flex items-center justify-center lg:justify-start gap-2 text-xs font-semibold text-slate-500">
+                <Sparkles size={14} className="text-accent-600" />
+                <span>Quick access with Google One Tap or</span>
+                <button
+                  type="button"
+                  onClick={() => navigate("/login")}
+                  className="text-navy-900 font-extrabold underline decoration-accent-500 underline-offset-4 hover:text-accent-600 transition-colors"
+                >
+                  Sign in here
+                </button>
+              </div>
+            )}
+
+            {/* Stats Row */}
+            <div className="flex items-center justify-center lg:justify-start gap-8 pt-4 border-t border-slate-200/80 max-w-md mx-auto lg:mx-0">
+              <div>
+                <span className="text-2xl font-black text-navy-900 block">24/7</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
                   {t("landing.support")}
                 </span>
               </div>
-              <div className="w-px h-10 bg-slate-200"></div>
-              <div className="flex flex-col items-center lg:items-start">
-                <span className="text-2xl font-black text-slate-900">
-                  99.9%
-                </span>
-                <span className="text-[10px] font-bold uppercase tracking-widest">
+              <div className="w-px h-9 bg-slate-200" />
+              <div>
+                <span className="text-2xl font-black text-navy-900 block">99.9%</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
                   {t("landing.uptime")}
                 </span>
               </div>
-              <div className="w-px h-10 bg-slate-200"></div>
-              <div className="flex flex-col items-center lg:items-start">
-                <span className="text-2xl font-black text-slate-900">100%</span>
-                <span className="text-[10px] font-bold uppercase tracking-widest">
+              <div className="w-px h-9 bg-slate-200" />
+              <div>
+                <span className="text-2xl font-black text-navy-900 block">100%</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
                   {t("landing.secure")}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="relative animate-in fade-in slide-in-from-right-10 duration-1000 delay-300">
-            <div className="absolute inset-0 bg-primary-600/5 rounded-[3rem] -rotate-3 scale-105"></div>
-            <div className="relative bg-slate-900 rounded-[2.5rem] p-2 shadow-[0_50px_100px_-20px_rgba(0,0,0,0.3)] border border-slate-800">
-              <img
-                src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?ixlib=rb-4.0.3&auto=format&fit=crop&w=2426&q=80"
-                alt="BuildMate Dashboard"
-                className="rounded-[2rem] w-full shadow-inner"
-              />
+          {/* Right Hero Card: 30% Navy Blue Live Billing UI Preview */}
+          <div className="lg:col-span-5 relative animate-in fade-in slide-in-from-right-10 duration-700">
+            <div className="relative bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white rounded-[2rem] p-6 sm:p-7 shadow-[0_30px_70px_-20px_rgba(11,31,58,0.45)] border border-navy-700/70 overflow-hidden">
+              <div className="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-accent-500/15 blur-3xl pointer-events-none" />
+
+              {/* Top Mock App Header */}
+              <div className="relative z-10 flex items-center justify-between pb-5 border-b border-navy-700/70">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-accent-600 flex items-center justify-center font-black text-sm">
+                    B
+                  </div>
+                  <div>
+                    <p className="text-sm font-black leading-none">BillScale POS</p>
+                    <p className="text-[10px] text-navy-200 mt-0.5">Live Counter Preview</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate(user ? "/dashboard/sales" : "/register")}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-[10px] font-black uppercase tracking-wider shadow-md transition-colors"
+                >
+                  <Plus size={12} />
+                  New Sale
+                </button>
+              </div>
+
+              {/* Navy Shade KPI Cards */}
+              <div className="relative z-10 grid grid-cols-2 gap-3 my-5">
+                <div className="p-4 rounded-2xl bg-navy-800/90 border border-navy-700/80">
+                  <div className="flex items-center justify-between text-navy-200 text-[10px] font-bold uppercase tracking-wider">
+                    <span>Today&apos;s Billing</span>
+                    <TrendingUp size={14} className="text-accent-400" />
+                  </div>
+                  <p className="text-2xl font-black text-white mt-1.5">₹48,920</p>
+                  <p className="text-[11px] text-accent-400 font-bold mt-1">
+                    +18% vs yesterday
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-navy-800/90 border border-navy-700/80">
+                  <div className="flex items-center justify-between text-navy-200 text-[10px] font-bold uppercase tracking-wider">
+                    <span>GST Invoices</span>
+                    <Receipt size={14} className="text-accent-400" />
+                  </div>
+                  <p className="text-2xl font-black text-white mt-1.5">36 Bills</p>
+                  <p className="text-[11px] text-navy-200 font-semibold mt-1">
+                    A4 &amp; Thermal Ready
+                  </p>
+                </div>
+              </div>
+
+              {/* Recent Invoices Preview */}
+              <div className="relative z-10 rounded-2xl bg-navy-950/60 border border-navy-800 p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-navy-300">
+                    Recent GST Bills
+                  </span>
+                  <span className="text-[10px] font-bold text-accent-400">
+                    Auto WhatsApp Share
+                  </span>
+                </div>
+
+                {[
+                  { id: "#INV-2048", party: "Sharma Hardware", amt: "₹12,450", status: "Paid" },
+                  { id: "#INV-2047", party: "City Medicals", amt: "₹6,820", status: "UPI" },
+                  { id: "#INV-2046", party: "Gupta Kirana", amt: "₹4,190", status: "Paid" },
+                ].map((bill) => (
+                  <div
+                    key={bill.id}
+                    className="flex items-center justify-between py-2 border-b border-navy-800/80 last:border-0 text-xs"
+                  >
+                    <div>
+                      <p className="font-bold text-white">{bill.party}</p>
+                      <p className="text-[10px] text-navy-300 font-medium">{bill.id}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-black text-white">{bill.amt}</p>
+                      <span className="inline-block px-2 py-0.5 rounded-full bg-accent-600/20 text-accent-300 text-[9px] font-bold uppercase">
+                        {bill.status}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Features Grid */}
-      <section id="features" className="py-32 px-6 bg-slate-50/50">
+      {/* Features Grid (60% Off-White Canvas + Crisp White & Navy Cards) */}
+      <section id="features" className="py-20 md:py-28 px-5 sm:px-6 bg-white border-y border-slate-200/70">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center max-w-3xl mx-auto mb-24 space-y-4">
-            <h2 className="text-[10px] font-black text-primary-600 uppercase tracking-[0.3em]">
+          <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
+            <span className="inline-block px-3.5 py-1 rounded-full bg-accent-50 border border-accent-200 text-[10px] font-black text-accent-700 uppercase tracking-[0.22em]">
               {t("landing.features_tag")}
-            </h2>
-            <h3 className="text-4xl md:text-6xl font-black text-slate-900 tracking-tight">
+            </span>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-navy-900 tracking-tight">
               {t("landing.features_title")}
-            </h3>
-            <p className="text-lg text-slate-500 font-medium">
+            </h2>
+            <p className="text-base sm:text-lg text-slate-600 font-medium">
               {t("landing.features_desc")}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {features.map((feature, idx) => (
               <div
                 key={idx}
-                className="group p-10 bg-white rounded-[2.5rem] border border-slate-100 hover:border-primary-100 hover:shadow-2xl hover:shadow-primary-100/30 transition-all duration-500"
+                className={cn(
+                  "group p-7 rounded-3xl border transition-all duration-300",
+                  feature.featured
+                    ? "bg-navy-900 text-white border-navy-800 shadow-xl shadow-navy-900/15"
+                    : "bg-surface-50 border-slate-200/80 hover:bg-white hover:border-navy-200 hover:shadow-xl hover:shadow-navy-900/5",
+                )}
               >
                 <div
                   className={cn(
-                    "w-16 h-16 rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 group-hover:rotate-6 transition-all duration-500 shadow-lg shadow-inherit",
-                    feature.bg,
+                    "w-12 h-12 rounded-2xl flex items-center justify-center mb-6 transition-transform duration-300 group-hover:scale-105",
+                    feature.featured
+                      ? "bg-accent-600 text-white shadow-lg shadow-accent-600/30"
+                      : "bg-navy-900 text-accent-400",
                   )}
                 >
-                  <feature.icon className={cn("w-8 h-8", feature.color)} />
+                  <feature.icon className="w-6 h-6" />
                 </div>
-                <h4 className="text-2xl font-black text-slate-900 mb-4">
+                <h3
+                  className={cn(
+                    "text-xl font-black mb-2.5",
+                    feature.featured ? "text-white" : "text-navy-900",
+                  )}
+                >
                   {feature.title}
-                </h4>
-                <p className="text-slate-500 font-medium leading-relaxed mb-6">
+                </h3>
+                <p
+                  className={cn(
+                    "text-sm font-medium leading-relaxed mb-5",
+                    feature.featured ? "text-navy-200" : "text-slate-600",
+                  )}
+                >
                   {feature.description}
                 </p>
-                <div className="flex items-center gap-2 text-primary-600 font-black text-xs uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-all translate-x-[-10px] group-hover:translate-x-0">
-                  {t("landing.learn_more")} <ChevronRight size={16} />
-                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate(user ? "/dashboard" : "/register")}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 font-black text-xs uppercase tracking-wider transition-colors",
+                    feature.featured
+                      ? "text-accent-400 hover:text-accent-300"
+                      : "text-navy-800 group-hover:text-accent-600",
+                  )}
+                >
+                  {t("landing.learn_more")} <ChevronRight size={15} />
+                </button>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* How it Works */}
-      <section id="how-it-works" className="py-32 px-6">
+      {/* How it Works: 60% Off-White Left + 30% Navy CTA Card Right */}
+      <section id="how-it-works" className="py-20 md:py-28 px-5 sm:px-6 bg-surface">
         <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
-            <div className="space-y-10">
-              <div className="space-y-4 text-center lg:text-left">
-                <h2 className="text-[10px] font-black text-primary-600 uppercase tracking-[0.3em]">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+            <div className="space-y-9">
+              <div className="space-y-3 text-center lg:text-left">
+                <span className="inline-block text-[11px] font-black text-accent-600 uppercase tracking-[0.25em]">
                   {t("landing.process_tag")}
-                </h2>
-                <h3 className="text-4xl md:text-6xl font-black text-slate-900 tracking-tight leading-none">
+                </span>
+                <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-navy-900 tracking-tight leading-tight">
                   {t("landing.process_title")}
-                </h3>
-                <p className="text-lg text-slate-500 font-medium max-w-xl">
+                </h2>
+                <p className="text-base sm:text-lg text-slate-600 font-medium max-w-xl mx-auto lg:mx-0">
                   {t("landing.process_desc")}
                 </p>
               </div>
 
-              <div className="space-y-8">
+              <div className="space-y-5">
                 {steps.map((step, idx) => (
-                  <div key={idx} className="flex gap-6 group">
-                    <div className="w-14 h-14 bg-slate-900 text-white rounded-2xl flex items-center justify-center font-black text-xl shrink-0 group-hover:bg-primary-600 transition-colors duration-500">
+                  <div
+                    key={idx}
+                    className="flex gap-5 p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm group hover:border-navy-200 transition-all"
+                  >
+                    <div className="w-12 h-12 bg-navy-900 text-white rounded-xl flex items-center justify-center font-black text-lg shrink-0 group-hover:bg-accent-600 transition-colors duration-300">
                       {step.icon}
                     </div>
-                    <div className="space-y-1 py-1">
-                      <h5 className="text-xl font-black text-slate-900 tracking-tight">
+                    <div className="space-y-1">
+                      <h3 className="text-lg font-black text-navy-900 tracking-tight">
                         {step.title}
-                      </h5>
-                      <p className="text-slate-500 font-medium leading-relaxed">
+                      </h3>
+                      <p className="text-sm text-slate-600 font-medium leading-relaxed">
                         {step.description}
                       </p>
                     </div>
@@ -443,55 +619,57 @@ const Landing = () => {
               </div>
             </div>
 
-            <div className="bg-primary-50 rounded-[3rem] p-12 lg:p-20 relative overflow-hidden group">
-              <div className="absolute top-0 right-0 p-12 text-primary-100 opacity-50 group-hover:scale-110 transition-transform duration-700">
-                <Zap size={200} />
-              </div>
-              <div className="relative z-10 space-y-8">
-                <div className="p-4 bg-white rounded-2xl inline-block shadow-lg">
-                  <CheckCircle2 className="text-emerald-500 w-8 h-8" />
+            {/* 30% Navy Card with 10% Orange Accent Button */}
+            <div className="bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white rounded-[2.25rem] p-9 sm:p-12 lg:p-14 relative overflow-hidden shadow-2xl border border-navy-700/70">
+              <div className="absolute -bottom-16 -right-16 w-64 h-64 rounded-full bg-accent-500/15 blur-3xl pointer-events-none" />
+              <div className="relative z-10 space-y-6">
+                <div className="w-14 h-14 bg-navy-800 border border-navy-700 rounded-2xl flex items-center justify-center shadow-inner">
+                  <CheckCircle2 className="text-accent-400 w-7 h-7" />
                 </div>
-                <h4 className="text-3xl md:text-5xl font-black text-slate-900 tracking-tight">
+                <h3 className="text-3xl sm:text-4xl font-black tracking-tight leading-tight">
                   {t("landing.cta_title")}
-                </h4>
-                <p className="text-lg text-slate-600 font-medium">
+                </h3>
+                <p className="text-base text-navy-200 font-medium leading-relaxed">
                   {t("landing.cta_desc")}
                 </p>
-                <button
-                  onClick={() => navigate("/register")}
-                  className="px-10 py-5 bg-slate-900 text-white rounded-2xl font-black uppercase tracking-widest text-sm hover:bg-slate-800 transition-all shadow-xl shadow-slate-200"
-                >
-                  {t("landing.start_trial")}
-                </button>
+                <div className="pt-2">
+                  <button
+                    onClick={() => navigate(user ? "/dashboard" : "/register")}
+                    className="px-8 py-4 bg-accent-600 hover:bg-accent-700 text-white rounded-2xl font-black uppercase tracking-wider text-xs sm:text-sm transition-all shadow-[0_12px_28px_-6px_rgba(234,88,12,0.5)] inline-flex items-center gap-2.5"
+                  >
+                    {user ? t("common.dashboard") : t("landing.start_trial")}
+                    <ArrowRight size={17} />
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-20 px-6">
-        <div className="max-w-5xl mx-auto bg-primary-600 rounded-[3rem] p-16 text-center text-white relative overflow-hidden shadow-[0_50px_100px_-20px_rgba(37,99,235,0.4)]">
-          <div className="absolute top-[-20%] right-[-10%] w-[300px] h-[300px] bg-white/10 rounded-full blur-[80px]"></div>
-          <div className="absolute bottom-[-20%] left-[-10%] w-[300px] h-[300px] bg-white/10 rounded-full blur-[80px]"></div>
+      {/* Bottom CTA Banner (30% Navy + 10% Orange Accent) */}
+      <section className="py-16 md:py-20 px-5 sm:px-6 bg-white border-t border-slate-200/70">
+        <div className="max-w-5xl mx-auto bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 rounded-[2.5rem] p-10 sm:p-14 md:p-16 text-center text-white relative overflow-hidden shadow-[0_30px_80px_-20px_rgba(11,31,58,0.4)] border border-navy-700/60">
+          <div className="absolute top-[-20%] right-[-10%] w-[280px] h-[280px] bg-accent-500/15 rounded-full blur-[90px]" />
+          <div className="absolute bottom-[-20%] left-[-10%] w-[280px] h-[280px] bg-navy-500/20 rounded-full blur-[90px]" />
 
-          <div className="relative z-10 max-w-2xl mx-auto space-y-10">
-            <h2 className="text-4xl md:text-6xl font-black tracking-tight leading-none">
+          <div className="relative z-10 max-w-2xl mx-auto space-y-6">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight leading-tight">
               {t("landing.growth_journey")}
             </h2>
-            <p className="text-primary-100 text-xl font-medium opacity-90">
+            <p className="text-navy-200 text-base sm:text-lg font-medium">
               {t("landing.no_card_req")}
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-6 pt-4">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-3">
               <button
-                onClick={() => navigate("/register")}
-                className="w-full sm:w-auto px-12 py-5 bg-white text-primary-600 rounded-2xl font-black uppercase tracking-widest text-sm hover:bg-slate-50 transition-all shadow-2xl"
+                onClick={() => navigate(user ? "/dashboard" : "/register")}
+                className="w-full sm:w-auto px-9 py-4 bg-accent-600 hover:bg-accent-700 text-white rounded-2xl font-black uppercase tracking-wider text-xs sm:text-sm transition-all shadow-[0_12px_28px_-6px_rgba(234,88,12,0.5)]"
               >
-                {t("landing.create_account")}
+                {user ? t("common.dashboard") : t("landing.create_account")}
               </button>
               <button
                 onClick={() => navigate("/contact")}
-                className="w-full sm:w-auto px-12 py-5 bg-primary-700 text-white rounded-2xl font-black uppercase tracking-widest text-sm hover:bg-primary-800 transition-all"
+                className="w-full sm:w-auto px-9 py-4 bg-navy-800 hover:bg-navy-700 border border-navy-600 text-white rounded-2xl font-black uppercase tracking-wider text-xs sm:text-sm transition-all"
               >
                 {t("landing.talk_sales")}
               </button>
@@ -500,33 +678,33 @@ const Landing = () => {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="py-20 border-t border-slate-100 bg-white relative">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-20">
-            <div className="col-span-1 md:col-span-1 space-y-6">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center text-white">
-                  <Package size={18} />
+      {/* Footer (Deep Navy Anchor) */}
+      <footer className="py-16 bg-navy-950 text-white">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-14">
+            <div className="col-span-1 space-y-4">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 bg-accent-600 rounded-xl flex items-center justify-center text-white font-black">
+                  B
                 </div>
-                <span className="text-xl font-black tracking-tighter text-slate-900">
-                  BuildMate<span className="text-primary-600">ERP</span>
+                <span className="text-xl font-black tracking-tight text-white">
+                  Bill<span className="text-accent-400">Scale</span>
                 </span>
               </div>
-              <p className="text-slate-500 text-sm font-medium leading-relaxed">
+              <p className="text-navy-200 text-sm font-medium leading-relaxed">
                 {t("landing.footer_desc")}
               </p>
             </div>
 
             <div>
-              <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-8">
+              <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-navy-300 mb-5">
                 {t("landing.product")}
               </h4>
-              <ul className="space-y-4">
+              <ul className="space-y-3">
                 <li>
                   <Link
                     to="/pricing"
-                    className="text-slate-600 hover:text-primary-600 text-sm font-bold transition-colors block"
+                    className="text-navy-100 hover:text-accent-400 text-sm font-semibold transition-colors block"
                   >
                     {t("landing.pricing")}
                   </Link>
@@ -534,7 +712,7 @@ const Landing = () => {
                 <li>
                   <a
                     href="#features"
-                    className="text-slate-600 hover:text-primary-600 text-sm font-bold transition-colors block"
+                    className="text-navy-100 hover:text-accent-400 text-sm font-semibold transition-colors block"
                   >
                     {t("landing.features_link")}
                   </a>
@@ -542,7 +720,7 @@ const Landing = () => {
                 <li>
                   <Link
                     to="/register"
-                    className="text-slate-600 hover:text-primary-600 text-sm font-bold transition-colors block"
+                    className="text-navy-100 hover:text-accent-400 text-sm font-semibold transition-colors block"
                   >
                     {t("common.register")}
                   </Link>
@@ -551,14 +729,14 @@ const Landing = () => {
             </div>
 
             <div>
-              <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-8">
+              <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-navy-300 mb-5">
                 {t("landing.support_label")}
               </h4>
-              <ul className="space-y-4">
+              <ul className="space-y-3">
                 <li>
                   <Link
                     to="/contact"
-                    className="text-slate-600 hover:text-primary-600 text-sm font-bold transition-colors block"
+                    className="text-navy-100 hover:text-accent-400 text-sm font-semibold transition-colors block"
                   >
                     {t("landing.contact_us")}
                   </Link>
@@ -566,7 +744,7 @@ const Landing = () => {
                 <li>
                   <Link
                     to="/contact?subject=Report%20a%20Bug"
-                    className="text-slate-600 hover:text-primary-600 text-sm font-bold transition-colors block"
+                    className="text-navy-100 hover:text-accent-400 text-sm font-semibold transition-colors block"
                   >
                     {t("landing.report_bug")}
                   </Link>
@@ -574,7 +752,7 @@ const Landing = () => {
                 <li>
                   <Link
                     to="/contact?subject=Request%20a%20Feature"
-                    className="text-slate-600 hover:text-primary-600 text-sm font-bold transition-colors block"
+                    className="text-navy-100 hover:text-accent-400 text-sm font-semibold transition-colors block"
                   >
                     {t("landing.request_feature")}
                   </Link>
@@ -583,14 +761,14 @@ const Landing = () => {
             </div>
 
             <div>
-              <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-8">
+              <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-navy-300 mb-5">
                 {t("landing.legal")}
               </h4>
-              <ul className="space-y-4">
+              <ul className="space-y-3">
                 <li>
                   <Link
                     to="/privacy"
-                    className="text-slate-600 hover:text-primary-600 text-sm font-bold transition-colors block"
+                    className="text-navy-100 hover:text-accent-400 text-sm font-semibold transition-colors block"
                   >
                     {t("landing.privacy_policy")}
                   </Link>
@@ -598,7 +776,7 @@ const Landing = () => {
                 <li>
                   <Link
                     to="/terms"
-                    className="text-slate-600 hover:text-primary-600 text-sm font-bold transition-colors block"
+                    className="text-navy-100 hover:text-accent-400 text-sm font-semibold transition-colors block"
                   >
                     {t("landing.terms_service")}
                   </Link>
@@ -607,16 +785,13 @@ const Landing = () => {
             </div>
           </div>
 
-          <div className="pt-10 border-t border-slate-100 flex flex-col md:flex-row items-center justify-between gap-6">
-            <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest">
-              &copy; {new Date().getFullYear()} BuildMate ERP. All rights
-              reserved.
+          <div className="pt-8 border-t border-navy-800 flex flex-col md:flex-row items-center justify-between gap-4">
+            <p className="text-navy-300 text-[11px] font-bold uppercase tracking-widest">
+              &copy; {new Date().getFullYear()} BillScale. All rights reserved.
             </p>
-            <div className="flex items-center gap-6">
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                {t("landing.made_in_india")}
-              </span>
-            </div>
+            <span className="text-[11px] font-bold uppercase tracking-widest text-accent-400">
+              {t("landing.made_in_india")}
+            </span>
           </div>
         </div>
       </footer>
@@ -629,28 +804,29 @@ const Landing = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setShowVideo(false)}
-            className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-10 bg-slate-900/90 backdrop-blur-sm"
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-10 bg-navy-950/90 backdrop-blur-sm"
           >
             <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-5xl aspect-video bg-black rounded-3xl overflow-hidden shadow-2xl border border-white/10"
+              className="relative w-full max-w-5xl aspect-video bg-black rounded-3xl overflow-hidden shadow-2xl border border-navy-700"
             >
               <button
                 onClick={() => setShowVideo(false)}
                 className="absolute top-4 right-4 z-10 p-2 bg-white/10 hover:bg-white/20 text-white rounded-full transition-colors backdrop-blur-md"
+                aria-label="Close Video"
               >
                 <X size={24} />
               </button>
               <iframe
                 src="https://www.youtube.com/embed/Oo-anzrFgug?autoplay=1&mute=0"
-                title="BuildMate ERP Demo"
+                title="BillScale Demo"
                 className="w-full h-full border-0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
-              ></iframe>
+              />
             </motion.div>
           </motion.div>
         )}

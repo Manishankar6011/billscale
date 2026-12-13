@@ -173,7 +173,7 @@ const Inventory = () => {
         if (Array.isArray(res.data)) {
           try {
             localStorage.setItem(
-              `buildmate_categories_${user?.tenantId || "default"}`,
+              `billscale_categories_${user?.tenantId || "default"}`,
               JSON.stringify(res.data)
             );
           } catch (e) {}
@@ -190,9 +190,9 @@ const Inventory = () => {
 
   const localCategories = useMemo(() => {
     try {
-      const stored = localStorage.getItem(
-        `buildmate_categories_${user?.tenantId || "default"}`
-      );
+      const stored =
+        localStorage.getItem(`billscale_categories_${user?.tenantId || "default"}`) ||
+        localStorage.getItem(`buildmate_categories_${user?.tenantId || "default"}`);
       return stored ? (JSON.parse(stored) as string[]) : [];
     } catch {
       return [];
@@ -238,7 +238,7 @@ const Inventory = () => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["inventory-categories"] });
       try {
-        const key = `buildmate_categories_${user?.tenantId || "default"}`;
+        const key = `billscale_categories_${user?.tenantId || "default"}`;
         const stored = localStorage.getItem(key);
         const list: string[] = stored ? JSON.parse(stored) : [];
         if (data?.category && !list.includes(data.category)) {
@@ -840,7 +840,7 @@ const Inventory = () => {
     ]);
 
     const csvContent = [
-      `Company: ${escapeCSV(user?.companyName || "BuildMate ERP")}`,
+      `Company: ${escapeCSV(user?.companyName || "BillScale")}`,
       `Date: ${format(new Date(), "dd-MMM-yyyy")}`,
       `Total Items: ${totalItems}`,
       `Total Stock Value: Rs. ${totalStockValue.toLocaleString()}`,
@@ -872,7 +872,7 @@ const Inventory = () => {
 
     // 1. Create worksheet starting with Summary Info
     const ws = XLSX.utils.aoa_to_sheet([
-      ["Company:", user?.companyName || "BuildMate ERP"],
+      ["Company:", user?.companyName || "BillScale"],
       ["Report Date:", format(new Date(), "dd-MMM-yyyy HH:mm")],
       ["Total Items:", totalItems],
       ["Total Stock Value:", `Rs. ${totalStockValue.toLocaleString()}`],
@@ -921,7 +921,7 @@ const Inventory = () => {
     // Header
     doc.setFontSize(22);
     doc.setTextColor(30, 41, 59); // slate-800
-    doc.text(user?.companyName || "BuildMate ERP", 14, 20);
+    doc.text(user?.companyName || "BillScale", 14, 20);
 
     doc.setFontSize(10);
     doc.setTextColor(100, 116, 139); // slate-400
@@ -1162,45 +1162,45 @@ const Inventory = () => {
           </div>
         </div>
       )}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">
+          <h1 className="text-2xl font-black text-navy-900 tracking-tight">
             {t("inventory.title")}
           </h1>
-          <p className="text-slate-500">{t("inventory.subtitle")}</p>
+          <p className="text-slate-500 text-sm font-medium">{t("inventory.subtitle")}</p>
         </div>
         <div className="grid grid-cols-2 lg:flex lg:flex-nowrap items-center gap-2 md:gap-3 w-full md:w-auto">
           {/* Export Dropdown */}
           <div className="relative w-full sm:w-auto">
             <button
               onClick={() => setIsExportOpen(!isExportOpen)}
-              className="flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 hover:bg-slate-50 transition-all shadow-sm"
+              className="flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-surface-50 border border-slate-200 rounded-2xl text-sm font-bold text-navy-800 hover:bg-navy-50 hover:border-navy-200 transition-all shadow-sm"
             >
               <Download size={18} /> {t("inventory.export")}{" "}
               <ChevronDown size={14} />
             </button>
 
             {isExportOpen && (
-              <div className="absolute right-0 sm:right-0 left-0 sm:left-auto mt-2 w-full sm:w-48 bg-white rounded-2xl shadow-2xl border border-slate-100 py-2 z-50 animate-in fade-in slide-in-from-top-2">
+              <div className="absolute right-0 sm:right-0 left-0 sm:left-auto mt-2 w-full sm:w-48 bg-white rounded-2xl shadow-2xl border border-slate-200 py-2 z-50 animate-in fade-in slide-in-from-top-2">
                 <button
                   onClick={exportToPDF}
-                  className="w-full px-4 py-3 text-left text-sm font-bold text-slate-600 hover:bg-slate-50 flex items-center gap-3"
+                  className="w-full px-4 py-3 text-left text-sm font-bold text-navy-800 hover:bg-surface-50 flex items-center gap-3"
                 >
                   <FileText size={16} className="text-rose-500" />{" "}
                   {t("inventory.download_pdf")}
                 </button>
                 <button
                   onClick={exportToExcel}
-                  className="w-full px-4 py-3 text-left text-sm font-bold text-slate-600 hover:bg-slate-50 flex items-center gap-3"
+                  className="w-full px-4 py-3 text-left text-sm font-bold text-navy-800 hover:bg-surface-50 flex items-center gap-3"
                 >
                   <TableIcon size={16} className="text-emerald-500" />{" "}
                   {t("inventory.download_excel")}
                 </button>
                 <button
                   onClick={exportToCSV}
-                  className="w-full px-4 py-3 text-left text-sm font-bold text-slate-600 hover:bg-slate-50 flex items-center gap-3"
+                  className="w-full px-4 py-3 text-left text-sm font-bold text-navy-800 hover:bg-surface-50 flex items-center gap-3"
                 >
-                  <FileSpreadsheet size={16} className="text-blue-500" />{" "}
+                  <FileSpreadsheet size={16} className="text-navy-700" />{" "}
                   {t("inventory.download_csv")}
                 </button>
               </div>
@@ -1219,9 +1219,9 @@ const Inventory = () => {
                 setIsSmartModalOpen(true);
               }
             }}
-            className="flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 bg-gradient-to-r from-primary-600 to-indigo-600 border-none rounded-2xl text-sm font-bold text-white hover:shadow-lg hover:shadow-primary-200 transition-all shadow-sm active:scale-95 whitespace-nowrap"
+            className="flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 bg-navy-900 hover:bg-navy-800 border border-navy-800 rounded-2xl text-sm font-bold text-white transition-all shadow-sm active:scale-95 whitespace-nowrap"
           >
-            <ShoppingBag size={18} /> Smart Add
+            <ShoppingBag size={18} className="text-accent-400" /> Smart Add
           </button>
           
           {selectedProductIds.length > 0 && (
@@ -1231,9 +1231,9 @@ const Inventory = () => {
                 setBulkCategoryValue("General");
                 setIsBulkCategoryModalOpen(true);
               }}
-              className="flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 bg-white border border-indigo-200 rounded-2xl text-sm font-bold text-indigo-600 hover:bg-indigo-50 hover:border-indigo-300 transition-all shadow-sm whitespace-nowrap animate-in fade-in zoom-in duration-200"
+              className="flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 bg-navy-50 border border-navy-200 rounded-2xl text-sm font-bold text-navy-900 hover:bg-navy-100 transition-all shadow-sm whitespace-nowrap animate-in fade-in zoom-in duration-200"
             >
-              <Layers size={18} /> Assign Category ({selectedProductIds.length})
+              <Layers size={18} className="text-accent-600" /> Assign Category ({selectedProductIds.length})
             </button>
           )}
           {can('inventory', 'create') && (
@@ -1249,7 +1249,7 @@ const Inventory = () => {
                   setIsBulkModalOpen(true);
                 }
               }}
-              className="flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 hover:bg-primary-50 hover:border-primary-200 hover:text-primary-600 transition-all shadow-sm whitespace-nowrap"
+              className="flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 bg-surface-50 border border-slate-200 rounded-2xl text-sm font-bold text-navy-800 hover:bg-navy-50 hover:border-navy-200 transition-all shadow-sm whitespace-nowrap"
             >
               <FileSpreadsheet size={18} /> {t("inventory.bulk_upload")}
             </button>
@@ -1266,44 +1266,44 @@ const Inventory = () => {
                 }
                 setIsModalOpen(true);
               }}
-              className="btn-primary flex items-center justify-center gap-2 w-full sm:w-auto whitespace-nowrap"
+              className="px-5 py-3 bg-accent-600 hover:bg-accent-700 text-white rounded-2xl font-black uppercase tracking-wider text-xs shadow-[0_10px_24px_-6px_rgba(234,88,12,0.45)] transition-all active:scale-95 flex items-center justify-center gap-2 w-full sm:w-auto whitespace-nowrap"
             >
-              <Plus size={20} />
+              <Plus size={18} />
               {t("inventory.add_product")}
             </button>
           )}
         </div>
       </div>
 
-      {/* Summary Cards */}
+      {/* Summary Cards: 30% Navy + White */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center gap-4">
-          <div className="w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center shrink-0">
-            <Box size={28} />
+        <div className="bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white p-6 rounded-3xl border border-navy-700/70 shadow-lg flex items-center gap-4">
+          <div className="w-14 h-14 bg-accent-600 text-white rounded-2xl flex items-center justify-center shrink-0 shadow-md">
+            <Box size={26} />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+              <p className="text-[10px] font-black text-navy-300 uppercase tracking-widest">
                 {searchTerm.trim() ? "Matching Products" : `${t("common.total")} ${t("common.items")}`}
               </p>
               {searchTerm.trim() && (
-                <span className="text-[9px] font-bold px-2 py-0.5 bg-blue-50 text-blue-600 rounded-full border border-blue-100">
+                <span className="text-[9px] font-bold px-2 py-0.5 bg-navy-800 text-accent-300 rounded-full border border-navy-700">
                   Search Result
                 </span>
               )}
             </div>
-            <h4 className="text-2xl font-black text-slate-800">
+            <h4 className="text-2xl font-black text-white mt-0.5">
               {totalItems}{" "}
-              <span className="text-sm font-medium text-slate-400">
+              <span className="text-sm font-medium text-navy-200">
                 {t("common.products")}
               </span>
             </h4>
           </div>
         </div>
-        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center justify-between gap-4">
+        <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center shrink-0">
-              <div className="text-xl font-black italic">₹</div>
+            <div className="w-14 h-14 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shrink-0">
+              <div className="text-xl font-black">₹</div>
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -1311,12 +1311,12 @@ const Inventory = () => {
                   {stockValueDisplay === "purchase" ? "Purchase" : "Selling"} {t("common.stock_value")}
                 </p>
                 {searchTerm.trim() && (
-                  <span className="text-[9px] font-bold px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-full border border-emerald-200">
+                  <span className="text-[9px] font-bold px-2 py-0.5 bg-accent-50 text-accent-700 rounded-full border border-accent-200">
                     For Searched Item
                   </span>
                 )}
               </div>
-              <h4 className="text-2xl font-black text-emerald-600">
+              <h4 className="text-2xl font-black text-navy-900 mt-0.5">
                 ₹{totalStockValue.toLocaleString()}
               </h4>
               <p className="text-xs font-bold text-slate-400 mt-0.5">
@@ -1328,7 +1328,7 @@ const Inventory = () => {
           </div>
           <button
             onClick={() => setStockValueDisplay(stockValueDisplay === "purchase" ? "sell" : "purchase")}
-            className="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border border-slate-100 flex items-center gap-2 shrink-0"
+            className="px-3 py-2 bg-navy-50 hover:bg-navy-900 hover:text-white text-navy-800 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border border-navy-100 flex items-center gap-2 shrink-0"
           >
             <RefreshCw size={12} className={stockValueDisplay === "sell" ? "rotate-180 transition-transform" : "transition-transform"} />
             {stockValueDisplay === "purchase" ? "Switch to Sell" : "Switch to Purchase"}
@@ -1337,16 +1337,16 @@ const Inventory = () => {
       </div>
 
       <div className="flex flex-col md:flex-row gap-4">
-        <div className="flex-1 flex items-center relative bg-white rounded-2xl border border-slate-100 shadow-sm focus-within:ring-2 focus-within:ring-primary-500 transition-all">
+        <div className="flex-1 flex items-center relative bg-white rounded-2xl border border-slate-200/80 shadow-sm focus-within:ring-4 focus-within:ring-accent-500/10 focus-within:border-accent-500 transition-all">
           {isFetching && !isFetchingNextPage ? (
-            <Loader2 className="absolute left-4 text-primary-500 animate-spin" size={20} />
+            <Loader2 className="absolute left-4 text-accent-600 animate-spin" size={20} />
           ) : (
             <Search className="absolute left-4 text-slate-400" size={20} />
           )}
           <input
             type="text"
             placeholder={t("inventory.search_placeholder")}
-            className="w-full bg-transparent !border-none py-4 pl-12 pr-4 !outline-none !focus:ring-0 text-slate-800 font-bold placeholder:font-medium"
+            className="w-full bg-transparent !border-none py-4 pl-12 pr-4 !outline-none !focus:ring-0 text-navy-900 font-bold placeholder:font-medium"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -1362,10 +1362,10 @@ const Inventory = () => {
 
         <div className="grid grid-cols-2 sm:flex items-center gap-3 w-full sm:w-auto">
           {/* Select All Checkbox */}
-          <label className="flex items-center justify-center gap-2 px-4 py-4 bg-white border border-slate-100 rounded-2xl text-sm font-bold text-slate-600 cursor-pointer shadow-sm hover:bg-slate-50 transition-colors w-full sm:w-auto whitespace-nowrap">
+          <label className="flex items-center justify-center gap-2 px-4 py-4 bg-white border border-slate-200/80 rounded-2xl text-sm font-bold text-navy-800 cursor-pointer shadow-sm hover:bg-navy-50 transition-colors w-full sm:w-auto whitespace-nowrap">
             <input 
               type="checkbox"
-              className="w-5 h-5 rounded-full border-slate-300 text-primary-600 focus:ring-primary-500 cursor-pointer"
+              className="w-5 h-5 rounded-full border-slate-300 text-accent-600 focus:ring-accent-500 cursor-pointer"
               checked={filteredProducts.length > 0 && selectedProductIds.length === filteredProducts.length}
               onChange={(e) => {
                 if(e.target.checked) setSelectedProductIds(filteredProducts.map(p => p._id!));
@@ -1382,7 +1382,7 @@ const Inventory = () => {
               onChange={(e) =>
                 setFilterType(e.target.value as typeof filterType)
               }
-              className="appearance-none pl-10 pr-10 py-4 bg-white border border-slate-100 rounded-2xl text-sm font-bold text-slate-600 focus:ring-2 focus:ring-primary-500 outline-none shadow-sm cursor-pointer w-full sm:min-w-[160px]"
+              className="appearance-none pl-10 pr-10 py-4 bg-white border border-slate-200/80 rounded-2xl text-sm font-bold text-navy-800 focus:ring-4 focus:ring-accent-500/10 focus:border-accent-500 outline-none shadow-sm cursor-pointer w-full sm:min-w-[160px]"
             >
               <option value="all">{t("inventory.filter_all")}</option>
               <option value="low">{t("inventory.filter_low")}</option>
@@ -1392,11 +1392,11 @@ const Inventory = () => {
               )}
             </select>
             <Filter
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-navy-700 pointer-events-none"
               size={18}
             />
             <ChevronDown
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 pointer-events-none"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
               size={16}
             />
           </div>
@@ -1406,7 +1406,7 @@ const Inventory = () => {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-              className="appearance-none pl-10 pr-10 py-4 bg-white border border-slate-100 rounded-2xl text-sm font-bold text-slate-600 focus:ring-2 focus:ring-primary-500 outline-none shadow-sm cursor-pointer w-full sm:min-w-[180px]"
+              className="appearance-none pl-10 pr-10 py-4 bg-white border border-slate-200/80 rounded-2xl text-sm font-bold text-navy-800 focus:ring-4 focus:ring-accent-500/10 focus:border-accent-500 outline-none shadow-sm cursor-pointer w-full sm:min-w-[180px]"
             >
               <option value="name">{t("inventory.sort_name")}</option>
               <option value="price-asc">{t("inventory.sort_price_asc")}</option>
@@ -1419,31 +1419,30 @@ const Inventory = () => {
               </option>
             </select>
             <ArrowUpDown
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-navy-700 pointer-events-none"
               size={18}
             />
             <ChevronDown
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 pointer-events-none"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
               size={16}
             />
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {filteredProducts.map((product) => {
           const isLowStock = product.stock <= product.minStockAlert;
           return (
             <div
               key={product._id}
-              className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all group"
+              className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-lg hover:border-navy-200 transition-all group"
             >
-              {/* Product Card Content (unchanged) */}
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center gap-3">
                   <input 
                     type="checkbox"
-                    className="w-6 h-6 rounded-full border-slate-300 text-primary-600 focus:ring-primary-500 cursor-pointer shadow-sm"
+                    className="w-5 h-5 rounded-full border-slate-300 text-accent-600 focus:ring-accent-500 cursor-pointer shadow-sm"
                     checked={selectedProductIds.includes(product._id!)}
                     onChange={(e) => {
                       if(e.target.checked) setSelectedProductIds([...selectedProductIds, product._id!]);
@@ -1451,22 +1450,22 @@ const Inventory = () => {
                     }}
                   />
                   {product.imageUrl ? (
-                    <div className="w-12 h-12 rounded-xl overflow-hidden shadow-sm shrink-0 border border-slate-100">
+                    <div className="w-12 h-12 rounded-xl overflow-hidden shadow-sm shrink-0 border border-slate-200">
                       <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover" />
                     </div>
                   ) : (
                     <div
-                      className={`p-3 rounded-xl shrink-0 ${isLowStock ? "bg-rose-50 text-rose-600" : "bg-primary-50 text-primary-600"}`}
+                      className={`p-3 rounded-xl shrink-0 ${isLowStock ? "bg-rose-50 text-rose-600 border border-rose-100" : "bg-navy-900 text-accent-400"}`}
                     >
-                      <Box size={24} />
+                      <Box size={22} />
                     </div>
                   )}
                 </div>
-                <div className="flex items-center gap-2 transition-opacity">
+                <div className="flex items-center gap-1.5 transition-opacity">
                   {can('inventory', 'edit') && (
                     <button
                       onClick={() => handleEdit(product)}
-                      className="p-2 text-slate-400 hover:text-primary-600 hover:bg-primary-50 rounded-lg"
+                      className="p-2 text-navy-600 hover:text-accent-600 hover:bg-accent-50 rounded-xl transition-colors"
                       title="Edit Product"
                     >
                       <Edit2 size={16} />
@@ -1478,7 +1477,7 @@ const Inventory = () => {
                         setSelectedBarcodeProduct(product);
                         setIsBarcodePrintModalOpen(true);
                       }}
-                      className="p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg"
+                      className="p-2 text-slate-400 hover:text-navy-900 hover:bg-navy-50 rounded-xl transition-colors"
                       title="Print Multiple Barcodes"
                     >
                       <Barcode size={16} />
@@ -1490,7 +1489,7 @@ const Inventory = () => {
                       setShareCustomerPhone("");
                       setShareCopied(false);
                     }}
-                    className="p-2 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded-lg transition-colors"
+                    className="p-2 text-slate-400 hover:text-accent-600 hover:bg-accent-50 rounded-xl transition-colors"
                     title="Share Catalog Item"
                   >
                     <Share2 size={16} />
@@ -1498,7 +1497,7 @@ const Inventory = () => {
                   {can('inventory', 'delete') && (
                     <button
                       onClick={() => handleDelete(product._id!)}
-                      className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg"
+                      className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors"
                       title="Delete Product"
                     >
                       <Trash2 size={16} />
@@ -1507,30 +1506,30 @@ const Inventory = () => {
                 </div>
               </div>
 
-              <h3 className="text-lg font-bold text-slate-800 mb-1">
+              <h3 className="text-lg font-black text-navy-900 mb-1">
                 {product.name}
               </h3>
-              <div className="flex items-center gap-2 mb-2">
-                <span className="text-sm text-slate-500 uppercase font-black tracking-widest">
+              <div className="flex items-center flex-wrap gap-2 mb-2">
+                <span className="text-xs text-slate-500 uppercase font-black tracking-widest">
                   {product.unit}
                 </span>
                 {product.barcode && (
                   <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-1 px-2 py-0.5 bg-slate-100 rounded-md">
+                    <div className="flex items-center gap-1 px-2 py-0.5 bg-surface-100 rounded-md">
                       <Barcode size={12} className="text-slate-400" />
-                      <span className="text-[10px] font-bold text-slate-500">
+                      <span className="text-[10px] font-bold text-slate-600">
                         {product.barcode}
                       </span>
                     </div>
-                    <div className="px-2 py-0.5 bg-primary-50 rounded-md">
-                      <span className="text-[10px] font-black uppercase text-primary-600 tracking-tighter">
+                    <div className="px-2 py-0.5 bg-navy-50 border border-navy-100 rounded-md">
+                      <span className="text-[10px] font-black uppercase text-navy-800 tracking-tighter">
                         Batch: {product.batchNumber || "Default"}
                       </span>
                     </div>
                   </div>
                 )}
                 {product.expiryDate && (
-                  <div className={`px-2 py-0.5 rounded-md flex items-center gap-1 ${new Date(product.expiryDate) < new Date() ? 'bg-rose-100 text-rose-600' : 'bg-amber-100 text-amber-600'}`}>
+                  <div className={`px-2 py-0.5 rounded-md flex items-center gap-1 ${new Date(product.expiryDate) < new Date() ? 'bg-rose-100 text-rose-600' : 'bg-accent-50 text-accent-700 border border-accent-200'}`}>
                     <RefreshCw size={10} className={new Date(product.expiryDate) < new Date() ? 'animate-pulse' : ''} />
                     <span className="text-[10px] font-black uppercase tracking-tighter">
                       Exp: {format(new Date(product.expiryDate), "MMM yyyy")}
@@ -1539,13 +1538,13 @@ const Inventory = () => {
                 )}
               </div>
 
-              <div className="mt-6 flex items-end justify-between">
+              <div className="mt-5 pt-4 border-t border-slate-100 flex items-end justify-between">
                 <div>
                   <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">
                     Stock
                   </p>
                   <p
-                    className={`text-2xl font-black ${isLowStock ? "text-rose-600" : "text-slate-800"}`}
+                    className={`text-2xl font-black ${isLowStock ? "text-rose-600" : "text-navy-900"}`}
                   >
                     {product.hasSubUnit && product.subUnitValue ? (
                       <>
@@ -1558,7 +1557,7 @@ const Inventory = () => {
                             <span className="text-sm font-medium text-slate-400">{product.subUnitName}</span>
                           </>
                         )}
-                        <span className="block text-[10px] text-indigo-500 font-bold uppercase tracking-wider mt-1 opacity-80 leading-tight">
+                        <span className="block text-[10px] text-navy-600 font-bold uppercase tracking-wider mt-1 leading-tight">
                           (1 {product.unit} = {product.subUnitValue} {product.subUnitName})
                         </span>
                       </>
@@ -1571,8 +1570,8 @@ const Inventory = () => {
                       </>
                     )}
                   </p>
-                  <div className="mt-1 flex items-center gap-1.5 grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition-all">
-                    <div className="px-2 py-0.5 bg-emerald-50 text-emerald-600 rounded-md text-[9px] font-black uppercase tracking-tighter">
+                  <div className="mt-1.5 flex items-center gap-1.5">
+                    <div className="px-2 py-0.5 bg-navy-50 text-navy-800 border border-navy-100 rounded-md text-[9px] font-black uppercase tracking-tighter">
                       Value: ₹
                       {(
                         Number(product.stock) * Number(product.pricePerUnit)
@@ -1585,7 +1584,7 @@ const Inventory = () => {
                     <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
                       MRP
                     </span>
-                    <span className="text-sm font-black text-slate-400 italic font-mono">
+                    <span className="text-sm font-black text-slate-400 line-through font-mono">
                       ₹{product.mrp || 0}
                     </span>
                   </div>
@@ -1593,7 +1592,7 @@ const Inventory = () => {
                     <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
                       Sell
                     </span>
-                    <span className="text-sm font-black text-primary-600">
+                    <span className="text-base font-black text-accent-600">
                       ₹{product.pricePerUnit}
                     </span>
                   </div>
@@ -1601,7 +1600,7 @@ const Inventory = () => {
                     <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
                       Cost
                     </span>
-                    <span className="text-sm font-bold text-slate-500 font-mono">
+                    <span className="text-sm font-bold text-navy-700 font-mono">
                       ₹{product.purchasePrice}
                     </span>
                   </div>
@@ -1619,7 +1618,7 @@ const Inventory = () => {
       >
         {isFetchingNextPage ? (
           <div className="flex flex-col items-center gap-2">
-            <Loader2 className="animate-spin text-primary-600" size={32} />
+            <Loader2 className="animate-spin text-accent-600" size={32} />
             <p className="text-xs font-black uppercase tracking-widest text-slate-400 animate-pulse">
               Loading more products...
             </p>
@@ -2312,18 +2311,17 @@ const Inventory = () => {
               </div>
 
               {/* Subunit Configuration Section */}
-              <div className="p-5 bg-indigo-50/50 rounded-[28px] border-2 border-indigo-100 mt-6 relative overflow-hidden group">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-indigo-200/40 to-transparent rounded-full -mr-16 -mt-16 transition-transform group-hover:scale-150 duration-700"></div>
+              <div className="p-5 bg-navy-50/70 rounded-3xl border border-navy-100 mt-6 relative overflow-hidden group">
                 <div className="flex items-center justify-between mb-4 relative z-10">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center text-indigo-600">
+                    <div className="w-10 h-10 rounded-xl bg-navy-900 text-accent-400 flex items-center justify-center">
                       <Layers size={20} />
                     </div>
                     <div>
-                      <p className="text-[11px] font-black text-indigo-400 uppercase tracking-widest">
+                      <p className="text-[11px] font-black text-accent-600 uppercase tracking-widest">
                         Advanced
                       </p>
-                      <h4 className="font-bold text-indigo-900 text-sm">
+                      <h4 className="font-bold text-navy-900 text-sm">
                         Enable Subunits (Fractional Sale)
                       </h4>
                     </div>
@@ -2335,7 +2333,7 @@ const Inventory = () => {
                         hasSubUnit: !formData.hasSubUnit,
                       })
                     }
-                    className={`w-14 h-8 rounded-full transition-all cursor-pointer relative ${formData.hasSubUnit ? "bg-indigo-500" : "bg-slate-300"}`}
+                    className={`w-14 h-8 rounded-full transition-all cursor-pointer relative ${formData.hasSubUnit ? "bg-accent-600" : "bg-slate-300"}`}
                   >
                     <div
                       className={`absolute top-1.5 bottom-1.5 w-5 h-5 bg-white rounded-full shadow-sm transition-all ${formData.hasSubUnit ? "right-1.5" : "left-1.5"}`}
@@ -2546,7 +2544,7 @@ const Inventory = () => {
               <button
                 type="submit"
                 disabled={saveMutation.isPending}
-                className="w-full py-5 bg-primary-600 text-white rounded-[2rem] font-black uppercase tracking-widest text-xs shadow-xl shadow-primary-200 hover:bg-primary-700 transition-all disabled:bg-slate-300 flex items-center justify-center gap-2 active:scale-[0.98]"
+                className="w-full py-4 bg-accent-600 hover:bg-accent-700 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-[0_12px_24px_-6px_rgba(234,88,12,0.45)] transition-all disabled:bg-slate-300 flex items-center justify-center gap-2 active:scale-[0.98]"
               >
                 {saveMutation.isPending ? (
                   <Loader2 size={24} className="animate-spin" />
@@ -2720,7 +2718,7 @@ const Inventory = () => {
                   onClick={() =>
                     generateBarcodePDF(selectedBarcodeProduct, barcodePrintCount, 'a4')
                   }
-                  className="flex-1 py-4 bg-primary-600 text-white rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-primary-700 shadow-xl shadow-primary-200 transition-all flex items-center justify-center gap-2"
+                  className="flex-1 py-4 bg-navy-900 text-white rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-navy-800 shadow-lg transition-all flex items-center justify-center gap-2"
                 >
                   <Download size={16} />
                   A4 PDF
@@ -2729,7 +2727,7 @@ const Inventory = () => {
                   onClick={() =>
                     generateBarcodePDF(selectedBarcodeProduct, barcodePrintCount, 'thermal')
                   }
-                  className="flex-1 py-4 bg-emerald-600 text-white rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-emerald-700 shadow-xl shadow-emerald-200 transition-all flex items-center justify-center gap-2"
+                  className="flex-1 py-4 bg-accent-600 text-white rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-accent-700 shadow-lg shadow-accent-600/30 transition-all flex items-center justify-center gap-2"
                 >
                   <Barcode size={16} />
                   Thermal
@@ -2755,11 +2753,11 @@ const Inventory = () => {
           <div className="bg-white w-full max-w-md rounded-3xl shadow-2xl p-8 animate-in zoom-in duration-200">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center">
-                  <Layers size={24} />
+                <div className="w-12 h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center">
+                  <Layers size={22} />
                 </div>
                 <div>
-                  <h3 className="text-lg font-black text-slate-800">Assign Category</h3>
+                  <h3 className="text-lg font-black text-navy-900">Assign Category</h3>
                   <p className="text-sm text-slate-500">Updating {selectedProductIds.length} items</p>
                 </div>
               </div>
@@ -2844,7 +2842,7 @@ const Inventory = () => {
                       updateData: { category: val },
                     });
                   }}
-                  className="flex-1 px-6 py-4 rounded-2xl font-black uppercase tracking-widest text-xs text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 transition-all flex items-center justify-center gap-2"
+                  className="flex-1 px-6 py-4 rounded-2xl font-black uppercase tracking-widest text-xs text-white bg-accent-600 hover:bg-accent-700 disabled:opacity-50 transition-all flex items-center justify-center gap-2"
                 >
                   {bulkUpdateCategoryMutation.isPending ? <Loader2 className="animate-spin" size={18} /> : "Update"}
                 </button>

@@ -23,11 +23,43 @@ const generateToken = (id: string) => {
     });
 };
 
+const ensureTenantSlug = async (populatedUser: any) => {
+    if (populatedUser?.tenantId && !(populatedUser.tenantId as any).slug) {
+        const tenant = await Tenant.findById((populatedUser.tenantId as any)._id);
+        if (tenant) {
+            tenant.slug = slugify(tenant.companyName);
+            try {
+                await tenant.save();
+                (populatedUser.tenantId as any).slug = tenant.slug;
+            } catch {
+                tenant.slug = `${tenant.slug}-${Math.floor(Math.random() * 1000)}`;
+                await tenant.save();
+                (populatedUser.tenantId as any).slug = tenant.slug;
+            }
+        }
+    }
+};
+
+const createUniqueSlug = async (baseName: string): Promise<string> => {
+    const baseSlug = slugify(baseName) || `store-${Date.now()}`;
+    const existing = await Tenant.findOne({ slug: baseSlug }).select('_id');
+    if (!existing) return baseSlug;
+    for (let i = 0; i < 5; i++) {
+        const candidate = `${baseSlug}-${Math.floor(1000 + Math.random() * 9000)}`;
+        const collision = await Tenant.findOne({ slug: candidate }).select('_id');
+        if (!collision) return candidate;
+    }
+    return `${baseSlug}-${Date.now().toString(36)}`;
+};
+
 export const registerContractor = async (req: Request, res: Response, next: NextFunction) => {
     const { name, email, password, companyName, businessType, referralCode } = req.body;
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+
+    let createdTenantId: string | null = null;
 
     try {
-        const userExists = await User.findOne({ email });
+        const userExists = await User.findOne({ email: normalizedEmail });
 
         if (userExists) {
             return res.status(400).json({ message: 'User already exists' });
@@ -41,20 +73,23 @@ export const registerContractor = async (req: Request, res: Response, next: Next
             }
         }
 
+        const uniqueSlug = await createUniqueSlug(companyName || name || 'store');
+
         const tenant = await Tenant.create({
             companyName,
-            email,
+            email: normalizedEmail,
             businessType: businessType || 'Retail',
             planType: 'basic',
             subscriptionStatus: 'trial',
             subscriptionExpiryDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days trial on Basic Plan
             referredBy,
-            slug: slugify(companyName)
+            slug: uniqueSlug
         });
+        createdTenantId = tenant._id.toString();
 
         const user = await User.create({
             name,
-            email,
+            email: normalizedEmail,
             password,
             role: 'owner',
             tenantId: tenant._id
@@ -69,8 +104,15 @@ export const registerContractor = async (req: Request, res: Response, next: Next
             });
         }
     } catch (error: any) {
+        if (createdTenantId) {
+            await Tenant.findByIdAndDelete(createdTenantId).catch(() => {});
+        }
         if (error.code === 11000) {
-            return res.status(400).json({ message: 'User already exists with this email. Please login.' });
+            const duplicateField = Object.keys(error.keyPattern || error.keyValue || {})[0];
+            if (duplicateField === 'email') {
+                return res.status(400).json({ message: 'User already exists with this email. Please login.' });
+            }
+            return res.status(400).json({ message: 'An account with these business details already exists. Please try again.' });
         }
         res.status(500).json({ message: error.message });
     }
@@ -80,28 +122,20 @@ export const loginUser = async (req: Request, res: Response, next: NextFunction)
     const { email, password } = req.body;
 
     try {
-        const user = await User.findOne({ email });
+        const user = await User.findOne({ email: email?.toLowerCase() });
 
-        if (user && (await user.comparePassword(password))) {
+        if (!user) {
+            return res.status(401).json({ message: 'Invalid email or password' });
+        }
+
+        if (!user.password) {
+            return res.status(401).json({ message: 'This account uses Google Sign-In. Please continue with Google or reset your password.' });
+        }
+
+        if (await user.comparePassword(password)) {
             const populatedUser = await User.findById(user._id).select('-password').populate('tenantId');
             const token = generateToken(user._id.toString());
-            
-            // Auto-generate slug if missing (for legacy users)
-            if (populatedUser?.tenantId && !(populatedUser.tenantId as any).slug) {
-                const tenant = await Tenant.findById((populatedUser.tenantId as any)._id);
-                if (tenant) {
-                    tenant.slug = slugify(tenant.companyName);
-                    try {
-                        await tenant.save();
-                        (populatedUser.tenantId as any).slug = tenant.slug;
-                    } catch (e) {
-                        // If slug exists, add random suffix
-                        tenant.slug = `${tenant.slug}-${Math.floor(Math.random() * 1000)}`;
-                        await tenant.save();
-                        (populatedUser.tenantId as any).slug = tenant.slug;
-                    }
-                }
-            }
+            await ensureTenantSlug(populatedUser);
 
             res.json({
                 ...populatedUser?.toObject(),
@@ -112,6 +146,188 @@ export const loginUser = async (req: Request, res: Response, next: NextFunction)
         }
     } catch (error: any) {
         res.status(500).json({ message: error.message });
+    }
+};
+
+export const googleAuth = async (req: Request, res: Response) => {
+    const { credential, referralCode, companyName, businessType } = req.body;
+
+    if (!credential || typeof credential !== 'string') {
+        return res.status(400).json({ message: 'Google credential token is required' });
+    }
+
+    try {
+        const verifyRes = await fetch(
+            `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`
+        );
+
+        if (!verifyRes.ok) {
+            return res.status(401).json({ message: 'Invalid or expired Google token' });
+        }
+
+        const payload: any = await verifyRes.json();
+
+        const validIssuers = ['https://accounts.google.com', 'accounts.google.com'];
+        if (!validIssuers.includes(payload.iss)) {
+            return res.status(401).json({ message: 'Invalid Google token issuer' });
+        }
+
+        if (!payload.email || !(payload.email_verified === true || payload.email_verified === 'true')) {
+            return res.status(401).json({ message: 'Google email is not verified' });
+        }
+
+        if (payload.exp && Number(payload.exp) * 1000 <= Date.now()) {
+            return res.status(401).json({ message: 'Google token has expired' });
+        }
+
+        const configuredClientIds = (process.env.GOOGLE_CLIENT_ID || '')
+            .split(',')
+            .map((id) => id.trim())
+            .filter(Boolean);
+        if (configuredClientIds.length === 0) {
+            return res.status(500).json({ message: 'Google authentication is not configured on the server' });
+        }
+        if (!configuredClientIds.includes(payload.aud)) {
+            return res.status(401).json({ message: 'Google token audience mismatch' });
+        }
+
+        const email = payload.email.toLowerCase();
+        const displayName = (payload.name || email.split('@')[0] || 'BillScale User').trim();
+
+        let user = await User.findOne({ email });
+
+        if (user) {
+            let modified = false;
+            if (!user.googleId && payload.sub) {
+                user.googleId = payload.sub;
+                modified = true;
+            }
+            if (payload.picture && !user.avatar) {
+                user.avatar = payload.picture;
+                modified = true;
+            }
+            if (modified) {
+                await user.save();
+            }
+
+            const populatedUser = await User.findById(user._id).select('-password').populate('tenantId');
+            const token = generateToken(user._id.toString());
+            await ensureTenantSlug(populatedUser);
+
+            return res.json({
+                ...populatedUser?.toObject(),
+                token,
+            });
+        }
+
+        let referredBy = undefined;
+        if (referralCode) {
+            const referrer = await Tenant.findOne({ referralCode: String(referralCode).trim().toUpperCase() });
+            if (referrer) {
+                referredBy = referrer._id;
+            }
+        }
+
+        const customCompanyName = typeof companyName === 'string' ? companyName.trim() : '';
+        const hasCustomCompany = Boolean(customCompanyName);
+        const resolvedCompanyName = hasCustomCompany ? customCompanyName : `${displayName}'s Business`;
+        const resolvedBusinessType =
+            typeof businessType === 'string' && businessType.trim()
+                ? businessType.trim()
+                : 'Retail';
+        const uniqueSlug = await createUniqueSlug(resolvedCompanyName);
+
+        let createdTenantId: string | null = null;
+        try {
+            const tenant = await Tenant.create({
+                companyName: resolvedCompanyName,
+                email,
+                businessType: resolvedBusinessType,
+                planType: 'basic',
+                subscriptionStatus: 'trial',
+                subscriptionExpiryDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+                referredBy,
+                slug: uniqueSlug,
+                onboardingCompleted: hasCustomCompany,
+            });
+            createdTenantId = tenant._id.toString();
+
+            user = await User.create({
+                name: displayName,
+                email,
+                googleId: payload.sub,
+                avatar: payload.picture,
+                authProvider: 'google',
+                role: 'owner',
+                tenantId: tenant._id,
+            });
+        } catch (creationError) {
+            if (createdTenantId) {
+                await Tenant.findByIdAndDelete(createdTenantId).catch(() => {});
+            }
+            throw creationError;
+        }
+
+        const populatedUser = await User.findById(user._id).select('-password').populate('tenantId');
+        const token = generateToken(user._id.toString());
+
+        return res.status(201).json({
+            ...populatedUser?.toObject(),
+            token,
+        });
+    } catch (error: any) {
+        console.error('Google Auth Error:', error);
+        return res.status(500).json({ message: error.message || 'Google authentication failed' });
+    }
+};
+
+export const completeOnboarding = async (req: AuthRequest, res: Response) => {
+    const { companyName, businessType, phone, referralCode, skip } = req.body;
+
+    try {
+        const user = await User.findById(req.user?._id);
+        if (!user || !user.tenantId) {
+            return res.status(404).json({ message: 'User or business account not found' });
+        }
+
+        const tenant = await Tenant.findById(user.tenantId);
+        if (!tenant) {
+            return res.status(404).json({ message: 'Business account not found' });
+        }
+
+        if (!skip) {
+            const trimmedCompany = typeof companyName === 'string' ? companyName.trim() : '';
+            if (!trimmedCompany) {
+                return res.status(400).json({ message: 'Business name is required' });
+            }
+            if (trimmedCompany !== tenant.companyName) {
+                tenant.companyName = trimmedCompany;
+                tenant.slug = await createUniqueSlug(trimmedCompany);
+            }
+            if (typeof businessType === 'string' && businessType.trim()) {
+                tenant.businessType = businessType.trim();
+            }
+            if (typeof phone === 'string' && phone.trim()) {
+                tenant.phone = phone.trim();
+            }
+            if (referralCode && !tenant.referredBy) {
+                const referrer = await Tenant.findOne({
+                    referralCode: String(referralCode).trim().toUpperCase(),
+                    _id: { $ne: tenant._id },
+                });
+                if (referrer) {
+                    tenant.referredBy = referrer._id as any;
+                }
+            }
+        }
+
+        tenant.onboardingCompleted = true;
+        await tenant.save();
+
+        const updatedUser = await User.findById(user._id).select('-password').populate('tenantId');
+        return res.json(updatedUser);
+    } catch (error: any) {
+        return res.status(500).json({ message: error.message || 'Failed to complete onboarding' });
     }
 };
 
@@ -238,9 +454,10 @@ export const getReferralStats = async (req: AuthRequest, res: Response) => {
 
 export const forgotPassword = async (req: Request, res: Response, next: NextFunction) => {
     const { email } = req.body;
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
 
     try {
-        const user = await User.findOne({ email });
+        const user = await User.findOne({ email: normalizedEmail });
 
         if (!user) {
             return res.status(404).json({ message: 'User not found' });
@@ -275,7 +492,7 @@ export const forgotPassword = async (req: Request, res: Response, next: NextFunc
         try {
             await sendEmail({
                 email: user.email,
-                subject: 'BuildMate ERP Password Reset',
+                subject: 'BillScale Password Reset',
                 message
             });
 
@@ -377,7 +594,8 @@ export const createStaffUser = async (req: AuthRequest, res: Response) => {
             return res.status(400).json({ message: 'Please provide name, email and password' });
         }
 
-        const userExists = await User.findOne({ email });
+        const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+        const userExists = await User.findOne({ email: normalizedEmail });
         if (userExists) {
             return res.status(400).json({ message: 'User already exists with this email' });
         }
@@ -399,7 +617,7 @@ export const createStaffUser = async (req: AuthRequest, res: Response) => {
 
         const user = await User.create({
             name,
-            email,
+            email: normalizedEmail,
             password,
             role: 'staff',
             tenantId,
@@ -436,12 +654,13 @@ export const updateStaffUser = async (req: AuthRequest, res: Response) => {
         }
 
         if (name) user.name = name;
-        if (email && email !== user.email) {
-            const emailExists = await User.findOne({ email, _id: { $ne: user._id } });
+        const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+        if (normalizedEmail && normalizedEmail !== user.email) {
+            const emailExists = await User.findOne({ email: normalizedEmail, _id: { $ne: user._id } });
             if (emailExists) {
                 return res.status(400).json({ message: 'Email is already taken by another account' });
             }
-            user.email = email;
+            user.email = normalizedEmail;
         }
         if (password) {
             user.password = password; // Trigger mongoose pre-save hash
