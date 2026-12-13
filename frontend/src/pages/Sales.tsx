@@ -50,6 +50,7 @@ import {
 } from "lucide-react";
 import BarcodeScanner from "../components/BarcodeScanner";
 import CustomerSearch from "../components/CustomerSearch";
+import NewSaleButton from "../components/NewSaleButton";
 import axios from "axios";
 import { buildWhatsAppBillMessage, getWhatsAppShareUrl } from "../utils/whatsapp";
 import type {
@@ -2522,16 +2523,14 @@ const Sales = () => {
               <FileSpreadsheet size={16} /> Excel
             </button>
             {can('sales', 'create') && (
-              <button
+              <NewSaleButton
                 onClick={() => {
                   setSelectedSaleForEdit(null);
                   resetForm();
                   setIsModalOpen(true);
                 }}
-                className="group relative px-5 py-3 bg-accent-600 hover:bg-accent-700 text-white rounded-2xl font-black uppercase tracking-wider text-xs shadow-[0_12px_28px_-4px_rgba(234,88,12,0.55)] hover:shadow-[0_16px_34px_-4px_rgba(234,88,12,0.75)] hover:-translate-y-0.5 transition-all active:scale-95 flex items-center gap-2 ml-auto"
-              >
-                <Plus size={18} className="group-hover:rotate-90 transition-transform duration-300" /> {t("billing.new_sale")}
-              </button>
+                className="ml-auto"
+              />
             )}
           </div>
         </div>
