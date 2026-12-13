@@ -44,9 +44,10 @@
     },
     "landing": {
         "hero_tagline": "Trusted by 1,000+ Shop Owners",
-        "hero_title_part1": "The Ultimate",
+        "hero_title_part1": "Smart GST",
+        "hero_highlight": "Billing",
         "hero_title_part2": "for Your Business.",
-        "hero_subtitle": "BuildMate ERP simplifies your billing, inventory, and staff management so you can focus on growing your profit.",
+        "hero_subtitle": "BillScale simplifies your GST billing, invoicing, inventory, and customer ledger so you can focus on growing your profit.",
         "get_started_free": "Get Started Free",
         "view_demo": "View Demo",
         "support": "Support",
@@ -54,7 +55,7 @@
         "secure": "Secure",
         "features_tag": "Powerful Features",
         "features_title": "Everything you need to run your shop.",
-        "features_desc": "We've built BuildMate with simplicity at its core. No complicated setup, just pure productivity.",
+        "features_desc": "We've built BillScale with speed and simplicity at its core. Create GST bills in seconds with zero complicated setup.",
         "ultra_fast_billing": "GST & Non-GST Billing",
         "billing_desc": "Generate professional A4 and Thermal invoices in seconds. Built for speed and accuracy.",
         "smart_inventory": "Smart Inventory",
@@ -70,7 +71,7 @@
         "learn_more": "Learn More",
         "process_tag": "The Process",
         "process_title": "Setup in 3 Simple Steps",
-        "process_desc": "We've eliminated the technical complexity of traditional ERP systems.",
+        "process_desc": "We've eliminated the technical complexity of traditional billing and accounting software.",
         "step1_title": "Register Business",
         "step1_desc": "Create your account and setup your business profile in less than 2 minutes.",
         "step2_title": "Add Inventory",
@@ -78,13 +79,13 @@
         "step3_title": "Start Selling",
         "step3_desc": "Generate bills, track expenses, and watch your business grow with real-time analytics.",
         "cta_title": "Ready to boost your business efficiency?",
-        "cta_desc": "Join 1,000+ retailers who have switched to BuildMate ERP and saved average 15 hours every week.",
+        "cta_desc": "Join 1,000+ retailers who have switched to BillScale and saved an average of 15 hours every week on billing & stock.",
         "start_trial": "Start My Free Trial",
         "growth_journey": "Start your growth journey today.",
         "no_card_req": "No credit card required. Cancel anytime. 14-day free trial on all premium plans.",
         "create_account": "Create My Account",
         "talk_sales": "Talk to Sales",
-        "footer_desc": "The modern retail OS for Bharat. Helping small and medium businesses digitize and scale.",
+        "footer_desc": "Smart GST billing, invoicing, and inventory software for Bharat. Helping shops and businesses bill faster and scale.",
         "product": "Product",
         "support_label": "Support",
         "legal": "Legal",
@@ -118,7 +119,7 @@
         "register_success": "Account created successfully!"
     },
     "dashboard": {
-        "title": "BusinessMate Overview",
+        "title": "BillScale Overview",
         "subtitle": "Real-time insights into your business growth",
         "today_sales": "Today's Sales",
         "total_revenue": "Total Revenue",
@@ -373,7 +374,7 @@
     },
     "pricing": {
         "title": "Pick Your Power",
-        "subtitle": "Scale BusinessMate as your business grows",
+        "subtitle": "Scale BillScale as your business grows",
         "starter": "Starter",
         "professional": "Professional",
         "enterprise": "Enterprise",
@@ -400,18 +401,19 @@
         "charge_name_placeholder": "Charge Name (e.g. Labour)"
     },
     "seo": {
-        "title": "BusinessMate ERP - India's #1 Business & Staff ERP App",
-        "description": "Digitize your business with BusinessMate ERP. The most advanced ERP for inventory tracking, digital billing, and real-time staff management."
+        "title": "BillScale - Smart GST Billing, Invoicing & Inventory Software",
+        "description": "BillScale is India's fast GST billing, invoicing, inventory tracking, and customer ledger software for retail shops, wholesalers, and growing businesses.",
+        "keywords": "BillScale, billing software, GST billing software, invoice generator, POS billing app, inventory management, khata ledger, accounting software India"
     },
     "referral": {
         "title": "Refer & Get Rewarded",
-        "subtitle": "Invite other businesses to BusinessMate ERP and earn premium extensions or cash rewards.",
+        "subtitle": "Invite other businesses to BillScale and earn premium extensions or cash rewards.",
         "share_link": "Share your referral link",
         "copy_link": "Copy Link",
         "copied": "Referral link copied!",
         "how_it_works": "How it works",
         "step1": "Share your unique link with a business owner.",
-        "step2": "They register and start using BuildMate.",
+        "step2": "They register and start billing with BillScale.",
         "step3": "When they upgrade to a paid plan, you get rewards!",
         "stats_title": "Your Referral Stats",
         "total_referrals": "Total Referrals",
@@ -423,6 +425,6 @@
         "free_user": "Free User",
         "reward_added": "+30 Days Added",
         "wait_upgrade": "Wait for Upgrade",
-        "referral_bonus_msg": "Refer 12 businesses who upgrade, and you essentially get the entire year of BuildMate ERP for free!"
+        "referral_bonus_msg": "Refer 12 businesses who upgrade, and you essentially get the entire year of BillScale for free!"
     }
 }

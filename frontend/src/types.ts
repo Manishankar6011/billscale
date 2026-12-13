@@ -21,6 +21,7 @@ export interface Tenant {
   stateCode?: string;
   invoiceFormat?: 'thermal' | 'modern' | 'gst';
   businessType?: string;
+  onboardingCompleted?: boolean;
   enableInventoryImageUpload?: boolean;
   paymentGateway?: {
     provider: 'razorpay' | 'none';
@@ -42,10 +43,13 @@ export interface User {
   _id?: string;
   name: string;
   email: string;
+  avatar?: string;
+  authProvider?: "local" | "google";
   role: "super-admin" | "owner" | "accountant" | "staff";
   tenantId: Tenant | string | null;
   companyName: string;
   businessType: string;
+  onboardingCompleted?: boolean;
   planType?: "free" | "basic" | "business";
   subscriptionStatus: "active" | "inactive" | "trial";
   subscriptionExpiryDate?: string;

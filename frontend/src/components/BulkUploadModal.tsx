@@ -324,12 +324,12 @@ const BulkUploadModal: React.FC<BulkUploadModalProps> = ({ isOpen, onClose, onSu
                 {/* Content */}
                 <div className="flex-1 overflow-hidden flex flex-col p-4 md:p-8">
                     {data.length === 0 ? (
-                        <div className="flex-1 flex flex-col items-center justify-center border-4 border-dashed border-slate-100 rounded-[2rem] bg-slate-50/30">
-                            <div className="w-20 h-20 bg-primary-50 text-primary-600 rounded-3xl flex items-center justify-center mb-6">
-                                <Upload size={40} />
+                        <div className="flex-1 flex flex-col items-center justify-center border-4 border-dashed border-slate-200 rounded-3xl bg-surface">
+                            <div className="w-20 h-20 bg-navy-900 text-accent-400 rounded-3xl flex items-center justify-center mb-6 shadow-lg shadow-navy-950/15">
+                                <Upload size={36} />
                             </div>
-                            <h3 className="text-xl font-bold text-slate-800 mb-2">Select Inventory File</h3>
-                            <p className="text-slate-400 mb-8 max-w-xs text-center">Supported formats: .xlsx, .xls, .csv. Columns: Name, Price, Stock, etc.</p>
+                            <h3 className="text-xl font-black text-navy-900 mb-2">Select Inventory File</h3>
+                            <p className="text-slate-500 mb-8 max-w-xs text-center">Supported formats: .xlsx, .xls, .csv. Columns: Name, Price, Stock, etc.</p>
                             <input 
                                 type="file" 
                                 ref={fileInputRef} 
@@ -340,17 +340,17 @@ const BulkUploadModal: React.FC<BulkUploadModalProps> = ({ isOpen, onClose, onSu
                             <button 
                                 onClick={() => fileInputRef.current?.click()}
                                 disabled={isProcessing}
-                                className="px-8 py-4 bg-primary-600 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl shadow-primary-200 hover:bg-primary-700 transition-all flex items-center gap-3"
+                                className="px-8 py-4 bg-accent-600 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-lg shadow-accent-600/25 hover:bg-accent-700 transition-all flex items-center gap-3"
                             >
                                 {isProcessing ? <Loader2 className="animate-spin" size={18} /> : <Upload size={18} />}
                                 Browse Files
                             </button>
 
-                            <div className="mt-8 pt-8 border-t border-slate-100 flex flex-col items-center">
+                            <div className="mt-8 pt-8 border-t border-slate-200 flex flex-col items-center">
                                 <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest mb-4">New to bulk upload?</p>
                                 <button 
                                     onClick={downloadTemplate}
-                                    className="flex items-center gap-2 text-primary-600 hover:text-primary-700 font-bold transition-all group"
+                                    className="flex items-center gap-2 text-accent-600 hover:text-accent-700 font-bold transition-all group"
                                 >
                                     <FileSpreadsheet size={18} className="group-hover:scale-110 transition-transform" />
                                     Download Sample Template
@@ -381,7 +381,7 @@ const BulkUploadModal: React.FC<BulkUploadModalProps> = ({ isOpen, onClose, onSu
                                         </button>
                                         <button 
                                             onClick={() => setAllBatches('Wholesale')}
-                                            className="px-2 py-1 md:px-3 md:py-1.5 bg-blue-50 text-blue-700 rounded-lg text-[9px] md:text-[10px] font-black uppercase tracking-widest hover:bg-blue-100 transition-all border border-blue-200/50"
+                                            className="px-2 py-1 md:px-3 md:py-1.5 bg-navy-50 text-navy-800 rounded-lg text-[9px] md:text-[10px] font-black uppercase tracking-widest hover:bg-navy-900 hover:text-white transition-all border border-navy-200/70"
                                         >
                                             Wholesale
                                         </button>
@@ -564,7 +564,7 @@ const BulkUploadModal: React.FC<BulkUploadModalProps> = ({ isOpen, onClose, onSu
                             <button 
                                 onClick={handleSave}
                                 disabled={isSaving}
-                                className="w-full md:w-auto px-10 py-3 md:py-4 bg-primary-600 text-white rounded-xl md:rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl shadow-primary-200 hover:bg-primary-700 transition-all flex items-center justify-center gap-3 active:scale-95"
+                                className="w-full md:w-auto px-10 py-3 md:py-4 bg-accent-600 text-white rounded-xl md:rounded-2xl font-black uppercase tracking-widest text-xs shadow-lg shadow-accent-600/25 hover:bg-accent-700 transition-all flex items-center justify-center gap-3 active:scale-95"
                             >
                                 {isSaving ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
                                 Confirm & Save Stock

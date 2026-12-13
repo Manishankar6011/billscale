@@ -249,7 +249,7 @@ export const verifyCustomDomain = async (req: AuthRequest, res: Response) => {
         }
 
         const domain = tenant.customDomain;
-        const appDomain = process.env.APP_DOMAIN || 'buildmate-erp.vercel.app';
+        const appDomain = process.env.APP_DOMAIN || 'billscale.in';
         let isVerified = false;
         let foundRecord = null;
 

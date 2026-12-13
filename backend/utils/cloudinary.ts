@@ -12,7 +12,7 @@ cloudinary.config({
  * @param folder Folder name in cloudinary
  * @returns Secure URL of the uploaded image
  */
-export const uploadImage = async (base64String: string, folder: string = 'buildmate_logos'): Promise<string> => {
+export const uploadImage = async (base64String: string, folder: string = 'billscale_logos'): Promise<string> => {
     try {
         const result = await cloudinary.uploader.upload(base64String, {
             folder: folder,

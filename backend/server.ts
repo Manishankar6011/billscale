@@ -79,14 +79,14 @@ if (process.env.NODE_ENV === "production") {
   });
 } else {
   app.get("/", (req: Request, res: Response) => {
-    res.send("BuildMate ERP API is running (Development Mode)...");
+    res.send("BillScale API is running (Development Mode)...");
   });
 }
 
 // Database Connection
 const PORT = process.env.PORT || 5000;
 const MONGO_URI =
-  process.env.MONGO_URI || "mongodb://localhost:27017/buildmate_erp";
+  process.env.MONGO_URI || "mongodb://localhost:27017/billscale";
 
 mongoose
   .connect(MONGO_URI, {

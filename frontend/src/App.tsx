@@ -9,6 +9,7 @@ import { ToastContainer } from "./components/Toast";
 import { useAuth } from "./context/AuthContext";
 import Layout from "./components/Layout";
 import ErrorBoundary from "./components/ErrorBoundary";
+import GoogleOneTap from "./components/GoogleOneTap";
 import { Loader2 } from "lucide-react";
 import { usePermission } from "./hooks/usePermission";
 
@@ -23,6 +24,7 @@ const PermissionRoute = ({ module, children }: { module: string; children: React
 // Lazy Loaded Components
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
+const Onboarding = lazy(() => import("./pages/Onboarding"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Inventory = lazy(() => import("./pages/Inventory"));
 const Purchases = lazy(() => import("./pages/Purchases"));
@@ -48,8 +50,13 @@ const Terms = lazy(() => import("./pages/Terms"));
 const Catalog = lazy(() => import("./pages/Catalog"));
 
 const PageLoader = () => (
-  <div className="flex items-center justify-center min-h-screen bg-slate-50">
-    <Loader2 className="w-10 h-10 text-primary-600 animate-spin" />
+  <div className="flex flex-col items-center justify-center min-h-screen bg-surface gap-4">
+    <div className="w-14 h-14 rounded-2xl bg-navy-900 flex items-center justify-center shadow-xl shadow-navy-950/20">
+      <Loader2 className="w-7 h-7 text-accent-500 animate-spin" />
+    </div>
+    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-navy-700 animate-pulse">
+      Loading BillScale...
+    </p>
   </div>
 );
 
@@ -82,13 +89,44 @@ const App: React.FC = () => {
   return (
     <ToastProvider>
       <ToastContainer />
+      <GoogleOneTap />
       <Suspense fallback={<PageLoader />}>
         <ErrorBoundary>
           <Routes>
           {/* Public Routes */}
           <Route path="/" element={<Landing />} />
-          <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <Login />} />
-          <Route path="/register" element={user ? <Navigate to="/dashboard" replace /> : <Register />} />
+          <Route
+            path="/login"
+            element={
+              user ? (
+                <Navigate to={user.onboardingCompleted === false ? "/onboarding" : "/dashboard"} replace />
+              ) : (
+                <Login />
+              )
+            }
+          />
+          <Route
+            path="/register"
+            element={
+              user ? (
+                <Navigate to={user.onboardingCompleted === false ? "/onboarding" : "/dashboard"} replace />
+              ) : (
+                <Register />
+              )
+            }
+          />
+          <Route
+            path="/onboarding"
+            element={
+              !user ? (
+                <Navigate to="/login" replace />
+              ) : user.onboardingCompleted !== false ? (
+                <Navigate to="/dashboard" replace />
+              ) : (
+                <Onboarding />
+              )
+            }
+          />
           <Route path="/reset-password/:token" element={<ResetPassword />} />
           <Route path="/public-invoice/:id" element={<PublicInvoice />} />
           <Route path="/contact" element={<Contact />} />
@@ -101,7 +139,15 @@ const App: React.FC = () => {
           {/* Protected Dashboard Routes */}
           <Route
             path="/dashboard"
-            element={user ? <Layout /> : <Navigate to="/login" />}
+            element={
+              !user ? (
+                <Navigate to="/login" />
+              ) : user.onboardingCompleted === false ? (
+                <Navigate to="/onboarding" replace />
+              ) : (
+                <Layout />
+              )
+            }
           >
             <Route index element={<Dashboard />} />
             <Route path="inventory" element={<PermissionRoute module="inventory"><Inventory /></PermissionRoute>} />

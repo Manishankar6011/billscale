@@ -151,27 +151,27 @@ const Attendance = () => {
   if (loading) return <TableSkeleton rows={10} />;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="space-y-6 pb-40 lg:pb-24">
+      <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">
+          <h1 className="text-2xl font-black text-navy-900 tracking-tight">
             {t("common.attendance")}
           </h1>
-          <p className="text-slate-500">{t("staff.mark_presence")}</p>
+          <p className="text-slate-500 text-sm font-medium mt-0.5">{t("staff.mark_presence")}</p>
         </div>
-        <div className="flex items-center gap-3 p-2 bg-white rounded-2xl border border-slate-100 shadow-sm relative">
+        <div className="flex items-center gap-2 p-1.5 bg-navy-50/70 rounded-2xl border border-navy-100 relative w-fit">
           <button
             onClick={() => setDate(subDays(date, 1))}
-            className="p-2 hover:bg-slate-50 rounded-xl transition-all"
+            className="p-2 hover:bg-white rounded-xl transition-all text-navy-700"
           >
-            <ChevronLeft size={20} className="text-slate-400" />
+            <ChevronLeft size={18} />
           </button>
           <div
             onClick={handleDateClick}
-            className="flex items-center gap-2 px-2 relative group cursor-pointer hover:bg-slate-50 rounded-xl transition-all py-1"
+            className="flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 relative group cursor-pointer hover:border-navy-300 rounded-xl transition-all"
           >
-            <Calendar size={18} className="text-primary-600" />
-            <span className="text-sm font-black text-slate-700 uppercase tracking-tighter min-w-[100px] text-center">
+            <Calendar size={16} className="text-accent-600" />
+            <span className="text-xs font-black text-navy-900 uppercase tracking-tight min-w-[96px] text-center">
               {isSameDay(date, new Date())
                 ? t("dashboard.today")
                 : format(date, "dd MMM yyyy")}
@@ -186,77 +186,77 @@ const Attendance = () => {
           </div>
           <button
             onClick={() => setDate(addDays(date, 1))}
-            className="p-2 hover:bg-slate-50 rounded-xl transition-all"
+            className="p-2 hover:bg-white rounded-xl transition-all text-navy-700"
           >
-            <ChevronRight size={20} className="text-slate-400" />
+            <ChevronRight size={18} />
           </button>
         </div>
       </div>
 
-      <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50/50">
-                <th className="px-6 py-4 text-xs font-black uppercase text-slate-400 tracking-widest">
+              <tr className="bg-navy-50/90 border-b border-navy-100">
+                <th className="px-6 py-4 text-[10px] font-black uppercase text-navy-700 tracking-widest">
                   {t("staff.employee")}
                 </th>
-                <th className="px-6 py-4 text-xs font-black uppercase text-slate-400 tracking-widest text-center">
+                <th className="px-6 py-4 text-[10px] font-black uppercase text-navy-700 tracking-widest text-center">
                   {t("dashboard.status")}
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-50">
+            <tbody className="divide-y divide-slate-100">
               {staffList.map((staff) => {
                 const currentStatus = getStatus(staff._id!);
                 return (
                   <tr
                     key={staff._id}
-                    className="hover:bg-slate-50/50 transition-colors"
+                    className="hover:bg-navy-50/30 transition-colors"
                   >
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center font-bold text-slate-500">
+                        <div className="w-10 h-10 bg-navy-900 text-accent-400 rounded-xl flex items-center justify-center font-black">
                           {staff.name.charAt(0)}
                         </div>
                         <div>
-                          <p className="font-bold text-slate-800">
+                          <p className="font-bold text-navy-900">
                             {staff.name}
                           </p>
-                          <p className="text-xs text-slate-400 uppercase tracking-widest">
+                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                             {staff.role}
                           </p>
                         </div>
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="flex items-center justify-center gap-2">
+                      <div className="flex flex-wrap items-center justify-center gap-2">
                         <button
                           onClick={() => updateStatus(staff._id!, "full-day")}
-                          className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all flex items-center gap-2 ${
+                          className={`px-3 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-black uppercase tracking-widest transition-all flex items-center gap-1.5 border ${
                             currentStatus === "full-day"
-                              ? "bg-emerald-600 text-white shadow-lg shadow-emerald-100"
-                              : "bg-emerald-50 text-emerald-600 hover:bg-emerald-100"
+                              ? "bg-emerald-600 text-white border-emerald-600 shadow-md shadow-emerald-600/20"
+                              : "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
                           }`}
                         >
                           <Check size={14} /> {t("staff.full_day")}
                         </button>
                         <button
                           onClick={() => updateStatus(staff._id!, "half-day")}
-                          className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all flex items-center gap-2 ${
+                          className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all flex items-center gap-2 border ${
                             currentStatus === "half-day"
-                              ? "bg-amber-500 text-white shadow-lg shadow-amber-100"
-                              : "bg-amber-50 text-amber-600 hover:bg-amber-100"
+                              ? "bg-accent-600 text-white border-accent-600 shadow-md shadow-accent-600/20"
+                              : "bg-accent-50 text-accent-700 border-accent-200 hover:bg-accent-100"
                           }`}
                         >
                           <Clock size={14} /> {t("staff.half_day")}
                         </button>
                         <button
                           onClick={() => updateStatus(staff._id!, "absent")}
-                          className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all flex items-center gap-2 ${
+                          className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all flex items-center gap-2 border ${
                             currentStatus === "absent"
-                              ? "bg-rose-600 text-white shadow-lg shadow-rose-100"
-                              : "bg-rose-50 text-rose-600 hover:bg-rose-100"
+                              ? "bg-rose-600 text-white border-rose-600 shadow-md shadow-rose-600/20"
+                              : "bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100"
                           }`}
                         >
                           <X size={14} /> {t("staff.absent")}
@@ -271,13 +271,13 @@ const Attendance = () => {
         </div>
       </div>
 
-      <div className="fixed bottom-10 left-1/2 -translate-x-1/2 lg:left-[calc(50%+128px)] z-40">
+      <div className="fixed bottom-24 lg:bottom-10 left-1/2 -translate-x-1/2 lg:left-[calc(50%+128px)] z-40">
         <button
           onClick={saveAttendance}
           disabled={saveMutation.isPending}
-          className="btn-primary py-4 px-12 rounded-2xl shadow-2xl flex items-center gap-3 animate-in slide-in-from-bottom-10"
+          className="bg-accent-600 hover:bg-accent-700 text-white font-black text-xs uppercase tracking-widest py-3.5 sm:py-4 px-8 sm:px-10 rounded-2xl shadow-xl shadow-accent-600/30 flex items-center gap-2.5 whitespace-nowrap animate-in slide-in-from-bottom-10 transition-all active:scale-95"
         >
-          <Save size={20} />
+          <Save size={18} />
           {saveMutation.isPending
             ? t("staff.saving")
             : t("staff.save_attendance")}

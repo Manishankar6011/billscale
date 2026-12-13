@@ -248,7 +248,7 @@ const Customers = () => {
         summary: res.data.summary,
         transactions: res.data.transactions,
         dateRange: { start: reportStartDate, end: reportEndDate },
-        companyName: user?.companyName || "BUILDMATE ERP"
+        companyName: user?.companyName || "BILLSCALE"
       });
       
       showToast("Report generated successfully", "success");
@@ -263,7 +263,7 @@ const Customers = () => {
   const handleDownloadItems = () => {
     if (!selected || customerItems.length === 0) return;
     try {
-      generateCustomerItemsPDF(selected, customerItems, user?.companyName || "BUILDMATE ERP");
+      generateCustomerItemsPDF(selected, customerItems, user?.companyName || "BILLSCALE");
       showToast("Items list downloaded successfully", "success");
     } catch (err) {
       showToast("Failed to generate PDF", "error");
@@ -328,27 +328,27 @@ const Customers = () => {
     <div className="space-y-6">
       {/* Customer Detail side panel */}
       {selected && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] flex items-center justify-center p-2 sm:p-4 animate-in fade-in duration-200">
-          <div className="bg-white w-full max-w-4xl max-h-[92vh] rounded-[2rem] shadow-2xl flex flex-col overflow-hidden border border-slate-100 animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-[100] flex items-center justify-center p-2 sm:p-4 animate-in fade-in duration-200">
+          <div className="bg-white w-full max-w-4xl max-h-[92vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-slate-200 animate-in zoom-in-95 duration-200">
             {/* Header */}
-            <div className="p-5 sm:p-6 bg-slate-900 text-white flex items-center justify-between">
+            <div className="p-5 sm:p-6 bg-navy-900 text-white flex items-center justify-between">
               <div className="flex items-center gap-3 sm:gap-4">
-                <div className="w-12 h-12 bg-primary-600 rounded-2xl flex items-center justify-center text-white font-black text-xl shadow-lg shadow-primary-900/50">
+                <div className="w-12 h-12 bg-accent-600 rounded-2xl flex items-center justify-center text-white font-black text-xl shadow-lg">
                   {(selected.name || "C").charAt(0).toUpperCase()}
                 </div>
                 <div>
                   <h3 className="text-lg sm:text-xl font-black tracking-tight flex items-center gap-2">
                     {selected.name}
                   </h3>
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300 font-medium mt-0.5">
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-navy-200 font-medium mt-0.5">
                     {selected.phone && (
                       <span className="flex items-center gap-1">
-                        <Phone size={12} className="text-slate-400" /> {selected.phone}
+                        <Phone size={12} className="text-accent-400" /> {selected.phone}
                       </span>
                     )}
                     {selected.address && (
                       <span className="flex items-center gap-1 max-w-xs truncate">
-                        <MapPin size={12} className="text-slate-400" /> {selected.address}
+                        <MapPin size={12} className="text-accent-400" /> {selected.address}
                       </span>
                     )}
                   </div>
@@ -358,7 +358,7 @@ const Customers = () => {
                 {selected.phone && (Number(selected.totalDue) || 0) > 0 && (
                   <a
                     href={`https://wa.me/${formatWhatsAppPhone(selected.phone)}?text=${encodeURIComponent(
-                      `Hello ${selected.name},\nYour total outstanding dues amount is: Rs. ${(Number(selected.totalDue) || 0).toLocaleString()}.\nPlease clear the payment at your earliest convenience.\nThank you,\n${user?.companyName || "BuildMate ERP"}`
+                      `Hello ${selected.name},\nYour total outstanding dues amount is: Rs. ${(Number(selected.totalDue) || 0).toLocaleString()}.\nPlease clear the payment at your earliest convenience.\nThank you,\n${user?.companyName || "BillScale"}`
                     )}`}
                     target="_blank"
                     rel="noreferrer"
@@ -370,7 +370,7 @@ const Customers = () => {
                 )}
                 <button
                   onClick={() => setSelected(null)}
-                  className="p-2.5 bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white rounded-xl transition-all"
+                  className="p-2.5 bg-navy-800 hover:bg-navy-700 text-navy-200 hover:text-white rounded-xl transition-all"
                 >
                   <X size={20} />
                 </button>
@@ -378,7 +378,7 @@ const Customers = () => {
             </div>
 
             {/* Dues and Business Summary Cards */}
-            <div className="p-4 sm:p-6 bg-slate-50 border-b border-slate-100">
+            <div className="p-4 sm:p-6 bg-surface-50 border-b border-slate-200">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                 {/* Total Dues Card */}
                 <div
@@ -411,23 +411,23 @@ const Customers = () => {
                 </div>
 
                 {/* Total Business Card */}
-                <div className="p-4 rounded-2xl bg-white border border-slate-200 text-slate-800 shadow-sm">
+                <div className="p-4 rounded-2xl bg-navy-900 text-white border border-navy-800 shadow-sm">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-navy-300">
                       Total Business
                     </span>
-                    <TrendingUp size={16} className="text-primary-600" />
+                    <TrendingUp size={16} className="text-accent-400" />
                   </div>
-                  <p className="text-2xl sm:text-3xl font-black text-slate-800 tracking-tight">
+                  <p className="text-2xl sm:text-3xl font-black text-white tracking-tight">
                     ₹{Number(selected.totalAmount || 0).toLocaleString()}
                   </p>
-                  <p className="text-[11px] font-bold text-slate-500 mt-1">
+                  <p className="text-[11px] font-semibold text-navy-200 mt-1">
                     Total {selected.invoiceCount} invoices generated
                   </p>
                 </div>
 
                 {/* Total Paid Card */}
-                <div className="p-4 rounded-2xl bg-white border border-slate-200 text-slate-800 shadow-sm">
+                <div className="p-4 rounded-2xl bg-white border border-slate-200 text-navy-900 shadow-sm">
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
                       Total Paid
@@ -446,26 +446,26 @@ const Customers = () => {
               </div>
 
               {/* Action Buttons */}
-              <div className="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-slate-200/60">
+              <div className="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-slate-200/80">
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setActiveTab('ledger')}
                     className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
                       activeTab === 'ledger'
-                        ? "bg-slate-900 text-white shadow"
-                        : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
+                        ? "bg-navy-900 text-white shadow"
+                        : "bg-white text-navy-800 border border-slate-200 hover:bg-navy-50"
                     }`}
                   >
                     <div className="flex items-center gap-1.5">
-                      <Receipt size={14} /> Date-Wise Invoices & Items
+                      <Receipt size={14} /> Date-Wise Invoices &amp; Items
                     </div>
                   </button>
                   <button
                     onClick={() => setActiveTab('items')}
                     className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
                       activeTab === 'items'
-                        ? "bg-slate-900 text-white shadow"
-                        : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
+                        ? "bg-navy-900 text-white shadow"
+                        : "bg-white text-navy-800 border border-slate-200 hover:bg-navy-50"
                     }`}
                   >
                     <div className="flex items-center gap-1.5">
@@ -477,13 +477,13 @@ const Customers = () => {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setShowReportModal(true)}
-                    className="flex items-center gap-1.5 px-3 py-2 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-bold hover:bg-slate-100 transition-colors shadow-sm"
+                    className="flex items-center gap-1.5 px-3 py-2 bg-white text-navy-800 border border-slate-200 rounded-xl text-xs font-bold hover:bg-navy-50 transition-colors shadow-sm"
                   >
                     <ArrowDownToLine size={14} /> PDF Statement
                   </button>
                   <button
                     onClick={() => setShowPaymentModal(true)}
-                    className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-black hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-200"
+                    className="flex items-center gap-1.5 px-4 py-2 bg-accent-600 text-white rounded-xl text-xs font-black hover:bg-accent-700 transition-colors shadow-lg shadow-accent-600/30"
                   >
                     <IndianRupee size={14} /> Receive Payment
                   </button>
@@ -817,18 +817,18 @@ const Customers = () => {
 
       {/* Payment Modal */}
       {showPaymentModal && selected && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[110] flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in duration-200">
-            <div className="bg-primary-600 p-6 text-white text-center">
-              <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-md">
-                <CreditCard size={32} />
+        <div className="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-[110] flex items-center justify-center p-4">
+          <div className="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden border border-slate-200 animate-in zoom-in duration-200">
+            <div className="bg-navy-900 p-6 text-white text-center">
+              <div className="w-14 h-14 bg-accent-600 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg">
+                <CreditCard size={28} />
               </div>
               <h3 className="text-xl font-black">Receive Payment</h3>
-              <p className="text-primary-100 text-sm mt-1">from {selected.name}</p>
+              <p className="text-navy-200 text-sm mt-1">from {selected.name}</p>
             </div>
             <form onSubmit={handlePaymentSubmit} className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-black uppercase tracking-widest text-slate-500 mb-2">
+                <label className="block text-xs font-black uppercase tracking-widest text-navy-800 mb-2">
                   Amount Received (₹)
                 </label>
                 <div className="relative">
@@ -839,19 +839,19 @@ const Customers = () => {
                     min="1"
                     value={paymentAmount}
                     onChange={(e) => setPaymentAmount(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3 pl-12 pr-4 text-slate-800 font-bold focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all"
+                    className="w-full bg-surface-50 border border-slate-200 rounded-xl py-3 pl-12 pr-4 text-navy-900 font-bold focus:bg-white focus:ring-4 focus:ring-accent-500/10 focus:border-accent-500 outline-none transition-all"
                     placeholder="Enter amount"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-black uppercase tracking-widest text-slate-500 mb-2">
+                <label className="block text-xs font-black uppercase tracking-widest text-navy-800 mb-2">
                   Payment Mode
                 </label>
                 <select
                   value={paymentMode}
                   onChange={(e) => setPaymentMode(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-slate-800 font-bold focus:ring-2 focus:ring-primary-500 outline-none"
+                  className="w-full bg-surface-50 border border-slate-200 rounded-xl p-3 text-navy-900 font-bold focus:bg-white focus:ring-4 focus:ring-accent-500/10 focus:border-accent-500 outline-none"
                 >
                   <option value="cash">Cash</option>
                   <option value="upi">UPI</option>
@@ -860,13 +860,13 @@ const Customers = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-black uppercase tracking-widest text-slate-500 mb-2">
+                <label className="block text-xs font-black uppercase tracking-widest text-navy-800 mb-2">
                   Notes (Optional)
                 </label>
                 <textarea
                   value={paymentNotes}
                   onChange={(e) => setPaymentNotes(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-slate-800 font-medium focus:ring-2 focus:ring-primary-500 outline-none resize-none"
+                  className="w-full bg-surface-50 border border-slate-200 rounded-xl p-3 text-navy-900 font-medium focus:bg-white focus:ring-4 focus:ring-accent-500/10 focus:border-accent-500 outline-none resize-none"
                   placeholder="e.g. Cleared pending dues"
                   rows={2}
                 />
@@ -875,14 +875,14 @@ const Customers = () => {
                 <button
                   type="button"
                   onClick={() => setShowPaymentModal(false)}
-                  className="flex-1 py-3 text-slate-500 font-bold hover:bg-slate-50 rounded-2xl transition-colors"
+                  className="flex-1 py-3 text-slate-500 font-bold hover:bg-slate-100 rounded-xl transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submittingPayment}
-                  className="flex-1 py-3 bg-primary-600 text-white font-bold rounded-2xl hover:bg-primary-700 transition-colors shadow-lg shadow-primary-200 disabled:opacity-70 flex justify-center items-center gap-2"
+                  className="flex-1 py-3 bg-accent-600 text-white font-black uppercase tracking-wider text-xs rounded-xl hover:bg-accent-700 transition-colors shadow-lg shadow-accent-600/30 disabled:opacity-70 flex justify-center items-center gap-2"
                 >
                   {submittingPayment ? <Loader2 size={18} className="animate-spin" /> : 'Save Payment'}
                 </button>
@@ -894,50 +894,50 @@ const Customers = () => {
 
       {/* Report Modal */}
       {showReportModal && selected && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[110] flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in duration-200">
-            <div className="bg-slate-800 p-6 text-white text-center">
-              <div className="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-md">
-                <FileText size={32} />
+        <div className="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-[110] flex items-center justify-center p-4">
+          <div className="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden border border-slate-200 animate-in zoom-in duration-200">
+            <div className="bg-navy-900 p-6 text-white text-center">
+              <div className="w-14 h-14 bg-navy-800 border border-navy-700 text-accent-400 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                <FileText size={28} />
               </div>
               <h3 className="text-xl font-black">Download Report</h3>
-              <p className="text-slate-300 text-sm mt-1">for {selected.name}</p>
+              <p className="text-navy-200 text-sm mt-1">for {selected.name}</p>
             </div>
             <form onSubmit={handleDownloadReport} className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-black uppercase tracking-widest text-slate-500 mb-2">
+                <label className="block text-xs font-black uppercase tracking-widest text-navy-800 mb-2">
                   Start Date (Optional)
                 </label>
                 <input
                   type="date"
                   value={reportStartDate}
                   onChange={(e) => setReportStartDate(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-slate-800 font-bold focus:ring-2 focus:ring-primary-500 outline-none"
+                  className="w-full bg-surface-50 border border-slate-200 rounded-xl p-3 text-navy-900 font-bold focus:bg-white focus:border-accent-500 outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs font-black uppercase tracking-widest text-slate-500 mb-2">
+                <label className="block text-xs font-black uppercase tracking-widest text-navy-800 mb-2">
                   End Date (Optional)
                 </label>
                 <input
                   type="date"
                   value={reportEndDate}
                   onChange={(e) => setReportEndDate(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-slate-800 font-bold focus:ring-2 focus:ring-primary-500 outline-none"
+                  className="w-full bg-surface-50 border border-slate-200 rounded-xl p-3 text-navy-900 font-bold focus:bg-white focus:border-accent-500 outline-none"
                 />
               </div>
               <div className="flex gap-3 pt-4">
                 <button
                   type="button"
                   onClick={() => setShowReportModal(false)}
-                  className="flex-1 py-3 text-slate-500 font-bold hover:bg-slate-50 rounded-2xl transition-colors"
+                  className="flex-1 py-3 text-slate-500 font-bold hover:bg-slate-100 rounded-xl transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={generatingReport}
-                  className="flex-1 py-3 bg-slate-800 text-white font-bold rounded-2xl hover:bg-slate-900 transition-colors shadow-lg disabled:opacity-70 flex justify-center items-center gap-2"
+                  className="flex-1 py-3 bg-accent-600 text-white font-black uppercase tracking-wider text-xs rounded-xl hover:bg-accent-700 transition-colors shadow-lg shadow-accent-600/30 disabled:opacity-70 flex justify-center items-center gap-2"
                 >
                   {generatingReport ? <Loader2 size={18} className="animate-spin" /> : 'Download PDF'}
                 </button>
@@ -947,11 +947,11 @@ const Customers = () => {
         </div>
       )}
 
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">Customers</h1>
-          <p className="text-slate-500">
-            View and manage your customer database
+          <h1 className="text-2xl font-black text-navy-900 tracking-tight">Customers</h1>
+          <p className="text-slate-500 text-sm font-medium">
+            View and manage your customer database &amp; udhaar
           </p>
         </div>
         <button
@@ -968,42 +968,42 @@ const Customers = () => {
             });
             setShowCustomerModal(true);
           }}
-          className="flex items-center gap-2 bg-primary-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-primary-700 transition-all shadow-lg shadow-primary-100"
+          className="flex items-center justify-center gap-2 bg-accent-600 text-white px-6 py-3.5 rounded-2xl font-black uppercase tracking-wider text-xs hover:bg-accent-700 transition-all shadow-[0_10px_24px_-6px_rgba(234,88,12,0.45)] active:scale-95"
         >
-          <Plus size={20} />
+          <Plus size={18} />
           Add Customer
         </button>
       </div>
 
-      {/* Summary Cards */}
+      {/* Summary Cards: 30% Navy + White */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white border border-slate-100 rounded-3xl p-6 shadow-sm">
+        <div className="bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white border border-navy-700/70 rounded-3xl p-6 shadow-lg">
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-primary-50 text-primary-600 rounded-xl">
+            <div className="p-2.5 bg-accent-600 text-white rounded-xl">
               <Users size={18} />
             </div>
-            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+            <p className="text-[10px] font-black uppercase tracking-widest text-navy-300">
               Total Customers
             </p>
           </div>
-          <p className="text-3xl font-black text-slate-800">{totalCustomers}</p>
+          <p className="text-3xl font-black text-white">{totalCustomers}</p>
         </div>
-        <div className="bg-white border border-slate-100 rounded-3xl p-6 shadow-sm">
+        <div className="bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm">
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-emerald-50 text-emerald-600 rounded-xl">
+            <div className="p-2.5 bg-navy-900 text-accent-400 rounded-xl">
               <TrendingUp size={18} />
             </div>
             <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
               Total Revenue
             </p>
           </div>
-          <p className="text-3xl font-black text-slate-800">
+          <p className="text-3xl font-black text-navy-900">
             ₹{totalRevenue.toLocaleString()}
           </p>
         </div>
-        <div className="bg-white border border-rose-100 rounded-3xl p-6 shadow-sm">
+        <div className="bg-white border border-rose-200 rounded-3xl p-6 shadow-sm">
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-rose-50 text-rose-600 rounded-xl">
+            <div className="p-2.5 bg-rose-50 text-rose-600 rounded-xl border border-rose-100">
               <IndianRupee size={18} />
             </div>
             <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
@@ -1017,12 +1017,12 @@ const Customers = () => {
       </div>
 
       {/* Search */}
-      <div className="flex items-center relative bg-white rounded-2xl border border-slate-100 shadow-sm focus-within:ring-2 focus-within:ring-primary-500 transition-all">
+      <div className="flex items-center relative bg-white rounded-2xl border border-slate-200/80 shadow-sm focus-within:ring-4 focus-within:ring-accent-500/10 focus-within:border-accent-500 transition-all">
         <Search className="absolute left-4 text-slate-400" size={20} />
         <input
           type="text"
           placeholder="Search by name or phone..."
-          className="w-full bg-transparent !border-none py-4 pl-12 pr-4 !outline-none text-slate-800 font-bold placeholder:font-medium"
+          className="w-full bg-transparent !border-none py-4 pl-12 pr-4 !outline-none text-navy-900 font-bold placeholder:font-medium"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -1034,39 +1034,39 @@ const Customers = () => {
           <div
             key={c._id}
             onClick={() => handleSelectCustomer(c)}
-            className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 cursor-pointer hover:shadow-md hover:border-primary-100 transition-all group"
+            className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 cursor-pointer hover:shadow-lg hover:border-navy-300 transition-all group"
           >
             <div className="flex items-start justify-between mb-4">
-              <div className="w-12 h-12 bg-gradient-to-br from-primary-500 to-primary-700 rounded-2xl flex items-center justify-center text-white font-black text-lg shadow-lg shadow-primary-100">
+              <div className="w-12 h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center font-black text-lg shadow-sm group-hover:bg-accent-600 group-hover:text-white transition-colors">
                 {(c.name || "C").charAt(0).toUpperCase()}
               </div>
               <div className="flex gap-2">
                 <button
                   onClick={(e) => handleEditCustomer(e, c)}
-                  className="p-2 bg-slate-50 text-slate-400 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-all"
+                  className="p-2 bg-surface-50 text-navy-700 hover:text-accent-600 hover:bg-accent-50 rounded-xl transition-all"
                 >
                   <Edit2 size={16} />
                 </button>
                 <button
                   onClick={(e) => handleDeleteCustomer(e, c)}
-                  className="p-2 bg-slate-50 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all"
+                  className="p-2 bg-surface-50 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all"
                 >
                   <Trash2 size={16} />
                 </button>
               </div>
             </div>
-            <h3 className="text-lg font-black text-slate-800 group-hover:text-primary-700 transition-colors tracking-tight">
+            <h3 className="text-lg font-black text-navy-900 group-hover:text-accent-600 transition-colors tracking-tight">
               {c.name}
             </h3>
             {c.phone && (
               <div className="flex items-center gap-2 mt-1">
-                <Phone size={12} className="text-slate-300" />
+                <Phone size={12} className="text-slate-400" />
                 <p className="text-sm text-slate-500 font-medium">{c.phone}</p>
               </div>
             )}
             {c.address && (
               <div className="flex items-center gap-2 mt-1">
-                <MapPin size={12} className="text-slate-300" />
+                <MapPin size={12} className="text-slate-400" />
                 <p className="text-sm text-slate-500 font-medium truncate">
                   {c.address}
                 </p>
@@ -1077,7 +1077,7 @@ const Customers = () => {
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                   Total Business
                 </p>
-                <p className="text-xl font-black text-primary-600">
+                <p className="text-xl font-black text-navy-900">
                   ₹{c.totalAmount.toLocaleString()}
                 </p>
               </div>
@@ -1093,10 +1093,10 @@ const Customers = () => {
               )}
               {c.lastSaleDate && (
                 <div className="text-right">
-                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-300">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
                     Last Sale
                   </p>
-                  <p className="text-xs font-bold text-slate-500">
+                  <p className="text-xs font-bold text-navy-700">
                     {format(new Date(c.lastSaleDate), "dd MMM yy")}
                   </p>
                 </div>
@@ -1108,10 +1108,10 @@ const Customers = () => {
 
       {filtered.length === 0 && (
         <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-slate-200">
-          <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Users className="text-slate-300" size={40} />
+          <div className="w-16 h-16 bg-navy-50 text-navy-300 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <Users size={32} />
           </div>
-          <h3 className="text-lg font-bold text-slate-800">
+          <h3 className="text-lg font-bold text-navy-900">
             No customers found
           </h3>
           <p className="text-slate-500">
@@ -1122,64 +1122,64 @@ const Customers = () => {
 
       {/* Add/Edit Customer Modal */}
       {showCustomerModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[120] flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in duration-200">
-            <div className="bg-primary-600 p-6 text-white flex items-center justify-between">
+        <div className="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-[120] flex items-center justify-center p-4">
+          <div className="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-slate-200 animate-in zoom-in duration-200">
+            <div className="bg-navy-900 p-6 text-white flex items-center justify-between">
               <h3 className="text-xl font-black">{isEditing ? 'Edit Customer' : 'Add New Customer'}</h3>
-              <button onClick={() => setShowCustomerModal(false)} className="text-white/80 hover:text-white">
+              <button onClick={() => setShowCustomerModal(false)} className="text-navy-200 hover:text-white">
                 <X size={24} />
               </button>
             </div>
             <form onSubmit={handleCustomerSubmit} className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
               <div>
-                <label className="block text-xs font-black uppercase tracking-widest text-slate-500 mb-2">Customer Name*</label>
+                <label className="block text-xs font-black uppercase tracking-widest text-navy-800 mb-2">Customer Name*</label>
                 <input
                   type="text"
                   required
                   value={customerForm.name}
                   onChange={(e) => setCustomerForm({ ...customerForm, name: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-slate-800 font-bold focus:ring-2 focus:ring-primary-500 outline-none"
+                  className="w-full bg-surface-50 border border-slate-200 rounded-xl p-3 text-navy-900 font-bold focus:bg-white focus:border-accent-500 focus:ring-4 focus:ring-accent-500/10 outline-none"
                   placeholder="e.g. Rahul Kumar"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-black uppercase tracking-widest text-slate-500 mb-2">Phone</label>
+                  <label className="block text-xs font-black uppercase tracking-widest text-navy-800 mb-2">Phone</label>
                   <input
                     type="tel"
                     value={customerForm.phone}
                     onChange={(e) => setCustomerForm({ ...customerForm, phone: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-slate-800 font-bold focus:ring-2 focus:ring-primary-500 outline-none"
+                    className="w-full bg-surface-50 border border-slate-200 rounded-xl p-3 text-navy-900 font-bold focus:bg-white focus:border-accent-500 outline-none"
                     placeholder="10 digit number"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-black uppercase tracking-widest text-slate-500 mb-2">GSTIN</label>
+                  <label className="block text-xs font-black uppercase tracking-widest text-navy-800 mb-2">GSTIN</label>
                   <input
                     type="text"
                     value={customerForm.gstin}
                     onChange={(e) => setCustomerForm({ ...customerForm, gstin: e.target.value.toUpperCase() })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-slate-800 font-bold focus:ring-2 focus:ring-primary-500 outline-none"
+                    className="w-full bg-surface-50 border border-slate-200 rounded-xl p-3 text-navy-900 font-bold focus:bg-white focus:border-accent-500 outline-none"
                     placeholder="GSTIN Number"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-black uppercase tracking-widest text-slate-500 mb-2">Email</label>
+                <label className="block text-xs font-black uppercase tracking-widest text-navy-800 mb-2">Email</label>
                 <input
                   type="email"
                   value={customerForm.email}
                   onChange={(e) => setCustomerForm({ ...customerForm, email: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-slate-800 font-bold focus:ring-2 focus:ring-primary-500 outline-none"
+                  className="w-full bg-surface-50 border border-slate-200 rounded-xl p-3 text-navy-900 font-bold focus:bg-white focus:border-accent-500 outline-none"
                   placeholder="customer@email.com"
                 />
               </div>
               <div>
-                <label className="block text-xs font-black uppercase tracking-widest text-slate-500 mb-2">Address</label>
+                <label className="block text-xs font-black uppercase tracking-widest text-navy-800 mb-2">Address</label>
                 <textarea
                   value={customerForm.address}
                   onChange={(e) => setCustomerForm({ ...customerForm, address: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-slate-800 font-medium focus:ring-2 focus:ring-primary-500 outline-none resize-none"
+                  className="w-full bg-surface-50 border border-slate-200 rounded-xl p-3 text-navy-900 font-medium focus:bg-white focus:border-accent-500 outline-none resize-none"
                   placeholder="Full address"
                   rows={2}
                 />
@@ -1188,14 +1188,14 @@ const Customers = () => {
                 <button
                   type="button"
                   onClick={() => setShowCustomerModal(false)}
-                  className="flex-1 py-3 text-slate-500 font-bold hover:bg-slate-50 rounded-2xl transition-colors"
+                  className="flex-1 py-3 text-slate-500 font-bold hover:bg-slate-100 rounded-xl transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submittingCustomer}
-                  className="flex-1 py-3 bg-primary-600 text-white font-bold rounded-2xl hover:bg-primary-700 transition-colors shadow-lg shadow-primary-200 disabled:opacity-70 flex justify-center items-center gap-2"
+                  className="flex-1 py-3 bg-accent-600 text-white font-black uppercase tracking-wider text-xs rounded-xl hover:bg-accent-700 transition-colors shadow-lg shadow-accent-600/30 disabled:opacity-70 flex justify-center items-center gap-2"
                 >
                   {submittingCustomer ? <Loader2 size={18} className="animate-spin" /> : (isEditing ? 'Update' : 'Add')}
                 </button>

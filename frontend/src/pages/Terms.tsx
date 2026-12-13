@@ -1,84 +1,104 @@
 import React from 'react';
-import { FileText, ClipboardList, Scale, AlertCircle, RefreshCcw, Handshake, ArrowLeft } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import {
+    FileText,
+    ClipboardList,
+    Scale,
+    AlertCircle,
+    RefreshCcw,
+    Handshake,
+} from 'lucide-react';
+import PublicPageShell from '../components/PublicPageShell';
+import SEO from '../components/SEO';
 
 const Terms = () => {
-    const navigate = useNavigate();
+    const sections = [
+        {
+            icon: Handshake,
+            title: '1. Acceptance of Terms',
+            body: 'By accessing or using BillScale, you agree to be bound by these Terms of Service. If you do not agree to these terms, please discontinue use of our platform.',
+        },
+        {
+            icon: ClipboardList,
+            title: '2. Subscription & Payments',
+            body: 'Fees for BillScale services are billed based on the plan you select (Free Starter, Basic Plan, or Business Pro). Completed payments are non-refundable. You are responsible for maintaining an active subscription to continue using premium features such as Bulk Upload and AI Assistant.',
+        },
+        {
+            icon: RefreshCcw,
+            title: '3. Renewals & Cancellations',
+            body: 'Subscriptions expire automatically at the end of the active billing period unless renewed. You may cancel or choose not to renew at any time; however, partial refunds are not issued for remaining days in a billing cycle.',
+        },
+        {
+            icon: Scale,
+            title: '4. Limitation of Liability',
+            body: 'BillScale is provided on an "as is" and "as available" basis. While we strive for high availability and accurate calculations, we are not liable for any indirect data loss, business interruption, or financial loss resulting from use of the platform. Always verify official GST filings with your tax advisor.',
+        },
+    ];
 
     return (
-        <div className="min-h-screen bg-slate-50 py-20 px-4">
-            <div className="max-w-4xl mx-auto mb-8">
-                <button 
-                    onClick={() => navigate(-1)}
-                    className="flex items-center gap-2 text-slate-500 hover:text-slate-800 font-bold transition-colors"
-                >
-                    <ArrowLeft size={20} /> Back
-                </button>
-            </div>
-            <div className="max-w-4xl mx-auto bg-white rounded-[3rem] p-10 md:p-16 shadow-2xl border border-slate-100">
-                <div className="flex items-center gap-4 mb-12">
-                    <div className="w-16 h-16 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center shadow-inner">
-                        <FileText size={32} />
+        <PublicPageShell maxWidthClass="max-w-4xl">
+            <SEO
+                title="Terms of Service - BillScale"
+                description="Read the Terms of Service for using BillScale GST billing, invoicing, and inventory software."
+                path="/terms"
+            />
+
+            <div className="bg-white rounded-3xl overflow-hidden shadow-[0_20px_50px_-15px_rgba(11,31,58,0.1)] border border-slate-200/80">
+                {/* 30% Navy Header Banner */}
+                <div className="bg-gradient-to-r from-navy-950 via-navy-900 to-navy-800 text-white p-7 sm:p-10 flex items-center gap-5">
+                    <div className="w-14 h-14 bg-navy-800 border border-navy-700 text-accent-400 rounded-2xl flex items-center justify-center shrink-0">
+                        <FileText size={28} />
                     </div>
                     <div>
-                        <h1 className="text-4xl font-black text-slate-900 tracking-tighter">Terms of Service</h1>
-                        <p className="text-slate-400 font-bold uppercase tracking-widest text-[10px]">Effective Date: April 2026</p>
+                        <span className="inline-block px-2.5 py-0.5 rounded-full bg-accent-600/20 text-accent-300 text-[10px] font-black uppercase tracking-widest mb-1.5">
+                            Service Agreement
+                        </span>
+                        <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
+                            Terms of Service
+                        </h1>
+                        <p className="text-navy-200 font-bold uppercase tracking-widest text-[10px] mt-1">
+                            Effective Date: December 2026
+                        </p>
                     </div>
                 </div>
 
-                <div className="prose prose-slate max-w-none space-y-12">
-                    <section className="space-y-4">
-                        <div className="flex items-center gap-3 text-slate-900 mb-4">
-                            <Handshake size={24} className="text-amber-600" />
-                            <h2 className="text-2xl font-black tracking-tight">1. Acceptance of Terms</h2>
-                        </div>
-                        <p className="text-slate-600 font-medium leading-relaxed">
-                            By accessing or using BuildMate ERP, you agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use our services.
-                        </p>
-                    </section>
+                {/* Content Sections */}
+                <div className="p-7 sm:p-10 space-y-8">
+                    {sections.map((section) => {
+                        const Icon = section.icon;
+                        return (
+                            <section
+                                key={section.title}
+                                className="p-6 rounded-2xl bg-surface-50 border border-slate-200/70 space-y-2.5"
+                            >
+                                <div className="flex items-center gap-3 text-navy-900">
+                                    <div className="w-9 h-9 rounded-xl bg-navy-900 text-accent-400 flex items-center justify-center shrink-0">
+                                        <Icon size={18} />
+                                    </div>
+                                    <h2 className="text-xl font-black tracking-tight">
+                                        {section.title}
+                                    </h2>
+                                </div>
+                                <p className="text-slate-600 text-sm sm:text-base font-medium leading-relaxed pl-12">
+                                    {section.body}
+                                </p>
+                            </section>
+                        );
+                    })}
 
-                    <section className="space-y-4">
-                        <div className="flex items-center gap-3 text-slate-900 mb-4">
-                            <ClipboardList size={24} className="text-primary-600" />
-                            <h2 className="text-2xl font-black tracking-tight">2. Subscription & Payments</h2>
+                    <div className="p-6 bg-accent-50 rounded-2xl border border-accent-200 flex items-start gap-4">
+                        <div className="w-9 h-9 rounded-xl bg-accent-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                            <AlertCircle size={18} />
                         </div>
-                        <p className="text-slate-600 font-medium leading-relaxed">
-                            Fees for our services are billed based on the plan you select (Free, Basic, Business). Payments are non-refundable. You are responsible for ensuring your subscription is active to maintain access to features like Bulk Upload and AI Assistant.
-                        </p>
-                    </section>
-
-                    <section className="space-y-4">
-                        <div className="flex items-center gap-3 text-slate-900 mb-4">
-                            <RefreshCcw size={24} className="text-emerald-600" />
-                            <h2 className="text-2xl font-black tracking-tight">3. Renewals & Cancellations</h2>
-                        </div>
-                        <p className="text-slate-600 font-medium leading-relaxed">
-                            Subscriptions automatically expire at the end of the billing period unless renewed. You can cancel your service at any time, but no refunds will be issued for the remaining period of the subscription.
-                        </p>
-                    </section>
-
-                    <section className="space-y-4">
-                        <div className="flex items-center gap-3 text-slate-900 mb-4">
-                            <Scale size={24} className="text-primary-600" />
-                            <h2 className="text-2xl font-black tracking-tight">4. Limitation of Liability</h2>
-                        </div>
-                        <p className="text-slate-600 font-medium leading-relaxed">
-                            BuildMate ERP is provided "as is". While we strive for 100% uptime and accuracy, we are not liable for any data loss, business interruption, or financial loss resulting from the use or inability to use our platform.
-                        </p>
-                    </section>
-
-                    <div className="mt-16 p-8 bg-amber-50 rounded-3xl border border-amber-100 flex items-start gap-4">
-                        <AlertCircle className="text-amber-600 shrink-0 mt-1" size={24} />
                         <div>
-                            <h4 className="font-black text-amber-900 leading-none mb-2">Important Note</h4>
-                            <p className="text-amber-800 text-sm font-medium">
-                                Using BuildMate ERP for any illegal activities or data fraud will result in immediate termination of your account without notice.
+                            <h3 className="font-black text-navy-900 mb-1">Important Note</h3>
+                            <p className="text-navy-800 text-sm font-medium leading-relaxed">
+                                Using BillScale for any illegal activities, unauthorized scraping, or fraudulent billing will result in immediate termination of your account without prior notice.
                             </p>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+        </PublicPageShell>
     );
 };
 

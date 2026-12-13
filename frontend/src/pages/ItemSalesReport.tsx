@@ -198,7 +198,7 @@ const ItemSalesReport = () => {
     
     doc.setFontSize(20);
     doc.setTextColor(30, 41, 59);
-    doc.text(user?.companyName || "BuildMate ERP", 14, 20);
+    doc.text(user?.companyName || "BillScale", 14, 20);
     
     doc.setFontSize(10);
     doc.setTextColor(100, 116, 139);
@@ -241,7 +241,7 @@ const ItemSalesReport = () => {
       body: tableRows,
       foot: tableFoot,
       theme: "striped",
-      headStyles: { fillColor: [59, 130, 246] },
+      headStyles: { fillColor: [11, 31, 58] },
       footStyles: { fillColor: [241, 245, 249], textColor: [30, 41, 59], fontStyle: 'bold' }
     });
 
@@ -294,31 +294,35 @@ const ItemSalesReport = () => {
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-slate-800 tracking-tight flex items-center gap-2">
-            <Package className="w-7 h-7 text-primary-600" />
-            Product Sales & Customer History
-          </h1>
-          <p className="text-slate-500 text-xs font-medium mt-0.5">
-            Track which products sold, exact sale dates, invoice numbers & who purchased them.
-          </p>
+      <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center shadow-lg shadow-navy-950/15 shrink-0">
+            <Package className="w-6 h-6" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-black text-navy-900 tracking-tight">
+              Product Sales & Customer History
+            </h1>
+            <p className="text-slate-500 text-xs font-medium mt-0.5">
+              Track which products sold, exact sale dates, invoice numbers & who purchased them.
+            </p>
+          </div>
         </div>
 
         {filteredSalesData.length > 0 && (
           <div className="flex items-center gap-2.5">
             <button
               onClick={exportToPDF}
-              className="px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 hover:bg-slate-50 transition-all shadow-sm active:scale-95"
+              className="px-4 py-2.5 bg-navy-50 border border-navy-100 text-navy-900 rounded-xl text-xs font-black flex items-center gap-1.5 hover:bg-navy-100 transition-all active:scale-95"
             >
-              <Download className="w-4 h-4 text-blue-600" />
+              <Download className="w-4 h-4 text-navy-700" />
               PDF
             </button>
             <button
               onClick={exportToExcel}
-              className="px-4 py-2 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl text-xs font-bold flex items-center gap-1.5 hover:bg-emerald-100/70 transition-all shadow-sm active:scale-95"
+              className="px-4 py-2.5 bg-accent-600 text-white rounded-xl text-xs font-black flex items-center gap-1.5 hover:bg-accent-700 transition-all shadow-md shadow-accent-600/20 active:scale-95"
             >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+              <FileSpreadsheet className="w-4 h-4" />
               Excel (with Buyers)
             </button>
           </div>
@@ -326,12 +330,12 @@ const ItemSalesReport = () => {
       </div>
 
       {/* Search & Date Filter Card */}
-      <div className="bg-white p-5 rounded-3xl shadow-sm border border-slate-100 space-y-4">
+      <div className="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80 space-y-4">
         {/* Row 1: Primary Search Bar */}
-        <div className="flex items-center relative bg-slate-50/80 hover:bg-slate-100/60 focus-within:bg-white rounded-2xl border border-slate-200 focus-within:border-primary-500 focus-within:ring-4 focus-within:ring-primary-500/10 transition-all shadow-xs">
+        <div className="flex items-center relative bg-surface hover:bg-navy-50/40 focus-within:bg-white rounded-2xl border border-slate-200 focus-within:border-navy-700 focus-within:ring-4 focus-within:ring-navy-900/10 transition-all">
           <div className="pl-4 text-slate-400">
             {loading ? (
-              <Loader2 className="w-5 h-5 text-primary-600 animate-spin" />
+              <Loader2 className="w-5 h-5 text-accent-600 animate-spin" />
             ) : (
               <Search className="w-5 h-5 text-slate-400" />
             )}
@@ -342,7 +346,7 @@ const ItemSalesReport = () => {
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && fetchReport()}
             placeholder="Search by Product Name, Barcode, Customer Name or Invoice #..."
-            className="w-full bg-transparent border-none py-3.5 pl-3 pr-36 text-sm font-bold text-slate-800 placeholder:text-slate-400 placeholder:font-medium outline-none focus:ring-0"
+            className="w-full bg-transparent border-none py-3.5 pl-3 pr-20 sm:pr-36 text-sm font-bold text-navy-900 placeholder:text-slate-400 placeholder:font-medium outline-none focus:ring-0"
           />
           <div className="absolute right-2 flex items-center gap-1.5">
             {searchQuery && (
@@ -361,11 +365,11 @@ const ItemSalesReport = () => {
             <button
               type="button"
               onClick={() => setIsScannerOpen(true)}
-              className="px-3 py-2 bg-white hover:bg-primary-50 border border-slate-200 hover:border-primary-200 text-slate-700 hover:text-primary-600 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all shadow-2xs"
+              className="px-3 py-2 bg-navy-50 hover:bg-navy-900 border border-navy-100 text-navy-900 hover:text-white rounded-xl text-xs font-black flex items-center gap-1.5 transition-all group"
               title="Scan Barcode with Camera"
             >
-              <Scan size={15} className="text-primary-600" />
-              <span>Scan Barcode</span>
+              <Scan size={15} className="text-accent-600 group-hover:text-accent-400" />
+              <span className="hidden sm:inline">Scan Barcode</span>
             </button>
           </div>
         </div>
@@ -374,11 +378,11 @@ const ItemSalesReport = () => {
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 pt-3 border-t border-slate-100">
           {/* Date Picker Group */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-black uppercase tracking-wider text-slate-400 flex items-center gap-1 mr-1">
-              <Calendar size={13} /> Filter Dates:
+            <span className="text-[11px] font-black uppercase tracking-wider text-navy-700 flex items-center gap-1 mr-1">
+              <Calendar size={13} className="text-accent-600" /> Filter Dates:
             </span>
-            <div className="flex items-center gap-2 bg-slate-50 p-1.5 rounded-2xl border border-slate-200/80 shadow-2xs flex-wrap sm:flex-nowrap">
-              <div className="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-2xs">
+            <div className="flex items-center gap-2 bg-navy-50/60 p-1.5 rounded-2xl border border-navy-100 flex-wrap sm:flex-nowrap">
+              <div className="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border border-slate-200">
                 <span className="text-[10px] font-black uppercase text-slate-400">From</span>
                 <input
                   type="date"
@@ -387,13 +391,13 @@ const ItemSalesReport = () => {
                     setStartDate(e.target.value);
                     setActivePreset('custom');
                   }}
-                  className="bg-transparent text-xs font-bold text-slate-800 outline-none cursor-pointer"
+                  className="bg-transparent text-xs font-bold text-navy-900 outline-none cursor-pointer"
                 />
               </div>
 
               <span className="text-xs font-black text-slate-400 px-0.5">to</span>
 
-              <div className="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-2xs">
+              <div className="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border border-slate-200">
                 <span className="text-[10px] font-black uppercase text-slate-400">To</span>
                 <input
                   type="date"
@@ -402,14 +406,14 @@ const ItemSalesReport = () => {
                     setEndDate(e.target.value);
                     setActivePreset('custom');
                   }}
-                  className="bg-transparent text-xs font-bold text-slate-800 outline-none cursor-pointer"
+                  className="bg-transparent text-xs font-bold text-navy-900 outline-none cursor-pointer"
                 />
               </div>
 
               <button
                 onClick={() => fetchReport()}
                 disabled={loading}
-                className="px-4 py-2 bg-primary-600 text-white rounded-xl text-xs font-black flex items-center gap-1.5 hover:bg-primary-700 transition-all shadow-2xs active:scale-95 disabled:opacity-70 ml-1"
+                className="px-4 py-2 bg-accent-600 text-white rounded-xl text-xs font-black flex items-center gap-1.5 hover:bg-accent-700 transition-all shadow-md shadow-accent-600/20 active:scale-95 disabled:opacity-70 ml-1"
               >
                 {loading ? <Loader2 size={13} className="animate-spin" /> : <Search size={13} />}
                 Fetch Report
@@ -432,8 +436,8 @@ const ItemSalesReport = () => {
                 onClick={() => handlePreset(preset.id as any)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                   activePreset === preset.id
-                    ? 'bg-primary-600 text-white shadow-sm'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-800'
+                    ? 'bg-navy-900 text-white shadow-sm'
+                    : 'bg-slate-100 text-slate-600 hover:bg-navy-50 hover:text-navy-900'
                 }`}
               >
                 {preset.label}
@@ -447,46 +451,46 @@ const ItemSalesReport = () => {
 
       {/* Summary Cards */}
       {filteredSalesData.length > 0 && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex items-center justify-between">
             <div>
               <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Total Products</p>
-              <h3 className="text-xl font-black text-slate-800 mt-0.5">{totalProducts}</h3>
+              <h3 className="text-xl font-black text-navy-900 mt-0.5">{totalProducts}</h3>
             </div>
-            <div className="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center">
+            <div className="w-10 h-10 bg-navy-900 text-accent-400 rounded-xl flex items-center justify-center">
               <Package className="w-5 h-5" />
             </div>
           </div>
 
-          <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+          <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex items-center justify-between">
             <div>
               <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Total Quantity Sold</p>
-              <h3 className="text-xl font-black text-slate-800 mt-0.5">{totalQuantity}</h3>
+              <h3 className="text-xl font-black text-navy-900 mt-0.5">{totalQuantity}</h3>
             </div>
-            <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center">
+            <div className="w-10 h-10 bg-navy-50 text-navy-800 border border-navy-100 rounded-xl flex items-center justify-center">
               <Layers className="w-5 h-5" />
             </div>
           </div>
 
-          <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+          <div className="bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white p-5 rounded-2xl shadow-lg shadow-navy-950/15 flex items-center justify-between">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Total Revenue</p>
-              <h3 className="text-xl font-black text-emerald-600 flex items-center mt-0.5">
-                <IndianRupee className="w-4 h-4 mr-0.5" />
+              <p className="text-[10px] font-black uppercase tracking-wider text-navy-200">Total Revenue</p>
+              <h3 className="text-xl font-black text-white flex items-center mt-0.5">
+                <IndianRupee className="w-4 h-4 mr-0.5 text-accent-400" />
                 {totalRevenue.toLocaleString()}
               </h3>
             </div>
-            <div className="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center">
+            <div className="w-10 h-10 bg-accent-600 text-white rounded-xl flex items-center justify-center shadow-md shadow-accent-600/25">
               <IndianRupee className="w-5 h-5" />
             </div>
           </div>
 
-          <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
+          <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex items-center justify-between">
             <div>
               <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Total Sales Orders</p>
-              <h3 className="text-xl font-black text-primary-600 mt-0.5">{totalTransactions}</h3>
+              <h3 className="text-xl font-black text-navy-900 mt-0.5">{totalTransactions}</h3>
             </div>
-            <div className="w-10 h-10 bg-primary-50 text-primary-600 rounded-xl flex items-center justify-center">
+            <div className="w-10 h-10 bg-accent-50 text-accent-600 border border-accent-100 rounded-xl flex items-center justify-center">
               <Users className="w-5 h-5" />
             </div>
           </div>
@@ -494,18 +498,18 @@ const ItemSalesReport = () => {
       )}
 
       {/* Main Table Card */}
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+      <div className="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
         {/* Table Toolbar */}
-        <div className="p-4 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div className="p-4 bg-navy-50/50 border-b border-navy-100 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-700">
+            <span className="text-xs font-black uppercase tracking-wider text-navy-900">
               Product-wise Sales List
             </span>
-            <span className="text-[10px] font-bold px-2 py-0.5 bg-slate-200 text-slate-700 rounded-md">
+            <span className="text-[10px] font-black px-2.5 py-0.5 bg-navy-900 text-white rounded-full">
               {filteredSalesData.length} items
             </span>
             {searchQuery && (
-              <span className="text-[10px] font-bold text-primary-600">
+              <span className="text-[10px] font-bold text-accent-600">
                 (Filtered by "{searchQuery}")
               </span>
             )}
@@ -516,14 +520,14 @@ const ItemSalesReport = () => {
               <button
                 type="button"
                 onClick={expandAll}
-                className="text-[10px] font-bold text-primary-600 hover:text-primary-700 bg-white border border-slate-200 px-2.5 py-1 rounded-lg shadow-2xs hover:bg-slate-50"
+                className="text-[10px] font-black text-accent-600 hover:text-white bg-white hover:bg-accent-600 border border-accent-200 px-3 py-1.5 rounded-lg transition-colors"
               >
                 Expand All Buyers
               </button>
               <button
                 type="button"
                 onClick={collapseAll}
-                className="text-[10px] font-bold text-slate-500 hover:text-slate-700 bg-white border border-slate-200 px-2.5 py-1 rounded-lg shadow-2xs hover:bg-slate-50"
+                className="text-[10px] font-bold text-slate-600 hover:text-navy-900 bg-white border border-slate-200 px-3 py-1.5 rounded-lg hover:bg-slate-50"
               >
                 Collapse All
               </button>
@@ -534,16 +538,16 @@ const ItemSalesReport = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50/50 border-b border-slate-100 text-[10px] font-black uppercase tracking-wider text-slate-400">
-                <th className="py-3 px-4 w-10"></th>
-                <th className="py-3 px-4">Product Name & Barcode</th>
-                <th className="py-3 px-4 text-right">Quantity Sold</th>
-                <th className="py-3 px-4 text-center">Unit</th>
-                <th className="py-3 px-4 text-right">Revenue</th>
+              <tr className="bg-navy-50/90 border-b border-navy-100 text-[10px] font-black uppercase tracking-wider text-navy-700">
+                <th className="py-3.5 px-4 w-10"></th>
+                <th className="py-3.5 px-4">Product Name & Barcode</th>
+                <th className="py-3.5 px-4 text-right">Quantity Sold</th>
+                <th className="py-3.5 px-4 text-center">Unit</th>
+                <th className="py-3.5 px-4 text-right">Revenue</th>
                 {canViewProfit && (
-                  <th className="py-3 px-4 text-right">Profit</th>
+                  <th className="py-3.5 px-4 text-right">Profit</th>
                 )}
-                <th className="py-3 px-4 text-center">Customer History</th>
+                <th className="py-3.5 px-4 text-center">Customer History</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -552,15 +556,15 @@ const ItemSalesReport = () => {
                   <td colSpan={totalColSpan} className="p-12 text-center text-slate-400">
                     <Package className="w-10 h-10 mx-auto text-slate-300 mb-2" />
                     {loading ? (
-                      <p className="font-bold text-sm text-slate-600">Loading sales data...</p>
+                      <p className="font-bold text-sm text-navy-900">Loading sales data...</p>
                     ) : searchQuery ? (
                       <div>
-                        <p className="font-bold text-sm text-slate-700">No product found matching "{searchQuery}"</p>
+                        <p className="font-bold text-sm text-navy-900">No product found matching "{searchQuery}"</p>
                         <p className="text-xs text-slate-400 mt-1">Try another name or barcode, or adjust the date range.</p>
                       </div>
                     ) : (
                       <div>
-                        <p className="font-bold text-sm text-slate-700">No sales recorded in selected date range.</p>
+                        <p className="font-bold text-sm text-navy-900">No sales recorded in selected date range.</p>
                         <p className="text-xs text-slate-400 mt-1">Choose different dates and click Fetch Report.</p>
                       </div>
                     )}
@@ -577,14 +581,14 @@ const ItemSalesReport = () => {
                       <tr 
                         onClick={() => toggleExpand(item._id)}
                         className={`cursor-pointer transition-colors ${
-                          isExpanded ? 'bg-primary-50/40' : 'hover:bg-slate-50/70'
+                          isExpanded ? 'bg-accent-50/40' : 'hover:bg-navy-50/30'
                         }`}
                       >
                         {/* Expand Chevron */}
                         <td className="py-3.5 px-4 text-center">
                           <button
                             type="button"
-                            className="p-1 text-slate-400 hover:text-primary-600 rounded-lg transition-colors"
+                            className="p-1 text-slate-400 hover:text-accent-600 rounded-lg transition-colors"
                             onClick={(e) => {
                               e.stopPropagation();
                               toggleExpand(item._id);
@@ -597,7 +601,7 @@ const ItemSalesReport = () => {
                         {/* Product Name & Barcode */}
                         <td className="py-3.5 px-4">
                           <div className="flex flex-col">
-                            <span className="font-bold text-xs text-slate-800 hover:text-primary-600 transition-colors">
+                            <span className="font-bold text-xs text-navy-900 hover:text-accent-600 transition-colors">
                               {item.name}
                             </span>
                             {item.barcode && (
@@ -610,13 +614,13 @@ const ItemSalesReport = () => {
                         </td>
 
                         {/* Quantity */}
-                        <td className="py-3.5 px-4 text-right font-black text-xs text-slate-800">
+                        <td className="py-3.5 px-4 text-right font-black text-xs text-navy-900">
                           {item.totalQuantity}
                         </td>
 
                         {/* Unit */}
                         <td className="py-3.5 px-4 text-center">
-                          <span className="px-2 py-0.5 bg-slate-100 text-slate-600 text-[10px] font-bold rounded-md">
+                          <span className="px-2 py-0.5 bg-navy-50 text-navy-700 border border-navy-100 text-[10px] font-bold rounded-md">
                             {item.unit}
                           </span>
                         </td>
@@ -628,7 +632,7 @@ const ItemSalesReport = () => {
 
                         {/* Profit (if authorized) */}
                         {canViewProfit && (
-                          <td className="py-3.5 px-4 text-right font-black text-xs text-blue-600">
+                          <td className="py-3.5 px-4 text-right font-black text-xs text-navy-700">
                             ₹{(item.totalProfit || 0).toLocaleString()}
                           </td>
                         )}
@@ -641,10 +645,10 @@ const ItemSalesReport = () => {
                               e.stopPropagation();
                               toggleExpand(item._id);
                             }}
-                            className={`px-2.5 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 mx-auto transition-all ${
+                            className={`px-3 py-1.5 rounded-lg text-[10px] font-black flex items-center gap-1.5 mx-auto transition-all ${
                               isExpanded 
-                                ? 'bg-primary-600 text-white shadow-2xs' 
-                                : 'bg-primary-50 text-primary-700 hover:bg-primary-100'
+                                ? 'bg-navy-900 text-white shadow-sm' 
+                                : 'bg-accent-50 text-accent-700 border border-accent-100 hover:bg-accent-600 hover:text-white'
                             }`}
                           >
                             <Users size={11} />
@@ -655,21 +659,21 @@ const ItemSalesReport = () => {
 
                       {/* Expanded Accordion: "Kab kab sell hua & Kisne liya hai" */}
                       {isExpanded && (
-                        <tr className="bg-slate-50/80">
+                        <tr className="bg-navy-50/40">
                           <td colSpan={totalColSpan} className="p-4 pt-1">
-                            <div className="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden animate-in slide-in-from-top-1 duration-150">
-                              <div className="p-3 bg-slate-100/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                            <div className="bg-white rounded-2xl border border-navy-200/70 shadow-sm overflow-hidden animate-in slide-in-from-top-1 duration-150">
+                              <div className="p-3.5 bg-navy-50/90 border-b border-navy-100 flex flex-wrap items-center justify-between gap-2">
                                 <div className="flex items-center gap-2">
-                                  <Users size={14} className="text-primary-600" />
-                                  <span className="text-xs font-black uppercase tracking-tight text-slate-800">
+                                  <Users size={14} className="text-accent-600" />
+                                  <span className="text-xs font-black uppercase tracking-tight text-navy-900">
                                     Customer Sales History for "{item.name}"
                                   </span>
-                                  <span className="text-[10px] font-bold bg-primary-100 text-primary-800 px-2 py-0.5 rounded-full">
+                                  <span className="text-[10px] font-black bg-navy-900 text-white px-2.5 py-0.5 rounded-full">
                                     {buyersCount} {buyersCount === 1 ? 'Buyer' : 'Buyers'}
                                   </span>
                                 </div>
                                 <span className="text-[10px] font-medium text-slate-500">
-                                  Total Sold: <strong className="text-slate-800">{item.totalQuantity} {item.unit}</strong> | Total Revenue: <strong className="text-emerald-600">₹{item.totalRevenue.toLocaleString()}</strong>
+                                  Total Sold: <strong className="text-navy-900">{item.totalQuantity} {item.unit}</strong> | Total Revenue: <strong className="text-emerald-600">₹{item.totalRevenue.toLocaleString()}</strong>
                                 </span>
                               </div>
 
@@ -681,7 +685,7 @@ const ItemSalesReport = () => {
                                 <div className="overflow-x-auto">
                                   <table className="w-full text-left text-xs">
                                     <thead>
-                                      <tr className="bg-slate-50 text-[10px] font-black uppercase tracking-wider text-slate-400 border-b border-slate-200/70">
+                                      <tr className="bg-slate-50 text-[10px] font-black uppercase tracking-wider text-navy-600 border-b border-slate-200/70">
                                         <th className="py-2.5 px-3">Date & Time (Kab Sell Hua)</th>
                                         <th className="py-2.5 px-3">Invoice #</th>
                                         <th className="py-2.5 px-3">Customer Name (Kisne Liya)</th>
@@ -694,7 +698,7 @@ const ItemSalesReport = () => {
                                     </thead>
                                     <tbody className="divide-y divide-slate-100 font-medium">
                                       {item.sales.map((sale, sIdx) => (
-                                        <tr key={sIdx} className="hover:bg-slate-50/70 transition-colors">
+                                        <tr key={sIdx} className="hover:bg-navy-50/30 transition-colors">
                                           {/* Date & Time */}
                                           <td className="py-2.5 px-3 font-semibold text-slate-700 whitespace-nowrap">
                                             <span className="flex items-center gap-1.5">
@@ -704,12 +708,12 @@ const ItemSalesReport = () => {
                                           </td>
 
                                           {/* Invoice Number */}
-                                          <td className="py-2.5 px-3 font-mono font-bold text-primary-600">
+                                          <td className="py-2.5 px-3 font-mono font-bold text-accent-600">
                                             #{sale.invoiceNumber}
                                           </td>
 
                                           {/* Customer Name */}
-                                          <td className="py-2.5 px-3 font-bold text-slate-800">
+                                          <td className="py-2.5 px-3 font-bold text-navy-900">
                                             <span className="flex items-center gap-1.5">
                                               <User size={12} className="text-slate-400" />
                                               {sale.customerName || "Walk-in Customer"}
@@ -721,7 +725,7 @@ const ItemSalesReport = () => {
                                             {sale.customerPhone ? (
                                               <a
                                                 href={`tel:${sale.customerPhone}`}
-                                                className="flex items-center gap-1 hover:text-primary-600 hover:underline"
+                                                className="flex items-center gap-1 hover:text-accent-600 hover:underline"
                                               >
                                                 <Phone size={11} className="text-slate-400" />
                                                 {sale.customerPhone}
@@ -732,7 +736,7 @@ const ItemSalesReport = () => {
                                           </td>
 
                                           {/* Quantity */}
-                                          <td className="py-2.5 px-3 text-right font-black text-slate-800">
+                                          <td className="py-2.5 px-3 text-right font-black text-navy-900">
                                             {sale.quantity} {item.unit}
                                           </td>
 
@@ -748,7 +752,7 @@ const ItemSalesReport = () => {
 
                                           {/* Payment Mode */}
                                           <td className="py-2.5 px-3 text-center">
-                                            <span className="px-2 py-0.5 bg-slate-100 text-slate-700 text-[10px] font-black uppercase rounded-md border border-slate-200">
+                                            <span className="px-2 py-0.5 bg-navy-50 text-navy-800 text-[10px] font-black uppercase rounded-md border border-navy-100">
                                               {sale.paymentMode}
                                             </span>
                                           </td>

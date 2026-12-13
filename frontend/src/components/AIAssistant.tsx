@@ -27,7 +27,7 @@ const AIAssistant = () => {
     const [isOpen, setIsOpen] = useState(false);
     const [input, setInput] = useState('');
     const [messages, setMessages] = useState<Message[]>([
-        { role: 'assistant', content: `Hello ${user?.name}! I'm your BuildMate AI assistant. Type, click the mic, or go LIVE to speak with me!` }
+        { role: 'assistant', content: `Hello ${user?.name}! I'm your BillScale AI assistant. Type, click the mic, or go LIVE to speak with me!` }
     ]);
     const [isTyping, setIsTyping] = useState(false);
     const scrollRef = useRef<HTMLDivElement>(null);
@@ -319,7 +319,7 @@ const AIAssistant = () => {
                 >
                     {livePhase === 'listening' ? <Mic size={40} className="text-red-500 animate-pulse" /> : 
                      livePhase === 'speaking' ? <Volume2Icon /> : 
-                     <Loader2 size={40} className="text-amber-500 animate-spin" />}
+                     <Loader2 size={40} className="text-accent-500 animate-spin" />}
                 </div>
                 <h3 className="text-xl font-bold mb-2" style={{ color: orbBorder[livePhase] }}>{labels[livePhase]}</h3>
                 {input && <p className="text-sm text-slate-500 bg-slate-100 px-4 py-2 rounded-xl mb-4 max-w-full truncate text-center">"{input}"</p>}
@@ -335,16 +335,16 @@ const AIAssistant = () => {
     };
 
     const Volume2Icon = () => (
-        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-indigo-500 animate-pulse"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-navy-700 animate-pulse"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
     );
 
     return (
-        <div className="fixed bottom-32 lg:bottom-10 right-6 z-[100] font-sans">
+        <div className="fixed bottom-24 lg:bottom-10 right-4 sm:right-6 z-[100] font-sans">
             <button
                 onClick={() => setIsOpen(!isOpen)}
                 className={cn(
                     "w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all duration-300 active:scale-95 group",
-                    isOpen ? "bg-slate-900 text-white rotate-90" : "bg-primary-600 text-white hover:bg-primary-700 hover:shadow-primary-200"
+                    isOpen ? "bg-navy-900 text-white rotate-90" : "bg-accent-600 text-white hover:bg-accent-700 shadow-accent-600/30"
                 )}
             >
                 {isOpen ? <X size={24} /> : (
@@ -360,16 +360,16 @@ const AIAssistant = () => {
             </button>
 
             {isOpen && (
-                <div className="absolute bottom-20 right-0 w-[350px] md:w-[400px] h-[550px] bg-white/90 backdrop-blur-xl border border-white/20 rounded-[2.5rem] shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-8 duration-300">
+                <div className="absolute bottom-20 right-0 w-[calc(100vw-2rem)] sm:w-[380px] md:w-[400px] h-[70vh] max-h-[550px] bg-white/95 backdrop-blur-xl border border-slate-200 rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-8 duration-300">
                     {isLiveMode && <LiveModeOverlay />}
                     
-                    <div className="bg-slate-900 p-6 text-white flex items-center justify-between z-10">
+                    <div className="bg-navy-900 p-6 text-white flex items-center justify-between z-10">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-primary-500 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-primary-500/30">
+                            <div className="w-10 h-10 bg-accent-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-accent-600/30">
                                 <Bot size={20} />
                             </div>
                             <div>
-                                <h4 className="font-black text-sm tracking-tight leading-none mb-1">Business AI</h4>
+                                <h4 className="font-black text-sm tracking-tight leading-none mb-1">BillScale AI</h4>
                                 <div className="flex items-center gap-1.5">
                                     <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
                                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
@@ -402,7 +402,7 @@ const AIAssistant = () => {
                                 <div className={cn(
                                     "max-w-[85%] p-4 rounded-2xl text-sm font-medium shadow-sm",
                                     msg.role === 'user' 
-                                        ? "bg-primary-600 text-white rounded-br-none" 
+                                        ? "bg-navy-900 text-white rounded-br-none" 
                                         : "bg-white text-slate-800 rounded-bl-none border border-slate-100"
                                 )}>
                                     {msg.content}
@@ -428,7 +428,7 @@ const AIAssistant = () => {
                                             setIsOpen(false);
                                             navigate('/dashboard/pricing');
                                         }}
-                                        className="text-[10px] font-black uppercase text-primary-600 hover:text-primary-700"
+                                        className="text-[10px] font-black uppercase text-accent-600 hover:text-accent-700"
                                     >
                                         View Pricing &rarr;
                                     </button>
@@ -444,7 +444,7 @@ const AIAssistant = () => {
                                 onChange={(e) => setInput(e.target.value)}
                                 disabled={isLimitReached || isTyping}
                                 placeholder={isLimitReached ? "Limit reached..." : "Ask about your business..."}
-                                className="w-full bg-slate-100 border-none rounded-2xl py-3 pl-4 pr-[80px] text-sm font-medium focus:ring-2 focus:ring-primary-500/20 placeholder:text-slate-400 transition-all"
+                                className="w-full bg-surface border border-slate-200 rounded-2xl py-3 pl-4 pr-[80px] text-sm font-medium focus:border-navy-700 focus:ring-2 focus:ring-navy-900/10 placeholder:text-slate-400 transition-all outline-none"
                             />
                             <div className="absolute right-1 flex items-center gap-1">
                                 {voiceSupported && (
@@ -454,7 +454,7 @@ const AIAssistant = () => {
                                         disabled={isLimitReached || isTyping}
                                         className={cn(
                                             "w-8 h-8 rounded-xl flex items-center justify-center transition-all",
-                                            isListening ? "bg-red-100 text-red-500 animate-pulse" : "bg-transparent text-slate-400 hover:text-primary-600 hover:bg-slate-200"
+                                            isListening ? "bg-red-100 text-red-500 animate-pulse" : "bg-transparent text-slate-400 hover:text-accent-600 hover:bg-accent-50"
                                         )}
                                     >
                                         {isListening ? <StopCircle size={16} /> : <Mic size={16} />}
@@ -463,15 +463,15 @@ const AIAssistant = () => {
                                 <button
                                     type="submit"
                                     disabled={isLimitReached || !input.trim() || isTyping}
-                                    className="w-8 h-8 rounded-xl bg-primary-600 text-white flex items-center justify-center hover:bg-primary-700 disabled:opacity-50 disabled:bg-slate-300 transition-all"
+                                    className="w-8 h-8 rounded-xl bg-accent-600 text-white flex items-center justify-center hover:bg-accent-700 disabled:opacity-50 disabled:bg-slate-300 transition-all"
                                 >
                                     <Send size={14} />
                                 </button>
                             </div>
                         </form>
                         <div className="mt-3 flex items-center justify-center gap-1 opacity-40">
-                            <Sparkles size={10} className="text-primary-600" />
-                            <span className="text-[8px] font-black uppercase tracking-widest text-slate-500">Powered by BuildMate AI & Groq</span>
+                            <Sparkles size={10} className="text-accent-600" />
+                            <span className="text-[8px] font-black uppercase tracking-widest text-slate-500">Powered by BillScale AI & Groq</span>
                         </div>
                     </div>
                 </div>

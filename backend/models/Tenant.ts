@@ -143,6 +143,10 @@ const tenantSchema: Schema = new mongoose.Schema({
         type: [String],
         default: []
     },
+    onboardingCompleted: {
+        type: Boolean,
+        default: true
+    },
     socialLinks: {
         whatsapp: { type: String, trim: true, default: '' },
         instagram: { type: String, trim: true, default: '' },

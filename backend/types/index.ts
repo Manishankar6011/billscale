@@ -39,6 +39,7 @@ export interface ITenant extends Document {
     isActive: boolean;
   };
   customCategories?: string[];
+  onboardingCompleted?: boolean;
   socialLinks?: {
     whatsapp?: string;
     instagram?: string;
@@ -54,7 +55,10 @@ export interface ITenant extends Document {
 export interface IUser extends Document {
   name: string;
   email: string;
-  password: string;
+  password?: string;
+  googleId?: string;
+  avatar?: string;
+  authProvider?: "local" | "google";
   role: "super-admin" | "owner" | "accountant" | "staff";
   tenantId: Types.ObjectId | null;
   permissions?: Record<string, Record<string, boolean>>;

@@ -119,10 +119,10 @@ const StaffPage = () => {
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-800">{t('staff.management')}</h1>
-                    <p className="text-slate-500">{t('staff.subtitle')}</p>
+                    <h1 className="text-2xl font-black text-navy-900 tracking-tight">{t('staff.management')}</h1>
+                    <p className="text-slate-500 text-sm font-medium mt-0.5">{t('staff.subtitle')}</p>
                 </div>
                 <button 
                     onClick={() => {
@@ -160,48 +160,48 @@ const StaffPage = () => {
                         });
                         setIsModalOpen(true);
                     }}
-                    className="btn-primary flex items-center gap-2"
+                    className="px-6 py-3 bg-accent-600 hover:bg-accent-700 text-white rounded-2xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-md shadow-accent-600/20 transition-all active:scale-95"
                 >
-                    <Plus size={20} />
+                    <Plus size={18} />
                     {t('staff.add_staff')}
                 </button>
             </div>
 
             {/* Search Bar */}
-            <div className="bg-white rounded-2xl border border-slate-100 p-2 flex items-center shadow-sm">
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-2 flex items-center shadow-sm focus-within:border-navy-700 transition-colors">
                 <Search className="text-slate-400 ml-3 mr-2" size={20} />
                 <input 
                     type="text" 
                     placeholder={t('staff.search_placeholder')} 
-                    className="w-full bg-transparent border-none py-2 pl-2 pr-4 focus:ring-0 text-slate-800 font-medium placeholder:text-slate-400"
+                    className="w-full bg-transparent border-none py-2 pl-2 pr-4 focus:ring-0 text-navy-900 font-bold placeholder:text-slate-400 placeholder:font-medium outline-none"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                 />
             </div>
 
-            <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+            <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                         <thead>
-                            <tr className="bg-slate-50/50">
-                                <th className="px-6 py-4 text-xs font-black uppercase text-slate-400 tracking-widest">{t('staff.employee')}</th>
-                                <th className="px-6 py-4 text-xs font-black uppercase text-slate-400 tracking-widest">{t('staff.contact')}</th>
-                                <th className="px-6 py-4 text-xs font-black uppercase text-slate-400 tracking-widest">{t('common.role')}</th>
-                                <th className="px-6 py-4 text-xs font-black uppercase text-slate-400 tracking-widest">{t('staff.salary_details')}</th>
-                                <th className="px-6 py-4 text-xs font-black uppercase text-slate-400 tracking-widest">{t('dashboard.status')}</th>
-                                <th className="px-6 py-4 text-xs font-black uppercase text-slate-400 tracking-widest text-right">{t('common.actions')}</th>
+                            <tr className="bg-navy-50/90 border-b border-navy-100">
+                                <th className="px-6 py-4 text-[10px] font-black uppercase text-navy-700 tracking-widest">{t('staff.employee')}</th>
+                                <th className="px-6 py-4 text-[10px] font-black uppercase text-navy-700 tracking-widest">{t('staff.contact')}</th>
+                                <th className="px-6 py-4 text-[10px] font-black uppercase text-navy-700 tracking-widest">{t('common.role')}</th>
+                                <th className="px-6 py-4 text-[10px] font-black uppercase text-navy-700 tracking-widest">{t('staff.salary_details')}</th>
+                                <th className="px-6 py-4 text-[10px] font-black uppercase text-navy-700 tracking-widest">{t('dashboard.status')}</th>
+                                <th className="px-6 py-4 text-[10px] font-black uppercase text-navy-700 tracking-widest text-right">{t('common.actions')}</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-50">
+                        <tbody className="divide-y divide-slate-100">
                             {filteredStaff.map((staff) => (
-                                <tr key={staff._id} className="hover:bg-slate-50/50 transition-colors">
+                                <tr key={staff._id} className="hover:bg-navy-50/30 transition-colors">
                                     <td className="px-6 py-4">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-lg">
+                                            <div className="w-10 h-10 rounded-xl bg-navy-900 text-accent-400 flex items-center justify-center font-black text-base shadow-sm">
                                                 {(staff.name || "S").charAt(0).toUpperCase()}
                                             </div>
                                             <div>
-                                                <p className="font-bold text-slate-800">{staff.name}</p>
+                                                <p className="font-bold text-navy-900">{staff.name}</p>
                                             </div>
                                         </div>
                                     </td>
@@ -213,23 +213,23 @@ const StaffPage = () => {
                                     </td>
                                     <td className="px-6 py-4">
                                         <div className="flex items-center gap-2 text-slate-600">
-                                            <Briefcase size={14} className="text-slate-400" />
-                                            <span className="text-sm font-medium">{staff.role}</span>
+                                            <Briefcase size={14} className="text-accent-600" />
+                                            <span className="text-sm font-bold text-navy-800">{staff.role}</span>
                                         </div>
                                     </td>
                                     <td className="px-6 py-4">
                                         <div className="flex flex-col">
-                                            <span className="font-black text-slate-800">
+                                            <span className="font-black text-navy-900">
                                                 ₹{staff.salaryAmount.toLocaleString()}
                                             </span>
-                                            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                                                 {staff.salaryType === 'monthly' ? t('staff.per_month') : t('staff.per_day')}
                                             </span>
                                         </div>
                                     </td>
                                     <td className="px-6 py-4">
-                                        <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${
-                                            staff.status === 'active' ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'
+                                        <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${
+                                            staff.status === 'active' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'
                                         }`}>
                                             {staff.status}
                                         </span>
@@ -237,7 +237,7 @@ const StaffPage = () => {
                                     <td className="px-6 py-4 text-right flex justify-end gap-2">
                                         <button 
                                             onClick={() => handleEdit(staff)}
-                                            className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-all"
+                                            className="p-2 text-slate-400 hover:text-accent-600 hover:bg-accent-50 rounded-xl transition-all"
                                             title="Edit Staff"
                                         >
                                             <Edit2 size={16} />
@@ -256,7 +256,7 @@ const StaffPage = () => {
                     </table>
                     
                     {filteredStaff.length === 0 && (
-                        <div className="p-8 text-center text-slate-500">
+                        <div className="p-10 text-center text-slate-500 font-medium">
                             {t('dashboard.no_transactions')}
                         </div>
                     )}
@@ -265,49 +265,49 @@ const StaffPage = () => {
 
             {/* Staff Modal */}
             {isModalOpen && (
-                <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
-                    <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl p-8 animate-in fade-in zoom-in duration-200 overflow-y-auto max-h-[90vh] custom-scrollbar">
-                        <div className="flex justify-between items-center mb-8">
-                            <h2 className="text-2xl font-black text-slate-800 tracking-tighter">
+                <div className="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
+                    <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden animate-in fade-in zoom-in duration-200 max-h-[90vh] flex flex-col">
+                        <div className="bg-navy-900 text-white px-7 py-5 flex justify-between items-center shrink-0">
+                            <h2 className="text-xl font-black tracking-tight">
                                 {editingId ? 'Edit Staff Member' : 'Add Staff Member'}
                             </h2>
                             <button onClick={() => {
                                 setIsModalOpen(false);
                                 setEditingId(null);
-                            }} className="p-2 hover:bg-slate-100 rounded-xl text-slate-400 transition-all">&times;</button>
+                            }} className="w-8 h-8 flex items-center justify-center bg-white/10 hover:bg-accent-600 rounded-xl text-white transition-all">&times;</button>
                         </div>
 
-                        <form onSubmit={handleSubmit} className="space-y-5">
+                        <form onSubmit={handleSubmit} className="p-7 space-y-5 overflow-y-auto custom-scrollbar">
                             <div>
-                                <label className="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{t('staff.full_name')}</label>
+                                <label className="block text-[10px] font-black uppercase tracking-widest text-navy-700 mb-2">{t('staff.full_name')}</label>
                                 <input 
                                     required
                                     type="text" 
-                                    className="w-full bg-slate-50 border-none rounded-2xl p-4 text-slate-800 focus:ring-2 transition-all font-bold placeholder:font-medium"
+                                    className="w-full bg-surface border border-slate-200 focus:border-navy-700 focus:bg-white rounded-2xl p-3.5 text-navy-900 outline-none transition-all font-bold placeholder:font-medium"
                                     placeholder={t('common.name')}
                                     value={formData.name}
                                     onChange={(e) => setFormData({...formData, name: e.target.value})}
                                 />
                             </div>
 
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{t('staff.contact')}</label>
+                                    <label className="block text-[10px] font-black uppercase tracking-widest text-navy-700 mb-2">{t('staff.contact')}</label>
                                     <input 
                                         required
                                         type="tel" 
-                                        className="w-full bg-slate-50 border-none rounded-2xl p-4 text-slate-800 focus:ring-2 transition-all font-bold"
+                                        className="w-full bg-surface border border-slate-200 focus:border-navy-700 focus:bg-white rounded-2xl p-3.5 text-navy-900 outline-none transition-all font-bold"
                                         placeholder="Phone number"
                                         value={formData.phone}
                                         onChange={(e) => setFormData({...formData, phone: e.target.value})}
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{t('staff.role_position')}</label>
+                                    <label className="block text-[10px] font-black uppercase tracking-widest text-navy-700 mb-2">{t('staff.role_position')}</label>
                                     <input 
                                         required
                                         type="text" 
-                                        className="w-full bg-slate-50 border-none rounded-2xl p-4 text-slate-800 focus:ring-2 transition-all font-bold"
+                                        className="w-full bg-surface border border-slate-200 focus:border-navy-700 focus:bg-white rounded-2xl p-3.5 text-navy-900 outline-none transition-all font-bold"
                                         placeholder="Worker, Supervisor..."
                                         value={formData.role}
                                         onChange={(e) => setFormData({...formData, role: e.target.value})}
@@ -315,13 +315,13 @@ const StaffPage = () => {
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{t('staff.salary_details')}</label>
+                                    <label className="block text-[10px] font-black uppercase tracking-widest text-navy-700 mb-2">{t('staff.salary_details')}</label>
                                     <input 
                                         required
                                         type="number" 
-                                        className="w-full bg-slate-50 border-none rounded-2xl p-4 text-slate-800 focus:ring-2 transition-all font-bold"
+                                        className="w-full bg-surface border border-slate-200 focus:border-navy-700 focus:bg-white rounded-2xl p-3.5 text-navy-900 outline-none transition-all font-bold"
                                         placeholder="0"
                                         value={formData.salaryAmount}
                                         onChange={(e) => setFormData({...formData, salaryAmount: e.target.value})}
@@ -329,9 +329,9 @@ const StaffPage = () => {
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{t('staff.salary_type')}</label>
+                                    <label className="block text-[10px] font-black uppercase tracking-widest text-navy-700 mb-2">{t('staff.salary_type')}</label>
                                     <select 
-                                        className="w-full bg-slate-50 border-none rounded-2xl p-4 text-slate-800 focus:ring-2 transition-all font-bold"
+                                        className="w-full bg-surface border border-slate-200 focus:border-navy-700 focus:bg-white rounded-2xl p-3.5 text-navy-900 outline-none transition-all font-bold"
                                         value={formData.salaryType}
                                         onChange={(e) => setFormData({...formData, salaryType: e.target.value})}
                                     >
@@ -342,9 +342,9 @@ const StaffPage = () => {
                             </div>
                             
                             <div>
-                                <label className="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{t('dashboard.status')}</label>
+                                <label className="block text-[10px] font-black uppercase tracking-widest text-navy-700 mb-2">{t('dashboard.status')}</label>
                                 <select 
-                                    className="w-full bg-slate-50 border-none rounded-2xl p-4 text-slate-800 focus:ring-2 transition-all font-bold"
+                                    className="w-full bg-surface border border-slate-200 focus:border-navy-700 focus:bg-white rounded-2xl p-3.5 text-navy-900 outline-none transition-all font-bold"
                                     value={formData.status}
                                     onChange={(e) => setFormData({...formData, status: e.target.value})}
                                 >
@@ -353,7 +353,7 @@ const StaffPage = () => {
                                 </select>
                             </div>
 
-                            <button type="submit" disabled={saveMutation.isPending} className="btn-primary w-full py-5 text-lg shadow-xl shadow-indigo-100 flex items-center justify-center gap-2 font-bold bg-indigo-600 hover:bg-indigo-700 hover:shadow-indigo-200">
+                            <button type="submit" disabled={saveMutation.isPending} className="w-full py-4 bg-accent-600 hover:bg-accent-700 text-white rounded-2xl text-xs uppercase tracking-widest shadow-lg shadow-accent-600/25 flex items-center justify-center gap-2 font-black transition-all active:scale-[0.99]">
                                 {saveMutation.isPending ? <Loader2 className="animate-spin" /> : (editingId ? t('staff.update_staff') : t('staff.add_staff'))}
                             </button>
                         </form>

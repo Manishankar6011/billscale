@@ -60,92 +60,91 @@ const Ledger = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">
+          <h1 className="text-2xl font-black text-navy-900 tracking-tight">
             {t("ledger.title")}
           </h1>
-          <p className="text-slate-500">{t("ledger.subtitle")}</p>
+          <p className="text-slate-500 text-sm font-medium">{t("ledger.subtitle")}</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white p-8 rounded-[32px] border border-slate-100 shadow-sm relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-rose-50 rounded-full blur-3xl -mr-16 -mt-16 group-hover:bg-rose-100 transition-colors"></div>
-          <div className="flex items-center gap-4 mb-4">
-            <div className="w-12 h-12 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center">
-              <ArrowDownLeft size={24} />
+      {/* 30% Navy + White Summary Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white p-7 rounded-3xl border border-navy-700/70 shadow-lg relative overflow-hidden group">
+          <div className="flex items-center gap-4 mb-3">
+            <div className="w-12 h-12 bg-accent-600 text-white rounded-2xl flex items-center justify-center shadow-md">
+              <ArrowDownLeft size={22} />
             </div>
-            <span className="text-xs font-black uppercase tracking-widest text-slate-400">
+            <span className="text-xs font-black uppercase tracking-widest text-navy-300">
               {t("billing.receivable")}
             </span>
           </div>
-          <p className="text-4xl font-black text-slate-800 tracking-tighter">
+          <p className="text-3xl sm:text-4xl font-black text-white tracking-tight">
             ₹{totalCustomerCredit.toLocaleString()}
           </p>
         </div>
 
-        <div className="bg-white p-8 rounded-[32px] border border-slate-100 shadow-sm relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-amber-50 rounded-full blur-3xl -mr-16 -mt-16 group-hover:bg-amber-100 transition-colors"></div>
-          <div className="flex items-center gap-4 mb-4">
-            <div className="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center">
-              <ArrowUpRight size={24} />
+        <div className="bg-white p-7 rounded-3xl border border-slate-200/80 shadow-sm relative overflow-hidden group">
+          <div className="flex items-center gap-4 mb-3">
+            <div className="w-12 h-12 bg-navy-900 text-accent-400 rounded-2xl flex items-center justify-center">
+              <ArrowUpRight size={22} />
             </div>
             <span className="text-xs font-black uppercase tracking-widest text-slate-400">
               {t("billing.payable")}
             </span>
           </div>
-          <p className="text-4xl font-black text-slate-800 tracking-tighter">
+          <p className="text-3xl sm:text-4xl font-black text-navy-900 tracking-tight">
             ₹{totalSupplierPending.toLocaleString()}
           </p>
         </div>
       </div>
 
-      <div className="flex items-center gap-2 p-1 bg-slate-100 rounded-2xl w-fit">
+      <div className="flex items-center gap-1.5 p-1.5 bg-navy-50 border border-navy-100 rounded-2xl w-fit">
         <button
           onClick={() => setTab("customer")}
-          className={`px-8 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${
+          className={`px-7 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
             tab === "customer"
-              ? "bg-white text-primary-600 shadow-sm"
-              : "text-slate-400 hover:text-slate-600"
+              ? "bg-navy-900 text-white shadow-sm"
+              : "text-navy-700 hover:text-navy-900"
           }`}
         >
           {t("billing.customer_udhaar")}
         </button>
         <button
           onClick={() => setTab("supplier")}
-          className={`px-8 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${
+          className={`px-7 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
             tab === "supplier"
-              ? "bg-white text-primary-600 shadow-sm"
-              : "text-slate-400 hover:text-slate-600"
+              ? "bg-navy-900 text-white shadow-sm"
+              : "text-navy-700 hover:text-navy-900"
           }`}
         >
           {t("billing.supplier_dues")}
         </button>
       </div>
 
-      <div className="bg-white rounded-[32px] border border-slate-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50/50">
-                <th className="px-8 py-5 text-xs font-black uppercase text-slate-400 tracking-widest">
+              <tr className="bg-navy-50/90 border-b border-navy-100">
+                <th className="px-7 py-4 text-xs font-black uppercase text-navy-700 tracking-widest">
                   {t("common.date")}
                 </th>
-                <th className="px-8 py-5 text-xs font-black uppercase text-slate-400 tracking-widest">
+                <th className="px-7 py-4 text-xs font-black uppercase text-navy-700 tracking-widest">
                   {tab === "customer"
                     ? t("billing.customer")
                     : t("billing.supplier")}
                 </th>
-                <th className="px-8 py-5 text-xs font-black uppercase text-slate-400 tracking-widest">
+                <th className="px-7 py-4 text-xs font-black uppercase text-navy-700 tracking-widest">
                   {t("billing.items_count")}
                 </th>
-                <th className="px-8 py-5 text-xs font-black uppercase text-slate-400 tracking-widest text-right">
+                <th className="px-7 py-4 text-xs font-black uppercase text-navy-700 tracking-widest text-right">
                   {t("billing.pending_amount")}
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-50">
+            <tbody className="divide-y divide-slate-100">
               {tab === "customer"
                 ? sales.map((sale) => (
                     <tr
@@ -155,22 +154,22 @@ const Ledger = () => {
                           navigate(`/dashboard/customers?id=${sale.customerId}`);
                         }
                       }}
-                      className="hover:bg-slate-50/80 transition-colors cursor-pointer group"
+                      className="hover:bg-surface-50 transition-colors cursor-pointer group"
                     >
-                      <td className="px-8 py-5 text-sm text-slate-500 font-medium">
+                      <td className="px-7 py-4 text-sm text-slate-500 font-medium">
                         {format(new Date(sale.date), "dd MMM yyyy")}
                       </td>
-                      <td className="px-8 py-5">
-                        <p className="font-bold text-slate-800 group-hover:text-primary-600 transition-colors">
+                      <td className="px-7 py-4">
+                        <p className="font-bold text-navy-900 group-hover:text-accent-600 transition-colors">
                           {sale.customerName}
                         </p>
                         {sale.customerId && (
-                          <span className="text-[10px] font-bold text-primary-600 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <span className="text-[10px] font-bold text-accent-600 opacity-0 group-hover:opacity-100 transition-opacity">
                             View Statement →
                           </span>
                         )}
                       </td>
-                      <td className="px-8 py-5">
+                      <td className="px-7 py-4">
                         <div className="flex flex-col gap-1">
                           {sale.items.map((item, i: number) => (
                             <span
@@ -182,7 +181,7 @@ const Ledger = () => {
                           ))}
                         </div>
                       </td>
-                      <td className="px-8 py-5 text-right">
+                      <td className="px-7 py-4 text-right">
                         <p className="text-lg font-black text-rose-600">
                           ₹{sale.totalAmount.toLocaleString()}
                         </p>
@@ -192,17 +191,17 @@ const Ledger = () => {
                 : purchases.map((purchase) => (
                     <tr
                       key={purchase._id}
-                      className="hover:bg-slate-50/50 transition-colors"
+                      className="hover:bg-surface-50 transition-colors"
                     >
-                      <td className="px-8 py-5 text-sm text-slate-500 font-medium">
+                      <td className="px-7 py-4 text-sm text-slate-500 font-medium">
                         {format(new Date(purchase.date), "dd MMM yyyy")}
                       </td>
-                      <td className="px-8 py-5">
-                        <p className="font-bold text-slate-800">
+                      <td className="px-7 py-4">
+                        <p className="font-bold text-navy-900">
                           {purchase.supplierName}
                         </p>
                       </td>
-                      <td className="px-8 py-5">
+                      <td className="px-7 py-4">
                         <div className="flex flex-col gap-1">
                           {purchase.items.map((item, i) => (
                             <span
@@ -214,8 +213,8 @@ const Ledger = () => {
                           ))}
                         </div>
                       </td>
-                      <td className="px-8 py-5 text-right">
-                        <p className="text-lg font-black text-amber-600">
+                      <td className="px-7 py-4 text-right">
+                        <p className="text-lg font-black text-accent-600">
                           ₹{purchase.totalAmount.toLocaleString()}
                         </p>
                       </td>

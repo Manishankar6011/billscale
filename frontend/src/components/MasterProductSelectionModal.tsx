@@ -138,33 +138,33 @@ const MasterProductSelectionModal: React.FC<MasterProductSelectionModalProps> = 
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[150] flex items-center justify-center p-2 sm:p-4">
-            <div className="bg-white w-full max-w-[1400px] h-[95vh] md:h-[90vh] rounded-[1.5rem] md:rounded-[2.5rem] shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in duration-300">
+        <div className="fixed inset-0 bg-navy-950/60 backdrop-blur-md z-[150] flex items-center justify-center p-2 sm:p-4">
+            <div className="bg-white w-full max-w-[1400px] h-[95vh] md:h-[90vh] rounded-3xl shadow-2xl border border-slate-200/80 flex flex-col overflow-hidden animate-in fade-in zoom-in duration-300">
                 {/* Header */}
-                <div className="px-4 md:px-8 py-4 md:py-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                <div className="px-4 md:px-8 py-4 md:py-5 bg-navy-900 text-white flex items-center justify-between">
                     <div className="flex items-center gap-3 md:gap-4">
-                        <div className="w-10 h-10 md:w-12 md:h-12 bg-primary-50 text-primary-600 rounded-xl md:rounded-2xl flex items-center justify-center shadow-inner shrink-0">
-                            <ShoppingBag size={24} />
+                        <div className="w-10 h-10 md:w-12 md:h-12 bg-accent-600 text-white rounded-xl md:rounded-2xl flex items-center justify-center shadow-lg shadow-accent-600/25 shrink-0">
+                            <ShoppingBag size={22} />
                         </div>
                         <div>
-                            <h2 className="text-lg md:text-2xl font-black text-slate-800 tracking-tight leading-tight">Smart Product Library</h2>
-                            <p className="text-slate-500 text-xs md:text-sm font-medium line-clamp-1">Select products to quickly add them to your store.</p>
+                            <h2 className="text-lg md:text-2xl font-black text-white tracking-tight leading-tight">Smart Product Library</h2>
+                            <p className="text-navy-200 text-xs md:text-sm font-medium line-clamp-1">Select products to quickly add them to your store.</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="p-3 hover:bg-slate-200 rounded-2xl transition-all text-slate-400 hover:text-slate-600">
+                    <button onClick={onClose} className="p-2.5 bg-white/10 hover:bg-accent-600 rounded-xl transition-all text-white">
                         <X size={20} />
                     </button>
                 </div>
 
                 {/* Filters */}
-                <div className="px-4 md:px-8 py-4 bg-white border-b border-slate-50 flex flex-col gap-4">
+                <div className="px-4 md:px-8 py-4 bg-white border-b border-slate-100 flex flex-col gap-4">
                     <div className="flex flex-col md:flex-row gap-4 items-center">
                         <div className="w-full md:w-96 relative">
                             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                             <input 
                                 type="text"
                                 placeholder="Search 6000+ products..."
-                                className="w-full pl-12 pr-4 py-3 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-primary-500 transition-all font-bold text-slate-700 placeholder:text-slate-400"
+                                className="w-full pl-12 pr-4 py-3 bg-surface border border-slate-200 rounded-2xl focus:border-navy-700 focus:bg-white focus:ring-4 focus:ring-navy-900/10 transition-all font-bold text-navy-900 placeholder:text-slate-400 outline-none"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
@@ -172,7 +172,7 @@ const MasterProductSelectionModal: React.FC<MasterProductSelectionModalProps> = 
                         <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 w-full md:w-auto no-scrollbar custom-horizontal-scrollbar">
                             <button 
                                 onClick={() => setSelectedCategory('All')}
-                                className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all whitespace-nowrap ${selectedCategory === 'All' ? 'bg-primary-600 text-white shadow-lg shadow-primary-200' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}
+                                className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all whitespace-nowrap ${selectedCategory === 'All' ? 'bg-navy-900 text-white shadow-md' : 'bg-navy-50 text-navy-700 hover:bg-navy-100'}`}
                             >
                                 All
                             </button>
@@ -180,7 +180,7 @@ const MasterProductSelectionModal: React.FC<MasterProductSelectionModalProps> = 
                                 <button 
                                     key={cat}
                                     onClick={() => setSelectedCategory(cat)}
-                                    className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all whitespace-nowrap ${selectedCategory === cat ? 'bg-primary-600 text-white shadow-lg shadow-primary-200' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}
+                                    className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all whitespace-nowrap ${selectedCategory === cat ? 'bg-navy-900 text-white shadow-md' : 'bg-navy-50 text-navy-700 hover:bg-navy-100'}`}
                                 >
                                     {cat}
                                 </button>
@@ -190,11 +190,11 @@ const MasterProductSelectionModal: React.FC<MasterProductSelectionModalProps> = 
                 </div>
 
                 {/* Product List */}
-                <div className="flex-1 overflow-y-auto p-8 bg-slate-50/30">
+                <div className="flex-1 overflow-y-auto p-6 md:p-8 bg-surface">
                     {isLoading && products.length === 0 ? (
                         <div className="h-full flex flex-col items-center justify-center gap-4">
-                            <Loader2 className="animate-spin text-primary-600" size={40} />
-                            <p className="text-slate-400 font-bold animate-pulse uppercase tracking-widest text-xs">Loading library...</p>
+                            <Loader2 className="animate-spin text-accent-600" size={40} />
+                            <p className="text-navy-700 font-bold animate-pulse uppercase tracking-widest text-xs">Loading library...</p>
                         </div>
                     ) : filteredProducts.length === 0 ? (
                         <div className="h-full flex flex-col items-center justify-center text-center">
@@ -211,23 +211,23 @@ const MasterProductSelectionModal: React.FC<MasterProductSelectionModalProps> = 
                                     key={product._id}
                                     ref={index === filteredProducts.length - 1 ? lastElementRef : null}
                                     onClick={() => toggleSelect(product)}
-                                    className={`p-5 rounded-3xl border-2 transition-all cursor-pointer group flex flex-col justify-between ${selectedProducts.has(product._id) ? 'bg-primary-50/50 border-primary-500 shadow-xl shadow-primary-100/50' : 'bg-white border-slate-100 hover:border-primary-200 hover:shadow-lg hover:shadow-slate-200/50'}`}
+                                    className={`p-5 rounded-3xl border-2 transition-all cursor-pointer group flex flex-col justify-between ${selectedProducts.has(product._id) ? 'bg-accent-50/50 border-accent-600 shadow-lg shadow-accent-600/10' : 'bg-white border-slate-200/80 hover:border-navy-300 hover:shadow-md'}`}
                                 >
                                     <div className="flex items-start justify-between mb-4">
                                         <div className="flex-1">
                                             <div className="flex items-center gap-2 mb-1">
-                                                <span className="px-2 py-0.5 bg-slate-100 text-slate-500 rounded-md text-[10px] font-black uppercase tracking-tighter">
+                                                <span className="px-2 py-0.5 bg-slate-100 text-slate-600 rounded-md text-[10px] font-black uppercase tracking-tighter">
                                                     {product.category}
                                                 </span>
-                                                <span className="px-2 py-0.5 bg-blue-50 text-blue-500 rounded-md text-[10px] font-black uppercase tracking-tighter">
+                                                <span className="px-2 py-0.5 bg-navy-50 text-navy-700 border border-navy-100 rounded-md text-[10px] font-black uppercase tracking-tighter">
                                                     {product.unit}
                                                 </span>
                                             </div>
-                                            <h4 className={`font-black leading-tight transition-colors ${selectedProducts.has(product._id) ? 'text-primary-700' : 'text-slate-800'}`}>
+                                            <h4 className={`font-black leading-tight transition-colors ${selectedProducts.has(product._id) ? 'text-accent-700' : 'text-navy-900'}`}>
                                                 {product.name}
                                             </h4>
                                         </div>
-                                    <div className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all ${selectedProducts.has(product._id) ? 'bg-primary-600 text-white' : 'bg-slate-100 text-transparent group-hover:text-slate-300'}`}>
+                                    <div className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all ${selectedProducts.has(product._id) ? 'bg-accent-600 text-white' : 'bg-slate-100 text-transparent group-hover:text-slate-300'}`}>
                                             <Check size={14} strokeWidth={4} />
                                         </div>
                                     </div>
@@ -259,12 +259,12 @@ const MasterProductSelectionModal: React.FC<MasterProductSelectionModalProps> = 
                         </button>
                     </div>
 
-                    <div className="flex bg-slate-100 p-1.5 rounded-2xl w-full md:w-auto order-first md:order-none">
+                    <div className="flex bg-navy-50 border border-navy-100 p-1.5 rounded-2xl w-full md:w-auto order-first md:order-none">
                         {['Retail', 'Wholesale'].map((type) => (
                             <button
                                 key={type}
                                 onClick={() => setBatchType(type)}
-                                className={`flex-1 px-8 py-3 rounded-xl text-sm font-black uppercase tracking-widest transition-all ${batchType === type ? 'bg-white text-primary-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                                className={`flex-1 px-8 py-3 rounded-xl text-sm font-black uppercase tracking-widest transition-all ${batchType === type ? 'bg-navy-900 text-white shadow-sm' : 'text-slate-600 hover:text-navy-900'}`}
                             >
                                 {type === 'Retail' ? 'Retail (Khudra)' : 'Wholesale'}
                             </button>
@@ -274,12 +274,12 @@ const MasterProductSelectionModal: React.FC<MasterProductSelectionModalProps> = 
                     <div className="flex items-center gap-4 w-full md:w-auto">
                         <div className="hidden xl:block text-right">
                             <p className="text-slate-400 font-bold text-xs uppercase tracking-widest">Selected</p>
-                            <p className="text-primary-600 font-black text-lg">{selectedProducts.size} Items</p>
+                            <p className="text-accent-600 font-black text-lg">{selectedProducts.size} Items</p>
                         </div>
                         <button 
                             onClick={handleConfirm}
                             disabled={selectedProducts.size === 0}
-                            className="flex-1 md:flex-none px-12 py-4 bg-primary-600 text-white rounded-[1.5rem] font-black uppercase tracking-widest text-sm shadow-xl shadow-primary-200 hover:bg-primary-700 disabled:opacity-50 disabled:shadow-none transition-all flex items-center justify-center gap-3 active:scale-95"
+                            className="flex-1 md:flex-none px-12 py-4 bg-accent-600 text-white rounded-2xl font-black uppercase tracking-widest text-sm shadow-lg shadow-accent-600/25 hover:bg-accent-700 disabled:opacity-50 disabled:shadow-none transition-all flex items-center justify-center gap-3 active:scale-95"
                         >
                             Add to Store
                             <Check size={20} strokeWidth={3} />
@@ -288,8 +288,8 @@ const MasterProductSelectionModal: React.FC<MasterProductSelectionModalProps> = 
                 </div>
 
                 {isFetchingNextPage && (
-                    <div className="py-4 flex justify-center bg-white border-t border-slate-50">
-                        <Loader2 className="animate-spin text-primary-600" size={20} />
+                    <div className="py-4 flex justify-center bg-white border-t border-slate-100">
+                        <Loader2 className="animate-spin text-accent-600" size={20} />
                     </div>
                 )}
             </div>

@@ -88,7 +88,7 @@ const BarcodeScanner: React.FC<BarcodeScannerProps> = ({ onScan, onClose }) => {
     }, [onScan, scannerContainerId]);
 
     return (
-        <div className="fixed inset-0 bg-slate-900/90 backdrop-blur-md z-[200] flex items-center justify-center p-4 overflow-hidden">
+        <div className="fixed inset-0 bg-navy-950/90 backdrop-blur-md z-[200] flex items-center justify-center p-4 overflow-hidden">
             <div className="bg-white w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden relative border border-white/20 animate-in fade-in zoom-in duration-200">
                 {/* Header */}
                 <div className="px-8 pt-8 pb-4 flex justify-between items-center bg-gradient-to-b from-white to-slate-50">
@@ -109,13 +109,13 @@ const BarcodeScanner: React.FC<BarcodeScannerProps> = ({ onScan, onClose }) => {
                     <div id={scannerContainerId} className="overflow-hidden rounded-3xl border-4 border-slate-100 shadow-inner bg-slate-900 min-h-[280px] relative">
                         {/* Overlay to guide user */}
                         <div className="absolute inset-0 border-[36px] border-black/40 pointer-events-none"></div>
-                        <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 border-2 rounded-2xl pointer-events-none transition-all duration-200 ${scannedSuccess ? 'border-emerald-500 bg-emerald-500/20' : 'border-primary-500'}`}>
+                        <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 border-2 rounded-2xl pointer-events-none transition-all duration-200 ${scannedSuccess ? 'border-emerald-500 bg-emerald-500/20' : 'border-accent-500'}`}>
                             {scannedSuccess ? (
                                 <div className="absolute inset-0 flex items-center justify-center">
                                     <CheckCircle2 size={48} className="text-emerald-400 animate-in zoom-in duration-200" />
                                 </div>
                             ) : (
-                                <div className="absolute inset-0 animate-pulse bg-primary-500/10 rounded-2xl"></div>
+                                <div className="absolute inset-0 animate-pulse bg-accent-500/10 rounded-2xl"></div>
                             )}
                         </div>
                     </div>
@@ -123,8 +123,8 @@ const BarcodeScanner: React.FC<BarcodeScannerProps> = ({ onScan, onClose }) => {
 
                 {/* Footer Logic */}
                 <div className="px-8 pb-8 text-center">
-                    <div className={`flex items-center justify-center gap-2 py-3 px-6 rounded-2xl inline-flex mx-auto transition-colors ${scannedSuccess ? 'bg-emerald-50 text-emerald-700' : 'bg-primary-50 text-primary-700'}`}>
-                        <div className={`w-2 h-2 rounded-full animate-pulse ${scannedSuccess ? 'bg-emerald-500' : 'bg-primary-500'}`}></div>
+                    <div className={`flex items-center justify-center gap-2 py-3 px-6 rounded-2xl inline-flex mx-auto transition-colors ${scannedSuccess ? 'bg-emerald-50 text-emerald-700' : 'bg-accent-50 text-accent-700'}`}>
+                        <div className={`w-2 h-2 rounded-full animate-pulse ${scannedSuccess ? 'bg-emerald-500' : 'bg-accent-500'}`}></div>
                         <span className="text-xs font-black uppercase tracking-widest">
                             {scannedSuccess ? "Product Scanned!" : "Scanner Active"}
                         </span>
