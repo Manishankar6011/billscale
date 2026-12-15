@@ -21,7 +21,7 @@ const NewSaleButton: React.FC<NewSaleButtonProps> = ({
 
   return (
     <div className={cn("relative shrink-0", className)}>
-      <span className="pointer-events-none absolute -inset-1 rounded-full bg-accent-500/30 animate-ping opacity-75" />
+      <span className="pointer-events-none absolute -inset-1 rounded-full bg-accent-500/30 animate-pulse opacity-75" />
       <button
         type="button"
         onClick={onClick}
