@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate, useSearchParams } from 'react-router-dom';
+import WhatsAppReminderSettings from '../components/WhatsAppReminderSettings';
 import { User, Building2, Phone, MapPin, Save, ShieldCheck, Crown, ArrowRight, Upload, Image, Mail, Pen, X, AlertCircle, Loader2, MessageSquare, MessageCircle, Bug, Lightbulb, Trash2, AlertTriangle, Users, Plus, Link, ExternalLink, Globe, Settings as SettingsIcon, ChevronRight, KeyRound, CheckSquare, Square, Box, Receipt, ShoppingCart, UserRound, Sparkles, BarChart3, Wallet, CalendarCheck, Check, Instagram, Facebook, Twitter, Youtube, Share2, Star } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -590,12 +591,22 @@ const Settings = () => {
         { id: 'billing', label: 'GST & Subscription', icon: ShieldCheck, color: 'bg-blue-500' },
         { id: 'staff', label: 'Staff Logins', icon: Users, color: 'bg-purple-500', ownerOnly: true },
         { id: 'catalog', label: 'Digital Catalog', icon: Globe, color: 'bg-teal-500', ownerOnly: true },
+        { id: 'whatsapp', label: 'WhatsApp Reminders', icon: MessageCircle, color: 'bg-emerald-500', ownerOnly: true },
         { id: 'system', label: 'Preferences', icon: Save, color: 'bg-orange-500' },
         { id: 'support', label: 'Support', icon: MessageSquare, color: 'bg-rose-500' },
         { id: 'danger', label: 'Danger Zone', icon: AlertTriangle, color: 'bg-red-500', ownerOnly: true },
     ];
 
-    const [activeTab, setActiveTab] = useState('account');
+    const [searchParams] = useSearchParams();
+    const initialTab = searchParams.get('tab') || 'account';
+    const [activeTab, setActiveTab] = useState(initialTab);
+
+    useEffect(() => {
+        const tabParam = searchParams.get('tab');
+        if (tabParam) {
+            setActiveTab(tabParam);
+        }
+    }, [searchParams]);
 
     if (loading) return (
         <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4">
@@ -1511,6 +1522,10 @@ const Settings = () => {
                                     </div>
                                 </div>
                             </div>
+                        )}
+
+                        {activeTab === 'whatsapp' && (
+                            <WhatsAppReminderSettings />
                         )}
 
                         {activeTab === 'system' && (

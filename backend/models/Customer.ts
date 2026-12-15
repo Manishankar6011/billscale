@@ -41,6 +41,9 @@ const customerSchema: Schema = new mongoose.Schema({
         trim: true,
         default: ''
     },
+    lastWhatsAppReminderAt: {
+        type: Date
+    },
     createdAt: {
         type: Date,
         default: Date.now

@@ -1,5 +1,26 @@
 import { Document, Types } from "mongoose";
 
+export type WhatsAppTemplateVariable =
+  | 'customerName'
+  | 'dueAmount'
+  | 'shopName'
+  | 'shopPhone'
+  | 'upiId';
+
+export interface IWhatsAppReminderSettings {
+  enabled: boolean;
+  senderMode: 'billscale' | 'custom';
+  phoneNumberId?: string;
+  accessToken?: string;
+  templateName?: string;
+  templateLanguage?: string;
+  templateVariables?: WhatsAppTemplateVariable[];
+  frequencyDays: number;
+  minDueAmount: number;
+  sendHourIst: number;
+  lastCronRunAt?: Date;
+}
+
 export interface ITenant extends Document {
   companyName: string;
   businessType?: string;
@@ -49,6 +70,7 @@ export interface ITenant extends Document {
     website?: string;
     googleReview?: string;
   };
+  whatsappReminder?: IWhatsAppReminderSettings;
   createdAt: Date;
 }
 
@@ -113,6 +135,22 @@ export interface ICustomer extends Document {
   gstin?: string;
   state?: string;
   stateCode?: string;
+  lastWhatsAppReminderAt?: Date;
+  createdAt: Date;
+}
+
+export interface IReminderLog extends Document {
+  tenantId: Types.ObjectId;
+  customerId?: Types.ObjectId;
+  customerName: string;
+  customerPhone: string;
+  dueAmount: number;
+  senderMode: 'billscale' | 'custom';
+  triggerType: 'auto' | 'manual' | 'bulk' | 'test';
+  templateName: string;
+  status: 'sent' | 'failed';
+  messageId?: string;
+  errorMessage?: string;
   createdAt: Date;
 }
 

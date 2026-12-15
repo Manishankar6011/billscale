@@ -5,6 +5,7 @@ export interface PlanLimits {
     maxProducts: number;
     maxStaff: number;
     hasDigitalCatalog: boolean;
+    hasAutoWhatsAppReminders: boolean;
     hasProfitAnalytics: boolean;
     hasExpenseTracking: boolean;
     hasAISmartAssistant: boolean;
@@ -17,6 +18,7 @@ export const PLAN_LIMITS: Record<PlanType, PlanLimits> = {
         maxProducts: 100,
         maxStaff: 5,
         hasDigitalCatalog: false,
+        hasAutoWhatsAppReminders: false,
         hasProfitAnalytics: false,
         hasExpenseTracking: false,
         hasAISmartAssistant: false,
@@ -27,6 +29,7 @@ export const PLAN_LIMITS: Record<PlanType, PlanLimits> = {
         maxProducts: Infinity,
         maxStaff: 50,
         hasDigitalCatalog: true,
+        hasAutoWhatsAppReminders: true,
         hasProfitAnalytics: false,
         hasExpenseTracking: false,
         hasAISmartAssistant: false,
@@ -37,6 +40,7 @@ export const PLAN_LIMITS: Record<PlanType, PlanLimits> = {
         maxProducts: Infinity,
         maxStaff: Infinity,
         hasDigitalCatalog: true,
+        hasAutoWhatsAppReminders: true,
         hasProfitAnalytics: true,
         hasExpenseTracking: true,
         hasAISmartAssistant: true,

@@ -156,10 +156,38 @@ const tenantSchema: Schema = new mongoose.Schema({
         website: { type: String, trim: true, default: '' },
         googleReview: { type: String, trim: true, default: '' }
     },
+    whatsappReminder: {
+        enabled: { type: Boolean, default: false },
+        senderMode: {
+            type: String,
+            enum: ['billscale', 'custom'],
+            default: 'billscale'
+        },
+        phoneNumberId: { type: String, trim: true, default: '' },
+        accessToken: { type: String, default: '', select: false },
+        templateName: { type: String, trim: true, default: '' },
+        templateLanguage: { type: String, trim: true, default: 'en' },
+        templateVariables: {
+            type: [String],
+            enum: ['customerName', 'dueAmount', 'shopName', 'shopPhone', 'upiId'],
+            default: ['customerName', 'dueAmount', 'shopName']
+        },
+        frequencyDays: { type: Number, default: 7, min: 1, max: 90 },
+        minDueAmount: { type: Number, default: 100, min: 1 },
+        sendHourIst: { type: Number, default: 10, min: 8, max: 21 },
+        lastCronRunAt: { type: Date }
+    },
     createdAt: {
         type: Date,
         default: Date.now
     }
+});
+
+tenantSchema.index({
+    'whatsappReminder.enabled': 1,
+    planType: 1,
+    subscriptionStatus: 1,
+    'whatsappReminder.sendHourIst': 1
 });
 
 export default mongoose.model<ITenant>('Tenant', tenantSchema);

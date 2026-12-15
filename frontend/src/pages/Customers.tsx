@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import {
   Users,
@@ -22,10 +22,13 @@ import {
   Receipt,
   CheckCircle2,
   AlertCircle,
-  Calendar
+  Calendar,
+  MessageCircle,
+  Send
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
+import { canUseFeature } from "../utils/planLimits";
 import { format } from "date-fns";
 import Skeleton from "../components/Skeleton";
 import { generateCustomerReportPDF } from "../utils/CustomerReportPDF";
@@ -91,12 +94,15 @@ interface CustomerData {
   totalPaid: number;
   totalDue: number;
   lastSaleDate?: string;
+  lastWhatsAppReminderAt?: string;
   invoiceCount: number;
 }
 
 const Customers = () => {
   const { user } = useAuth();
   const { showToast } = useToast();
+  const navigate = useNavigate();
+  const hasAutoWhatsApp = canUseFeature(user?.planType || 'free', 'hasAutoWhatsAppReminders');
   const { data: customers = [], isLoading: loading } = useQuery<CustomerData[]>({
     queryKey: ["customers"],
     queryFn: async () => {
@@ -152,6 +158,48 @@ const Customers = () => {
   const [reportStartDate, setReportStartDate] = useState("");
   const [reportEndDate, setReportEndDate] = useState("");
   const [generatingReport, setGeneratingReport] = useState(false);
+
+  const [sendingSingleReminder, setSendingSingleReminder] = useState(false);
+  const [showBulkReminderModal, setShowBulkReminderModal] = useState(false);
+  const [sendingBulkReminders, setSendingBulkReminders] = useState(false);
+  const [respectCooldown, setRespectCooldown] = useState(true);
+
+  const handleSendSingleApiReminder = async () => {
+    if (!selected || sendingSingleReminder) return;
+    setSendingSingleReminder(true);
+    try {
+      const res = await axios.post(
+        `/api/whatsapp/remind/${selected._id}`,
+        {},
+        { headers: { Authorization: `Bearer ${user?.token}` } }
+      );
+      showToast(res.data.message || "WhatsApp reminder sent!", "success");
+      queryClient.invalidateQueries({ queryKey: ["customers"] });
+    } catch (err: any) {
+      showToast(err.response?.data?.message || "Failed to send WhatsApp reminder", "error");
+    } finally {
+      setSendingSingleReminder(false);
+    }
+  };
+
+  const handleSendBulkReminders = async () => {
+    if (sendingBulkReminders) return;
+    setSendingBulkReminders(true);
+    try {
+      const res = await axios.post(
+        "/api/whatsapp/remind-all",
+        { respectCooldown },
+        { headers: { Authorization: `Bearer ${user?.token}` } }
+      );
+      showToast(res.data.message || "Bulk reminders processed", res.data.failed > 0 && res.data.sent === 0 ? "error" : "success");
+      setShowBulkReminderModal(false);
+      queryClient.invalidateQueries({ queryKey: ["customers"] });
+    } catch (err: any) {
+      showToast(err.response?.data?.message || "Failed to send bulk reminders", "error");
+    } finally {
+      setSendingBulkReminders(false);
+    }
+  };
 
   const handleDeleteCustomer = async (e: React.MouseEvent, c: CustomerData) => {
     e.stopPropagation();
@@ -321,6 +369,9 @@ const Customers = () => {
   const totalCustomers = customers.length;
   const totalRevenue = customers.reduce((a, c) => a + (Number(c.totalAmount) || 0), 0);
   const totalDueAll = customers.reduce((a, c) => a + Math.max(0, Number(c.totalDue) || 0), 0);
+  const dueCustomersWithPhone = customers.filter(
+    (c) => (Number(c.totalDue) || 0) > 0 && formatWhatsAppPhone(c.phone).length >= 10
+  );
 
   if (loading) return <Skeleton count={5} />;
 
@@ -356,17 +407,35 @@ const Customers = () => {
               </div>
               <div className="flex items-center gap-2">
                 {selected.phone && (Number(selected.totalDue) || 0) > 0 && (
-                  <a
-                    href={`https://wa.me/${formatWhatsAppPhone(selected.phone)}?text=${encodeURIComponent(
-                      `Hello ${selected.name},\nYour total outstanding dues amount is: Rs. ${(Number(selected.totalDue) || 0).toLocaleString()}.\nPlease clear the payment at your earliest convenience.\nThank you,\n${user?.companyName || "BillScale"}`
-                    )}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="p-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl transition-all shadow-md"
-                    title="Send WhatsApp Dues Reminder"
-                  >
-                    <span className="text-xs font-black px-1">WhatsApp</span>
-                  </a>
+                  <>
+                    {hasAutoWhatsApp && (
+                      <button
+                        type="button"
+                        onClick={handleSendSingleApiReminder}
+                        disabled={sendingSingleReminder}
+                        className="p-2.5 bg-accent-600 hover:bg-accent-500 text-white rounded-xl transition-all shadow-md flex items-center gap-1.5 disabled:opacity-60"
+                        title="Send Official Meta WhatsApp Template Reminder"
+                      >
+                        {sendingSingleReminder ? (
+                          <Loader2 size={14} className="animate-spin" />
+                        ) : (
+                          <Send size={14} />
+                        )}
+                        <span className="text-xs font-black px-0.5">Auto Remind</span>
+                      </button>
+                    )}
+                    <a
+                      href={`https://wa.me/${formatWhatsAppPhone(selected.phone)}?text=${encodeURIComponent(
+                        `Hello ${selected.name},\nYour total outstanding dues amount is: Rs. ${(Number(selected.totalDue) || 0).toLocaleString()}.\nPlease clear the payment at your earliest convenience.\nThank you,\n${user?.companyName || "BillScale"}`
+                      )}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="p-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl transition-all shadow-md"
+                      title="Open Manual WhatsApp Chat"
+                    >
+                      <span className="text-xs font-black px-1">WhatsApp</span>
+                    </a>
+                  </>
                 )}
                 <button
                   onClick={() => setSelected(null)}
@@ -954,26 +1023,124 @@ const Customers = () => {
             View and manage your customer database &amp; udhaar
           </p>
         </div>
-        <button
-          onClick={() => {
-            setIsEditing(false);
-            setCustomerForm({
-              name: "",
-              phone: "",
-              email: "",
-              address: "",
-              gstin: "",
-              state: "Bihar",
-              stateCode: "10"
-            });
-            setShowCustomerModal(true);
-          }}
-          className="flex items-center justify-center gap-2 bg-accent-600 text-white px-6 py-3.5 rounded-2xl font-black uppercase tracking-wider text-xs hover:bg-accent-700 transition-all shadow-[0_10px_24px_-6px_rgba(234,88,12,0.45)] active:scale-95"
-        >
-          <Plus size={18} />
-          Add Customer
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              if (!hasAutoWhatsApp) {
+                showToast("Upgrade to Basic or Business plan for WhatsApp Auto-Reminders", "info");
+                navigate("/dashboard/pricing");
+                return;
+              }
+              setShowBulkReminderModal(true);
+            }}
+            disabled={hasAutoWhatsApp && dueCustomersWithPhone.length === 0}
+            className="flex items-center justify-center gap-2 bg-emerald-600 text-white px-5 py-3.5 rounded-2xl font-black uppercase tracking-wider text-xs hover:bg-emerald-700 transition-all shadow-md shadow-emerald-600/20 active:scale-95 disabled:opacity-50"
+          >
+            <MessageCircle size={17} />
+            Send Due Reminders ({dueCustomersWithPhone.length})
+          </button>
+          <button
+            onClick={() => {
+              setIsEditing(false);
+              setCustomerForm({
+                name: "",
+                phone: "",
+                email: "",
+                address: "",
+                gstin: "",
+                state: "Bihar",
+                stateCode: "10"
+              });
+              setShowCustomerModal(true);
+            }}
+            className="flex items-center justify-center gap-2 bg-accent-600 text-white px-6 py-3.5 rounded-2xl font-black uppercase tracking-wider text-xs hover:bg-accent-700 transition-all shadow-[0_10px_24px_-6px_rgba(234,88,12,0.45)] active:scale-95"
+          >
+            <Plus size={18} />
+            Add Customer
+          </button>
+        </div>
       </div>
+
+      {/* Bulk WhatsApp Due Reminders Modal */}
+      {showBulkReminderModal && (
+        <div className="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-[120] flex items-center justify-center p-4">
+          <div className="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-slate-200 animate-in zoom-in duration-200">
+            <div className="bg-navy-900 p-6 text-white flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 bg-emerald-600 rounded-2xl flex items-center justify-center">
+                  <MessageCircle size={22} />
+                </div>
+                <div>
+                  <h3 className="text-lg font-black">Bulk Udhaar Reminders</h3>
+                  <p className="text-xs text-navy-200">Via Official Meta WhatsApp API</p>
+                </div>
+              </div>
+              <button onClick={() => setShowBulkReminderModal(false)} className="text-navy-200 hover:text-white">
+                <X size={22} />
+              </button>
+            </div>
+            <div className="p-6 space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="p-4 bg-surface rounded-2xl border border-slate-200">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Due Customers</p>
+                  <p className="text-2xl font-black text-navy-900 mt-1">{dueCustomersWithPhone.length}</p>
+                </div>
+                <div className="p-4 bg-rose-50 rounded-2xl border border-rose-100">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-rose-500">Total Pending</p>
+                  <p className="text-2xl font-black text-rose-600 mt-1">₹{totalDueAll.toLocaleString("en-IN")}</p>
+                </div>
+              </div>
+
+              <label className="flex items-start gap-3 p-3.5 bg-surface rounded-2xl border border-slate-200 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={respectCooldown}
+                  onChange={(e) => setRespectCooldown(e.target.checked)}
+                  className="mt-0.5 accent-emerald-600"
+                />
+                <span className="text-xs text-slate-700 font-medium leading-relaxed">
+                  Skip customers who already received a reminder within your configured cooldown days &amp; minimum due threshold
+                </span>
+              </label>
+
+              <p className="text-[11px] text-slate-500 font-medium">
+                You can configure BillScale or your own Meta WhatsApp API token &amp; daily auto-cron in{" "}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowBulkReminderModal(false);
+                    navigate("/dashboard/settings?tab=whatsapp");
+                  }}
+                  className="text-emerald-600 font-bold underline"
+                >
+                  Settings → WhatsApp Reminders
+                </button>
+                .
+              </p>
+
+              <div className="flex gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowBulkReminderModal(false)}
+                  className="flex-1 py-3 text-slate-500 font-bold hover:bg-slate-100 rounded-xl transition-colors text-xs"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSendBulkReminders}
+                  disabled={sendingBulkReminders}
+                  className="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black uppercase tracking-wider text-xs rounded-xl transition-colors shadow-lg shadow-emerald-600/25 disabled:opacity-60 flex justify-center items-center gap-2"
+                >
+                  {sendingBulkReminders ? <Loader2 size={16} className="animate-spin" /> : <Send size={15} />}
+                  {sendingBulkReminders ? "Sending..." : "Send Now"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Summary Cards: 30% Navy + White */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

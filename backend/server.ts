@@ -42,6 +42,8 @@ import gstRoutes from "./routes/gstRoutes";
 import aiRoutes from "./routes/aiRoutes";
 import orderRoutes from "./routes/orderRoutes";
 import paymentGatewayRoutes from "./routes/paymentGatewayRoutes";
+import whatsappRoutes from "./routes/whatsappRoutes";
+import { startWhatsAppReminderScheduler } from "./jobs/whatsappReminderJob";
 
 // Use API Routes
 app.use("/api/auth", authRoutes);
@@ -62,6 +64,7 @@ app.use("/api/catalog/orders", orderRoutes);
 app.use("/api/catalog/payment", paymentGatewayRoutes);
 app.use("/api/catalog", catalogRoutes);
 app.use("/api/settings/payment-gateway", paymentGatewayRoutes);
+app.use("/api/whatsapp", whatsappRoutes);
 
 // Keep-Alive & Health Check
 app.get("/api/health", (req: Request, res: Response) => {
@@ -98,6 +101,7 @@ mongoose
   .then(() => {
     console.log("MongoDB connected...");
     if (process.env.NODE_ENV !== "test") {
+      startWhatsAppReminderScheduler();
       app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
     }
   })

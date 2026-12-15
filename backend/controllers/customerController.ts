@@ -5,16 +5,9 @@ import Customer from '../models/Customer';
 import CustomerPayment from '../models/CustomerPayment';
 import Sale from '../models/Sale';
 import SaleReturn from '../models/SaleReturn';
+import { calculateCustomersDuesBatch, escapeRegex, isDummyPhone } from '../utils/dueCalculator';
 
-export const escapeRegex = (text: string) => text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
-
-export const isDummyPhone = (phone?: string | null): boolean => {
-    if (!phone) return true;
-    const cleaned = phone.replace(/\D/g, '');
-    if (cleaned.length < 10) return true;
-    if (/^0+$/.test(cleaned) || /^9+$/.test(cleaned) || /^1+$/.test(cleaned) || cleaned === '1234567890') return true;
-    return false;
-};
+export { escapeRegex, isDummyPhone };
 
 // Calculate customer's outstanding dues across all sales and payments with zero double-counting
 export const calculateCustomerDue = async (
@@ -143,98 +136,11 @@ export const searchCustomers = async (req: AuthRequest, res: Response) => {
             return res.status(200).json([]);
         }
 
-        const customerIds = customers.map(c => c._id);
-        const customerPhones = customers.map(c => c.phone).filter(p => !isDummyPhone(p));
-
-        // Batch fetch sales and customer payments for all customers in 2 queries instead of 2 * N queries
-        const salesOrConditions: any[] = [{ customerId: { $in: customerIds } }];
-        if (customerPhones.length > 0) {
-            salesOrConditions.push({ 
-                customerPhone: { $in: customerPhones },
-                customerId: { $in: [null, undefined, ...customerIds] }
-            });
-        }
-
-        const [sales, payments] = await Promise.all([
-            Sale.find({
-                tenantId,
-                $or: salesOrConditions
-            }).select('customerId customerPhone totalAmount downPayment amountPaid balanceDue paymentMode').lean(),
-            CustomerPayment.find({
-                tenantId,
-                customerId: { $in: customerIds }
-            }).select('customerId amount').lean()
-        ]);
-
-        // Build in-memory lookup maps
-        const paymentsMap = new Map<string, number>();
-        payments.forEach(p => {
-            const cid = p.customerId?.toString();
-            if (cid) {
-                paymentsMap.set(cid, (paymentsMap.get(cid) || 0) + (Number(p.amount) || 0));
-            }
-        });
-
-        // Group sales by customer ID and phone
-        const salesByCustomerId = new Map<string, any[]>();
-        const salesByPhone = new Map<string, any[]>();
-        sales.forEach(s => {
-            if (s.customerId) {
-                const cid = s.customerId.toString();
-                if (!salesByCustomerId.has(cid)) salesByCustomerId.set(cid, []);
-                salesByCustomerId.get(cid)!.push(s);
-            } else if (s.customerPhone && !isDummyPhone(s.customerPhone)) {
-                if (!salesByPhone.has(s.customerPhone)) salesByPhone.set(s.customerPhone, []);
-                salesByPhone.get(s.customerPhone)!.push(s);
-            }
-        });
-
-        const customersWithDues = customers.map(c => {
-            const cid = c._id.toString();
-            const matchedSalesSet = new Set<any>();
-
-            // Add sales matched by customerId
-            (salesByCustomerId.get(cid) || []).forEach(s => matchedSalesSet.add(s));
-
-            // Add legacy sales matched by phone without customerId
-            if (c.phone && !isDummyPhone(c.phone) && salesByPhone.has(c.phone)) {
-                salesByPhone.get(c.phone)!.forEach(s => matchedSalesSet.add(s));
-            }
-
-            const matchedSales = Array.from(matchedSalesSet);
-            const totalSalesDue = matchedSales.reduce((sum, s) => {
-                const due = s.balanceDue !== undefined && s.balanceDue !== null 
-                    ? Number(s.balanceDue) 
-                    : Math.max(0, (Number(s.totalAmount) || 0) - (Number(s.downPayment ?? s.amountPaid) || 0));
-                return sum + Math.max(0, due);
-            }, 0);
-
-            const totalPaymentsReceived = paymentsMap.get(cid) || 0;
-            let totalPaymentsAbsorbed = 0;
-            matchedSales.forEach(s => {
-                const total = Number(s.totalAmount) || 0;
-                const curBal = s.balanceDue !== undefined && s.balanceDue !== null ? Number(s.balanceDue) : 0;
-                if (s.downPayment !== undefined && s.downPayment !== null) {
-                    const initialPaid = Number(s.downPayment);
-                    const credited = Math.max(0, (total - initialPaid) - curBal);
-                    totalPaymentsAbsorbed += credited;
-                } else if (curBal === 0 && (s.paymentMode === 'cash' || !s.paymentMode)) {
-                    // Legacy cash bill fully paid at counter — absorbed 0 from CustomerPayment
-                } else {
-                    const totalPaidOnSale = Math.max(0, total - curBal);
-                    totalPaymentsAbsorbed += totalPaidOnSale;
-                }
-            });
-            totalPaymentsAbsorbed = Math.min(totalPaymentsReceived, totalPaymentsAbsorbed);
-
-            const unallocatedAdvance = Math.max(0, totalPaymentsReceived - totalPaymentsAbsorbed);
-            const totalDue = Math.max(0, Math.round((totalSalesDue - unallocatedAdvance) * 100) / 100);
-
-            return {
-                ...c,
-                totalDue
-            };
-        });
+        const dueMap = await calculateCustomersDuesBatch(tenantId, customers as any[]);
+        const customersWithDues = customers.map((c) => ({
+            ...c,
+            totalDue: dueMap.get(c._id.toString()) ?? 0
+        }));
 
         res.status(200).json(customersWithDues);
     } catch (err: any) {
@@ -331,6 +237,7 @@ export const getCustomers = async (req: AuthRequest, res: Response) => {
                     name: 1,
                     phone: 1,
                     address: 1,
+                    lastWhatsAppReminderAt: 1,
                     totalSales: { $size: '$sales' },
                     totalAmount: { $sum: '$sales.totalAmount' },
                     totalPaidFromSales: {
