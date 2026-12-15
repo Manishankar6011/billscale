@@ -154,7 +154,7 @@ const Layout = () => {
   if (!user) return null;
 
   return (
-    <div className="flex flex-col min-h-screen lg:flex-row bg-surface text-navy-900">
+    <div className="flex flex-col min-h-screen lg:flex-row bg-surface text-navy-900 overflow-x-clip">
       {/* 30% Navy Blue Desktop Sidebar */}
       <aside className="hidden lg:flex flex-col w-64 bg-gradient-to-b from-navy-950 via-navy-900 to-navy-800 text-white border-r border-navy-800 p-5 fixed h-full overflow-y-auto print:hidden z-40 custom-scrollbar">
         {/* Brand Logo */}
@@ -371,7 +371,7 @@ const Layout = () => {
       </nav>
 
       {/* 60% Off-White Main Content Workspace */}
-      <main className="flex-1 lg:ml-64 p-4 lg:p-8 pb-24 lg:pb-10 min-h-screen flex flex-col min-w-0 bg-surface">
+      <main className="flex-1 lg:ml-64 p-4 lg:p-8 pb-24 lg:pb-10 min-h-screen flex flex-col min-w-0 bg-surface overflow-x-clip">
         {/* Subscription Alert Banner */}
         {(isExpired || (isAboutToExpire && !isExpired)) && (
           <div

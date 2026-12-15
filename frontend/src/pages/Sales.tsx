@@ -50,7 +50,7 @@ import {
 } from "lucide-react";
 import BarcodeScanner from "../components/BarcodeScanner";
 import CustomerSearch from "../components/CustomerSearch";
-import NewSaleButton from "../components/NewSaleButton";
+// import NewSaleButton from "../components/NewSaleButton";
 import axios from "axios";
 import { buildWhatsAppBillMessage, getWhatsAppShareUrl } from "../utils/whatsapp";
 import type {
@@ -2522,7 +2522,7 @@ const Sales = () => {
             >
               <FileSpreadsheet size={16} /> Excel
             </button>
-            {can('sales', 'create') && (
+            {/* {can('sales', 'create') && (
               <NewSaleButton
                 onClick={() => {
                   setSelectedSaleForEdit(null);
@@ -2531,7 +2531,7 @@ const Sales = () => {
                 }}
                 className="ml-auto"
               />
-            )}
+            )} */}
           </div>
         </div>
 

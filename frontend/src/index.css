@@ -9,6 +9,9 @@
     accent-color: #EA580C;
     color-scheme: light;
   }
+  html, body {
+    overflow-x: clip;
+  }
   body {
     @apply font-['Inter'] bg-[#F6F8FB] text-navy-900 antialiased;
     background-image: 
