@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import PublicPageShell from '../components/PublicPageShell';
 import SEO from '../components/SEO';
+import { trackEvent } from '../utils/analytics';
 
 const Contact = () => {
     const { showToast } = useToast();
@@ -30,6 +31,7 @@ const Contact = () => {
 
         try {
             await axios.post('/api/support/contact', formData);
+            trackEvent('Lead', { source: 'contact_form', subject: formData.subject });
             showToast('Message sent! Our team will contact you soon.', 'success');
             setFormData({
                 name: '',

@@ -20,6 +20,7 @@ import { useToast } from '../context/ToastContext';
 import SEO from '../components/SEO';
 import AuthShell, { type AuthHighlight } from '../components/AuthShell';
 import GoogleSignInBox from '../components/GoogleSignInBox';
+import { getStoredAttribution } from '../utils/analytics';
 
 const REGISTER_HIGHLIGHTS: AuthHighlight[] = [
     {
@@ -58,7 +59,7 @@ const Register: React.FC = () => {
     const [googleLoading, setGoogleLoading] = useState(false);
 
     useEffect(() => {
-        const refCode = searchParams.get('ref');
+        const refCode = searchParams.get('ref') || getStoredAttribution()?.refCode;
         if (refCode) {
             setFormData((prev) => ({ ...prev, referralCode: refCode.toUpperCase() }));
         }

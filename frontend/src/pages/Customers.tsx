@@ -114,6 +114,15 @@ const Customers = () => {
   const [transactionFilter, setTransactionFilter] = useState<'all' | 'sales' | 'payments'>('all');
 
   useEffect(() => {
+    if (selected && customers.length > 0) {
+      const latest = customers.find((c) => c._id === selected._id);
+      if (latest) {
+        setSelected(latest);
+      }
+    }
+  }, [customers]);
+
+  useEffect(() => {
     const custId = searchParams.get('id');
     if (custId && customers.length > 0 && !selected) {
       const found = customers.find(c => c._id === custId);
@@ -290,6 +299,8 @@ const Customers = () => {
       setPaymentAmount("");
       setPaymentNotes("");
       queryClient.invalidateQueries({ queryKey: ["customers"] });
+      queryClient.invalidateQueries({ queryKey: ["sales"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
       const curDue = Number(selected.totalDue) || 0;
       const curPaid = Number(selected.totalPaid) || 0;
       const payAmount = Number(paymentAmount) || 0;

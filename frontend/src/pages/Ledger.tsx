@@ -16,18 +16,18 @@ const Ledger = () => {
   const navigate = useNavigate();
 
   // Queries
-  const { data: sales = [], isLoading: salesLoading } = useQuery<Sale[]>({
-    queryKey: ["sales", "credit"],
+  const { data: salesResponse, isLoading: salesLoading } = useQuery<{ sales: Sale[]; summary?: { totalUnpaid?: number } }>({
+    queryKey: ["sales", "unpaid-ledger"],
     queryFn: async () => {
       const res = await axios.get("/api/transactions/sales", {
+        params: { status: "unpaid", limit: 500 },
         headers: { Authorization: `Bearer ${user?.token}` },
       });
-      // Extract sales from paginated response
-      const salesArray = res.data.sales || [];
-      return salesArray.filter((s: Sale) => s.paymentMode === "credit");
+      return res.data;
     },
     enabled: !!user?.token,
   });
+  const sales = salesResponse?.sales || [];
 
   const { data: purchases = [], isLoading: purchasesLoading } = useQuery<
     Purchase[]
@@ -35,9 +35,9 @@ const Ledger = () => {
     queryKey: ["purchases", "pending"],
     queryFn: async () => {
       const res = await axios.get("/api/transactions/purchases", {
+        params: { paymentStatus: "pending", limit: 500 },
         headers: { Authorization: `Bearer ${user?.token}` },
       });
-      // Extract purchases from paginated response
       const purchasesArray = res.data.purchases || [];
       return purchasesArray.filter((p: Purchase) => p.paymentStatus === "pending");
     },
@@ -49,10 +49,10 @@ const Ledger = () => {
 
   if (loading) return <TableSkeleton rows={10} />;
 
-  const totalCustomerCredit = sales.reduce(
-    (acc, sale) => acc + sale.totalAmount,
-    0,
-  );
+  const totalCustomerCredit =
+    salesResponse?.summary?.totalUnpaid !== undefined
+      ? salesResponse.summary.totalUnpaid
+      : sales.reduce((acc, sale) => acc + (Number(sale.balanceDue ?? sale.totalAmount) || 0), 0);
   const totalSupplierPending = purchases.reduce(
     (acc, purchase) => acc + purchase.totalAmount,
     0,
@@ -183,8 +183,13 @@ const Ledger = () => {
                       </td>
                       <td className="px-7 py-4 text-right">
                         <p className="text-lg font-black text-rose-600">
-                          ₹{sale.totalAmount.toLocaleString()}
+                          ₹{(Number(sale.balanceDue ?? sale.totalAmount) || 0).toLocaleString()}
                         </p>
+                        {Number(sale.amountPaid || 0) > 0 && (
+                          <p className="text-[11px] font-bold text-slate-400">
+                            of ₹{(Number(sale.totalAmount) || 0).toLocaleString()}
+                          </p>
+                        )}
                       </td>
                     </tr>
                   ))

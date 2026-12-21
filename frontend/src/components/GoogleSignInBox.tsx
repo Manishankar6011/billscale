@@ -9,6 +9,7 @@ import {
     registerGoogleHandler,
     releaseGoogleAuthLock,
 } from './GoogleOneTap';
+import { getStoredAttribution } from '../utils/analytics';
 
 const GoogleLogoIcon = () => (
     <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -69,7 +70,7 @@ const GoogleSignInBox: React.FC<GoogleSignInBoxProps> = ({
         setLoadingState(true);
         try {
             const params = new URLSearchParams(window.location.search);
-            const refFromUrl = params.get('ref') || undefined;
+            const refFromUrl = params.get('ref') || getStoredAttribution()?.refCode || undefined;
             await googleLogin(credential, {
                 referralCode: extraRef.current.referralCode || refFromUrl,
                 companyName: extraRef.current.companyName,
