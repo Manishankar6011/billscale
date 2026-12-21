@@ -6,6 +6,8 @@ import Purchase from "../models/Purchase";
 import Staff from "../models/Staff";
 import Attendance from "../models/Attendance";
 import SalaryPayment from "../models/SalaryPayment";
+import Customer from "../models/Customer";
+import { calculateCustomersDuesBatch, round2 } from "../utils/dueCalculator";
 import mongoose from "mongoose";
 
 export const getDashboardStats = async (req: AuthRequest, res: Response) => {
@@ -153,11 +155,18 @@ export const getDashboardStats = async (req: AuthRequest, res: Response) => {
         { $match: prevPeriodMatchQuery },
         { $group: { _id: null, total: { $sum: "$amount" } } },
       ]),
-      // Totals and Alerts
-      Sale.aggregate([
-        { $match: { tenantId, balanceDue: { $gt: 0 } } },
-        { $group: { _id: null, total: { $sum: "$balanceDue" } } },
-      ]),
+      // Totals and Alerts (net customer dues + unmatched pending sales)
+      (async () => {
+        const customers = await Customer.find({ tenantId }).select("_id phone name").lean();
+        const { statsMap, unmatchedPendingTotal } = await calculateCustomersDuesBatch(tenantId, customers, {
+          includeUnmatchedPendingTotal: true,
+        });
+        let customerDueSum = 0;
+        statsMap.forEach((s) => {
+          if (s.netDue > 0) customerDueSum += s.netDue;
+        });
+        return round2(customerDueSum + unmatchedPendingTotal);
+      })(),
       Purchase.aggregate([
         { $match: { tenantId, paymentStatus: { $ne: "paid" } } },
         { $group: { _id: null, total: { $sum: "$totalAmount" } } },
@@ -395,7 +404,7 @@ export const getDashboardStats = async (req: AuthRequest, res: Response) => {
         profitTrend,
         expensesTrend,
         todaySales,
-        toCollect: toCollectAgg[0]?.total || 0,
+        toCollect: toCollectAgg || 0,
         toPay: (toPayAgg[0]?.total || 0) + totalPendingSalary,
         stockValue: stockValueAgg[0]?.totalPurchaseValue || 0,
         stockSellingValue: stockValueAgg[0]?.totalSellingValue || 0,

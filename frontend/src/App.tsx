@@ -1,8 +1,9 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import {
   Routes,
   Route,
   Navigate,
+  useLocation,
 } from "react-router-dom";
 import { ToastProvider } from "./context/ToastContext";
 import { ToastContainer } from "./components/Toast";
@@ -10,6 +11,8 @@ import { useAuth } from "./context/AuthContext";
 import Layout from "./components/Layout";
 import ErrorBoundary from "./components/ErrorBoundary";
 import GoogleOneTap from "./components/GoogleOneTap";
+import WhatsAppFloat from "./components/WhatsAppFloat";
+import { captureAttributionFromUrl, trackPageView } from "./utils/analytics";
 import { Loader2 } from "lucide-react";
 import { usePermission } from "./hooks/usePermission";
 
@@ -60,6 +63,17 @@ const PageLoader = () => (
   </div>
 );
 
+const RouteTracker = () => {
+  const location = useLocation();
+
+  useEffect(() => {
+    captureAttributionFromUrl(location.search, location.pathname);
+    trackPageView(`${location.pathname}${location.search}`);
+  }, [location.pathname, location.search]);
+
+  return null;
+};
+
 const App: React.FC = () => {
   const { user } = useAuth();
 
@@ -89,7 +103,9 @@ const App: React.FC = () => {
   return (
     <ToastProvider>
       <ToastContainer />
+      <RouteTracker />
       <GoogleOneTap />
+      <WhatsAppFloat />
       <Suspense fallback={<PageLoader />}>
         <ErrorBoundary>
           <Routes>

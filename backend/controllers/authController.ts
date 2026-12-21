@@ -52,8 +52,35 @@ const createUniqueSlug = async (baseName: string): Promise<string> => {
     return `${baseSlug}-${Date.now().toString(36)}`;
 };
 
+const sanitizeAttribution = (raw: any) => {
+    if (!raw || typeof raw !== 'object') return undefined;
+    const pick = (val: any, maxLen = 120) =>
+        typeof val === 'string' ? val.trim().slice(0, maxLen) : '';
+    const utmSource = pick(raw.utmSource);
+    const utmMedium = pick(raw.utmMedium);
+    const utmCampaign = pick(raw.utmCampaign);
+    const utmContent = pick(raw.utmContent);
+    const utmTerm = pick(raw.utmTerm);
+    const refCode = pick(raw.refCode, 32).toUpperCase();
+    const landingPath = pick(raw.landingPath, 200);
+    if (!utmSource && !utmMedium && !utmCampaign && !utmContent && !utmTerm && !refCode && !landingPath) {
+        return undefined;
+    }
+    const parsedDate = raw.capturedAt ? new Date(raw.capturedAt) : undefined;
+    return {
+        utmSource,
+        utmMedium,
+        utmCampaign,
+        utmContent,
+        utmTerm,
+        refCode,
+        landingPath,
+        capturedAt: parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate : new Date(),
+    };
+};
+
 export const registerContractor = async (req: Request, res: Response, next: NextFunction) => {
-    const { name, email, password, companyName, businessType, referralCode } = req.body;
+    const { name, email, password, companyName, businessType, referralCode, attribution } = req.body;
     const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
 
     let createdTenantId: string | null = null;
@@ -65,15 +92,17 @@ export const registerContractor = async (req: Request, res: Response, next: Next
             return res.status(400).json({ message: 'User already exists' });
         }
 
+        const resolvedReferralCode = referralCode || attribution?.refCode;
         let referredBy = undefined;
-        if (referralCode) {
-            const referrer = await Tenant.findOne({ referralCode: referralCode.trim().toUpperCase() });
+        if (resolvedReferralCode) {
+            const referrer = await Tenant.findOne({ referralCode: String(resolvedReferralCode).trim().toUpperCase() });
             if (referrer) {
                 referredBy = referrer._id;
             }
         }
 
         const uniqueSlug = await createUniqueSlug(companyName || name || 'store');
+        const sanitizedAttribution = sanitizeAttribution(attribution);
 
         const tenant = await Tenant.create({
             companyName,
@@ -83,7 +112,8 @@ export const registerContractor = async (req: Request, res: Response, next: Next
             subscriptionStatus: 'trial',
             subscriptionExpiryDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days trial on Basic Plan
             referredBy,
-            slug: uniqueSlug
+            slug: uniqueSlug,
+            ...(sanitizedAttribution ? { attribution: sanitizedAttribution } : {})
         });
         createdTenantId = tenant._id.toString();
 
@@ -150,7 +180,7 @@ export const loginUser = async (req: Request, res: Response, next: NextFunction)
 };
 
 export const googleAuth = async (req: Request, res: Response) => {
-    const { credential, referralCode, companyName, businessType } = req.body;
+    const { credential, referralCode, companyName, businessType, attribution } = req.body;
 
     if (!credential || typeof credential !== 'string') {
         return res.status(400).json({ message: 'Google credential token is required' });
@@ -220,9 +250,10 @@ export const googleAuth = async (req: Request, res: Response) => {
             });
         }
 
+        const resolvedReferralCode = referralCode || attribution?.refCode;
         let referredBy = undefined;
-        if (referralCode) {
-            const referrer = await Tenant.findOne({ referralCode: String(referralCode).trim().toUpperCase() });
+        if (resolvedReferralCode) {
+            const referrer = await Tenant.findOne({ referralCode: String(resolvedReferralCode).trim().toUpperCase() });
             if (referrer) {
                 referredBy = referrer._id;
             }
@@ -236,6 +267,7 @@ export const googleAuth = async (req: Request, res: Response) => {
                 ? businessType.trim()
                 : 'Retail';
         const uniqueSlug = await createUniqueSlug(resolvedCompanyName);
+        const sanitizedAttribution = sanitizeAttribution(attribution);
 
         let createdTenantId: string | null = null;
         try {
@@ -249,6 +281,7 @@ export const googleAuth = async (req: Request, res: Response) => {
                 referredBy,
                 slug: uniqueSlug,
                 onboardingCompleted: hasCustomCompany,
+                ...(sanitizedAttribution ? { attribution: sanitizedAttribution } : {})
             });
             createdTenantId = tenant._id.toString();
 

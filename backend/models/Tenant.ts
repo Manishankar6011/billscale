@@ -156,6 +156,16 @@ const tenantSchema: Schema = new mongoose.Schema({
         website: { type: String, trim: true, default: '' },
         googleReview: { type: String, trim: true, default: '' }
     },
+    attribution: {
+        utmSource: { type: String, trim: true, default: '' },
+        utmMedium: { type: String, trim: true, default: '' },
+        utmCampaign: { type: String, trim: true, default: '' },
+        utmContent: { type: String, trim: true, default: '' },
+        utmTerm: { type: String, trim: true, default: '' },
+        refCode: { type: String, trim: true, default: '' },
+        landingPath: { type: String, trim: true, default: '' },
+        capturedAt: { type: Date }
+    },
     createdAt: {
         type: Date,
         default: Date.now

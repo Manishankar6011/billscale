@@ -9,7 +9,13 @@ import CustomerPayment from "../models/CustomerPayment";
 import Tenant from "../models/Tenant";
 import mongoose from "mongoose";
 import { hasUserPermission } from "../middleware/permission";
-import { calculateCustomerDue, isDummyPhone, escapeRegex } from "./customerController";
+import {
+  calculateCustomerDue,
+  reconcileCustomerSales,
+  resolveSaleDownPayment,
+  isDummyPhone,
+  escapeRegex,
+} from "../utils/dueCalculator";
 
 // @desc    Get all sales
 // @route   GET /api/transactions/sales
@@ -488,7 +494,7 @@ export const processSale = async (req: AuthRequest, res: Response) => {
 
     await sale.save({ session });
 
-    // If customer paid extra amount towards previous dues / advance, record it as a CustomerPayment and clear pending sales
+    // If customer paid extra amount towards previous dues / advance, record it as a CustomerPayment
     if (overpayment > 0 && finalCustomerId) {
       const overpaymentRecord = new CustomerPayment({
         tenantId: req.tenantId,
@@ -499,37 +505,24 @@ export const processSale = async (req: AuthRequest, res: Response) => {
         notes: `Payment towards previous dues received at checkout (${invoiceNumber})`,
       });
       await overpaymentRecord.save({ session });
+    }
 
-      // Distribute overpayment to oldest pending sales of this customer (by customerId or legacy customerPhone)
-      const pendingOr: any[] = [{ customerId: finalCustomerId }];
-      if (customerPhone && !isDummyPhone(customerPhone)) {
-        pendingOr.push({ customerPhone, customerId: { $in: [null, undefined, finalCustomerId] } });
-      }
-      const pendingSales = await Sale.find({
-        tenantId: req.tenantId,
-        _id: { $ne: sale._id },
-        status: { $in: ["pending", "partial"] },
-        $or: pendingOr,
-      })
-        .sort({ date: 1 })
-        .session(session);
-
-      let remainingOverpayment = overpayment;
-      for (const pendingSale of pendingSales) {
-        if (remainingOverpayment <= 0) break;
-        const pendingDue = Math.round((Number(pendingSale.balanceDue) || 0) * 100) / 100;
-        if (pendingDue > 0) {
-          // Lock in down payment for legacy records before mutating amountPaid
-          if (pendingSale.downPayment === undefined || pendingSale.downPayment === null) {
-            pendingSale.downPayment = Math.max(0, Number(pendingSale.amountPaid) || 0);
-          }
-          const payAmt = Math.min(pendingDue, remainingOverpayment);
-          pendingSale.amountPaid = Math.round(((Number(pendingSale.amountPaid) || 0) + payAmt) * 100) / 100;
-          pendingSale.balanceDue = Math.max(0, Math.round((pendingDue - payAmt) * 100) / 100);
-          remainingOverpayment = Math.round((remainingOverpayment - payAmt) * 100) / 100;
-          pendingSale.status = pendingSale.balanceDue <= 0 ? "paid" : "partial";
-          await pendingSale.save({ session });
-        }
+    // Reconcile all customer bills (applies any existing Jama advance or new overpayment cleanly via FIFO)
+    if (finalCustomerId || (customerPhone && !isDummyPhone(customerPhone))) {
+      await reconcileCustomerSales(
+        req.tenantId,
+        { _id: finalCustomerId, phone: customerPhone, name: customerName },
+        session
+      );
+      const reconciled = await Sale.findById(sale._id)
+        .session(session)
+        .select("amountPaid downPayment balanceDue status")
+        .lean();
+      if (reconciled) {
+        sale.amountPaid = reconciled.amountPaid;
+        sale.downPayment = reconciled.downPayment;
+        sale.balanceDue = reconciled.balanceDue;
+        sale.status = reconciled.status;
       }
     }
     const tSave = Date.now();
@@ -820,8 +813,33 @@ export const updateSale = async (req: AuthRequest, res: Response) => {
     else if (amountAppliedToSale > 0) calculatedStatus = "partial";
     else calculatedStatus = "pending";
 
+    // Snapshot old customer identity before overwriting so we can reconcile both if customer changes
+    const oldCustomerSnapshot = {
+      _id: oldSale.customerId,
+      phone: oldSale.customerPhone,
+      name: oldSale.customerName,
+    };
+
+    // Resolve downPayment cleanly without double-counting CustomerPayments on legacy bills
+    let resolvedDownPayment = amountAppliedToSale;
+    if (
+      (oldSale.downPayment === undefined || oldSale.downPayment === null) &&
+      Math.abs(finalAmountPaid - (Number(oldSale.amountPaid) || 0)) < 0.01 &&
+      oldSale.customerId
+    ) {
+      const existingPayments = await CustomerPayment.find({
+        tenantId: req.tenantId,
+        customerId: oldSale.customerId,
+      })
+        .session(session)
+        .select("amount")
+        .lean();
+      const poolSum = existingPayments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+      resolvedDownPayment = resolveSaleDownPayment(oldSale, { remaining: Math.max(0, poolSum) });
+    }
+
     // Update Sale
-    if (finalCustomerId) oldSale.customerId = finalCustomerId;
+    oldSale.customerId = finalCustomerId || undefined;
     oldSale.customerName = customerName;
     oldSale.customerPhone = customerPhone;
     oldSale.customerAddress = customerAddress;
@@ -835,12 +853,7 @@ export const updateSale = async (req: AuthRequest, res: Response) => {
     oldSale.totalProfit = totalProfit;
     oldSale.taxAmount = totalTaxAmount;
     oldSale.amountPaid = amountAppliedToSale;
-    // Preserve initial down payment on edit so subsequent payments aren't destroyed or double counted
-    if (oldSale.downPayment === undefined || oldSale.downPayment === null) {
-      oldSale.downPayment = amountAppliedToSale;
-    } else if (amountAppliedToSale < oldSale.downPayment) {
-      oldSale.downPayment = amountAppliedToSale;
-    }
+    oldSale.downPayment = resolvedDownPayment;
     (oldSale as any).amountReceivedAtBilling = finalAmountPaid;
     oldSale.balanceDue = balanceDue;
     oldSale.roundOffAmount = finalRoundOff;
@@ -849,7 +862,7 @@ export const updateSale = async (req: AuthRequest, res: Response) => {
     
     // Preserve historical previous balance snapshot unless customer was reassigned or missing
     let updatedPreviousBalance = Number(oldSale.previousBalance) || 0;
-    const oldCustIdStr = oldSale.customerId ? oldSale.customerId.toString() : "";
+    const oldCustIdStr = oldCustomerSnapshot._id ? oldCustomerSnapshot._id.toString() : "";
     const newCustIdStr = finalCustomerId ? finalCustomerId.toString() : "";
     const customerChanged = oldCustIdStr !== newCustIdStr;
     if (customerChanged || oldSale.previousBalance === undefined || oldSale.previousBalance === null) {
@@ -888,16 +901,15 @@ export const updateSale = async (req: AuthRequest, res: Response) => {
     await oldSale.save({ session });
 
     // Handle checkout overpayment (extra amount paid towards previous dues / advance)
-    if (finalCustomerId) {
+    if (oldSale.invoiceNumber) {
       const existingOverpayment = await CustomerPayment.findOne({
         tenantId: req.tenantId,
-        customerId: finalCustomerId,
         notes: { $regex: new RegExp(`Payment towards previous dues received at checkout \\(${escapeRegex(oldSale.invoiceNumber)}\\)`, 'i') },
       }).session(session);
 
-      if (overpayment > 0) {
-        const prevOverpaymentAmount = existingOverpayment ? Number(existingOverpayment.amount) || 0 : 0;
+      if (overpayment > 0 && finalCustomerId) {
         if (existingOverpayment) {
+          existingOverpayment.customerId = finalCustomerId;
           existingOverpayment.amount = overpayment;
           existingOverpayment.paymentDate = oldSale.date || new Date();
           existingOverpayment.paymentMode = paymentMode || "cash";
@@ -913,45 +925,32 @@ export const updateSale = async (req: AuthRequest, res: Response) => {
           });
           await overpaymentRecord.save({ session });
         }
-
-        // Only distribute the incremental new overpayment if amount increased beyond what was already distributed
-        const incrementalOverpayment = Math.round(Math.max(0, overpayment - prevOverpaymentAmount) * 100) / 100;
-        if (incrementalOverpayment > 0) {
-          const pendingOr: any[] = [{ customerId: finalCustomerId }];
-          if (customerPhone && !isDummyPhone(customerPhone)) {
-            pendingOr.push({ customerPhone, customerId: { $in: [null, undefined, finalCustomerId] } });
-          }
-          const pendingSales = await Sale.find({
-            tenantId: req.tenantId,
-            _id: { $ne: oldSale._id },
-            status: { $in: ["pending", "partial"] },
-            $or: pendingOr,
-          })
-            .sort({ date: 1 })
-            .session(session);
-
-          let remainingOverpayment = incrementalOverpayment;
-          for (const pendingSale of pendingSales) {
-            if (remainingOverpayment <= 0) break;
-            const pendingDue = Math.round((Number(pendingSale.balanceDue) || 0) * 100) / 100;
-            if (pendingDue > 0) {
-              // Lock in down payment for legacy records before mutating amountPaid
-              if (pendingSale.downPayment === undefined || pendingSale.downPayment === null) {
-                pendingSale.downPayment = Math.max(0, Number(pendingSale.amountPaid) || 0);
-              }
-              const payAmt = Math.min(pendingDue, remainingOverpayment);
-              pendingSale.amountPaid = Math.round(((Number(pendingSale.amountPaid) || 0) + payAmt) * 100) / 100;
-              pendingSale.balanceDue = Math.max(0, Math.round((pendingDue - payAmt) * 100) / 100);
-              remainingOverpayment = Math.round((remainingOverpayment - payAmt) * 100) / 100;
-              pendingSale.status = pendingSale.balanceDue <= 0 ? "paid" : "partial";
-              await pendingSale.save({ session });
-            }
-          }
-        }
       } else if (existingOverpayment) {
-        // Overpayment was reduced to 0 in this edit — remove the payment record
+        // Overpayment was reduced to 0 or customer removed — remove the checkout payment record
         await CustomerPayment.deleteOne({ _id: existingOverpayment._id }).session(session);
       }
+    }
+
+    // Reconcile all bills for the customer (automatically reverts/re-applies FIFO payments if overpayment or bill total changed)
+    if (finalCustomerId || (customerPhone && !isDummyPhone(customerPhone))) {
+      await reconcileCustomerSales(
+        req.tenantId,
+        { _id: finalCustomerId, phone: customerPhone, name: customerName },
+        session
+      );
+      const reconciled = await Sale.findById(oldSale._id)
+        .session(session)
+        .select("amountPaid downPayment balanceDue status")
+        .lean();
+      if (reconciled) {
+        oldSale.amountPaid = reconciled.amountPaid;
+        oldSale.downPayment = reconciled.downPayment;
+        oldSale.balanceDue = reconciled.balanceDue;
+        oldSale.status = reconciled.status;
+      }
+    }
+    if (customerChanged && (oldCustomerSnapshot._id || (oldCustomerSnapshot.phone && !isDummyPhone(oldCustomerSnapshot.phone)))) {
+      await reconcileCustomerSales(req.tenantId, oldCustomerSnapshot, session);
     }
 
     // Commit transaction immediately to release DB locks
@@ -1050,15 +1049,33 @@ export const deleteSale = async (req: AuthRequest, res: Response) => {
       await Product.bulkWrite(bulkOperations, { session });
     }
 
+    const deletedCustomerSnapshot = {
+      _id: sale.customerId,
+      phone: sale.customerPhone,
+      name: sale.customerName,
+    };
+    const deletedInvoiceNumber = sale.invoiceNumber;
+
     await SaleReturn.deleteMany({
       saleId: req.params.id,
       tenantId: req.tenantId,
     }).session(session);
 
+    if (deletedInvoiceNumber) {
+      await CustomerPayment.deleteMany({
+        tenantId: req.tenantId,
+        notes: { $regex: new RegExp(`Payment towards previous dues received at checkout \\(${escapeRegex(deletedInvoiceNumber)}\\)`, 'i') },
+      }).session(session);
+    }
+
     await Sale.deleteOne({
       _id: req.params.id,
       tenantId: req.tenantId,
     }).session(session);
+
+    if (deletedCustomerSnapshot._id || (deletedCustomerSnapshot.phone && !isDummyPhone(deletedCustomerSnapshot.phone))) {
+      await reconcileCustomerSales(req.tenantId, deletedCustomerSnapshot, session);
+    }
 
     await session.commitTransaction();
     res.json({ message: "Sale deleted and stock reverted" });
@@ -1454,46 +1471,6 @@ export const processSaleReturn = async (req: AuthRequest, res: Response) => {
           });
           await creditRecord.save({ session });
         }
-
-        // Apply freed/credited Jama towards any other oldest pending bills so To Collect & bill dues stay synced
-        const pendingOr: any[] = [{ customerId: resolvedCustomerId }];
-        if (sale.customerPhone && !isDummyPhone(sale.customerPhone)) {
-          pendingOr.push({
-            customerPhone: sale.customerPhone,
-            customerId: { $in: [null, undefined, resolvedCustomerId] },
-          });
-        } else if (sale.customerName && sale.customerName.trim().toLowerCase() !== "cash sale") {
-          pendingOr.push({
-            customerName: { $regex: new RegExp(`^${escapeRegex(sale.customerName.trim())}$`, "i") },
-            customerId: { $exists: false },
-            customerPhone: { $in: ["", null, undefined] },
-          });
-        }
-        const pendingSales = await Sale.find({
-          tenantId: req.tenantId,
-          _id: { $ne: sale._id },
-          status: { $in: ["pending", "partial"] },
-          $or: pendingOr,
-        })
-          .sort({ date: 1 })
-          .session(session);
-
-        let remainingCredit = excessAfterDue;
-        for (const pendingSale of pendingSales) {
-          if (remainingCredit <= 0) break;
-          const pendingDue = Math.round((Number(pendingSale.balanceDue) || 0) * 100) / 100;
-          if (pendingDue > 0) {
-            if (pendingSale.downPayment === undefined || pendingSale.downPayment === null) {
-              pendingSale.downPayment = Math.max(0, Number(pendingSale.amountPaid) || 0);
-            }
-            const applyAmt = Math.min(pendingDue, remainingCredit);
-            pendingSale.amountPaid = Math.round(((Number(pendingSale.amountPaid) || 0) + applyAmt) * 100) / 100;
-            pendingSale.balanceDue = Math.max(0, Math.round((pendingDue - applyAmt) * 100) / 100);
-            remainingCredit = Math.round((remainingCredit - applyAmt) * 100) / 100;
-            pendingSale.status = pendingSale.balanceDue <= 0 ? "paid" : "partial";
-            await pendingSale.save({ session });
-          }
-        }
       } else {
         cashRefunded = excessAfterDue;
         if (refundFromPostBilling > 0 && resolvedCustomerId) {
@@ -1558,6 +1535,14 @@ export const processSaleReturn = async (req: AuthRequest, res: Response) => {
 
     await sale.save({ session });
     await saleReturn.save({ session });
+
+    if (resolvedCustomerId || (sale.customerPhone && !isDummyPhone(sale.customerPhone))) {
+      await reconcileCustomerSales(
+        req.tenantId,
+        { _id: resolvedCustomerId, phone: sale.customerPhone, name: sale.customerName },
+        session
+      );
+    }
 
     await session.commitTransaction();
 
@@ -1624,9 +1609,13 @@ export const getPurchases = async (req: AuthRequest, res: Response) => {
     const limit = parseInt(req.query.limit as string) || 50;
     const skip = (page - 1) * limit;
 
-    const { startDate, endDate, search } = req.query;
+    const { startDate, endDate, search, paymentStatus } = req.query;
     const tenantId = new mongoose.Types.ObjectId(req.tenantId as string);
     let query: any = { tenantId };
+
+    if (paymentStatus && paymentStatus !== "all") {
+      query.paymentStatus = paymentStatus;
+    }
 
     if (search) {
       query.supplierName = { $regex: search as string, $options: "i" };

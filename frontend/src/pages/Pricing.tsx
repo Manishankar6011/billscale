@@ -6,6 +6,7 @@ import { useToast } from '../context/ToastContext';
 import { useNavigate } from 'react-router-dom';
 import PublicPageShell from '../components/PublicPageShell';
 import SEO from '../components/SEO';
+import { trackEvent } from '../utils/analytics';
 
 declare global {
     interface Window {
@@ -156,6 +157,13 @@ const Pricing = () => {
 
                         await axios.post('/api/subscription/verify', verifyData, {
                             headers: { Authorization: `Bearer ${user?.token}` },
+                        });
+
+                        trackEvent('Purchase', {
+                            value: isYearly ? plan.amounts.yearly : plan.amounts.monthly,
+                            currency: 'INR',
+                            plan_id: plan.id,
+                            billing_cycle: isYearly ? 'yearly' : 'monthly',
                         });
 
                         showToast('Subscription activated!', 'success');

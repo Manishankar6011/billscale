@@ -651,8 +651,20 @@ const Sales = () => {
             if (matched && !isCancelled) {
               activeCustomerIdRef.current = matched._id;
               setCustomerId(matched._id);
-              if (matched.totalDue !== undefined) {
-                setCustomerPreviousDue(matched.totalDue);
+              if (!selectedSaleForEdit) {
+                if (matched.totalDue !== undefined) {
+                  setCustomerPreviousDue(matched.totalDue);
+                }
+              } else {
+                try {
+                  const dueRes = await axios.get(`/api/customers/${matched._id}/dues`, {
+                    params: { excludeSaleId: selectedSaleForEdit._id },
+                    headers: { Authorization: `Bearer ${user?.token}` }
+                  });
+                  if (!isCancelled && dueRes.data?.totalDue !== undefined) {
+                    setCustomerPreviousDue(dueRes.data.totalDue);
+                  }
+                } catch {}
               }
               setCustomerName(prev => !prev.trim() && matched.name ? matched.name : prev);
               setCustomerAddress(prev => !prev && matched.address ? matched.address : prev);
@@ -1049,6 +1061,7 @@ const Sales = () => {
       // Invalidate inventory & stats so dashboard reflects the new bill immediately
       queryClient.invalidateQueries({ queryKey: ["inventory"], refetchType: "none" });
       queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["customers"] });
       queryClient.invalidateQueries({ queryKey: ["quick-catalog"], refetchType: "none" });
       resetForm();
     },
@@ -1082,6 +1095,7 @@ const Sales = () => {
       queryClient.invalidateQueries({ queryKey: ["sales"] });
       queryClient.invalidateQueries({ queryKey: ["inventory"], refetchType: "none" });
       queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["customers"] });
       queryClient.invalidateQueries({ queryKey: ["quick-catalog"] });
       resetForm();
     },
@@ -1105,6 +1119,7 @@ const Sales = () => {
       queryClient.invalidateQueries({ queryKey: ["sales"] });
       queryClient.invalidateQueries({ queryKey: ["inventory"], refetchType: "none" });
       queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["customers"] });
       queryClient.invalidateQueries({ queryKey: ["quick-catalog"] });
     },
     onError: (err: any) => {
@@ -2276,8 +2291,9 @@ const Sales = () => {
     setIsNewCustomerModalOpen(true);
   };
 
-  const handleEdit = (sale: Sale) => {
+  const handleEdit = async (sale: Sale) => {
     setSelectedSaleForEdit(sale);
+    activeCustomerIdRef.current = sale.customerId || null;
     setCustomerName(sale.customerName);
     setCustomerPhone(sale.customerPhone || "");
     setCustomerAddress(sale.customerAddress || "");
@@ -2285,9 +2301,16 @@ const Sales = () => {
     setCustomerState(sale.customerState || "");
     setCustomerStateCode(sale.customerStateCode || "");
     setCustomerId(sale.customerId || null);
+    setCustomerPreviousDue(sale.previousBalance || 0);
     setPaymentMode(sale.paymentMode as any);
     setDate(format(new Date(sale.date), "yyyy-MM-dd"));
-    setAmountReceived(sale.amountPaid.toString());
+    const initialCounterReceived =
+      sale.amountReceivedAtBilling !== undefined && sale.amountReceivedAtBilling !== null
+        ? sale.amountReceivedAtBilling
+        : sale.downPayment !== undefined && sale.downPayment !== null
+          ? sale.downPayment
+          : sale.amountPaid;
+    setAmountReceived(Number(initialCounterReceived || 0).toString());
     setRoundOff(sale.roundOffAmount !== 0);
     setCart(
       sale.items.map((i) => {
@@ -2383,6 +2406,21 @@ const Sales = () => {
       })),
     );
     setIsModalOpen(true);
+
+    if (sale.customerId) {
+      const requestedId = sale.customerId;
+      try {
+        const res = await axios.get(`/api/customers/${requestedId}/dues`, {
+          params: sale._id ? { excludeSaleId: sale._id } : undefined,
+          headers: { Authorization: `Bearer ${user?.token}` }
+        });
+        if (activeCustomerIdRef.current === requestedId && res.data?.totalDue !== undefined) {
+          setCustomerPreviousDue(res.data.totalDue);
+        }
+      } catch {
+        // keep snapshot previousBalance
+      }
+    }
   };
 
   const openBillFromOrder = useCallback((order: any) => {
@@ -4579,6 +4617,13 @@ const Sales = () => {
                       {t("billing.exact_amount")}
                     </button>
                   </div>
+                  {selectedSaleForEdit &&
+                    selectedSaleForEdit.downPayment !== undefined &&
+                    Number(selectedSaleForEdit.amountPaid || 0) > Number(selectedSaleForEdit.downPayment || 0) && (
+                      <p className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5">
+                        + ₹{(Number(selectedSaleForEdit.amountPaid) - Number(selectedSaleForEdit.downPayment)).toLocaleString()} already paid separately via Customer Payments (re-applied automatically on update).
+                      </p>
+                    )}
                   {changeAmount !== null && (() => {
                     const received = Number(amountReceived) || 0;
                     const totalPayable = totalPayableWithDue;

@@ -3,6 +3,7 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import type { User } from '../types';
+import { getStoredAttribution, trackEvent } from '../utils/analytics';
 
 interface GoogleLoginOptions {
     referralCode?: string | undefined;
@@ -169,16 +170,26 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }, [navigate, updateStateAndStorage]);
 
     const googleLogin = useCallback(async (credential: string, options?: GoogleLoginOptions | string) => {
+        const attribution = getStoredAttribution();
         const body =
             typeof options === 'string'
-                ? { credential, referralCode: options }
+                ? { credential, referralCode: options, attribution }
                 : {
                       credential,
                       referralCode: options?.referralCode,
                       companyName: options?.companyName,
                       businessType: options?.businessType,
+                      attribution,
                   };
-        const { data } = await axios.post('/api/auth/google', body);
+        const response = await axios.post('/api/auth/google', body);
+        const { data, status } = response;
+        if (status === 201) {
+            trackEvent('CompleteRegistration', {
+                method: 'google',
+                utm_source: attribution?.utmSource || 'direct',
+                utm_campaign: attribution?.utmCampaign || 'none',
+            });
+        }
         const flattened = updateStateAndStorage(data);
         localStorage.setItem('last_active_at', Date.now().toString());
         axios.defaults.headers.common['Authorization'] = `Bearer ${data.token}`;
@@ -193,7 +204,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }, [navigate, updateStateAndStorage]);
 
     const register = useCallback(async (name: string, email: string, password: string, companyName: string, businessType: string, referralCode?: string) => {
-        const { data } = await axios.post('/api/auth/register', { name, email, password, companyName, businessType, referralCode });
+        const attribution = getStoredAttribution();
+        const { data } = await axios.post('/api/auth/register', { name, email, password, companyName, businessType, referralCode, attribution });
+        trackEvent('CompleteRegistration', {
+            method: 'email',
+            business_type: businessType,
+            utm_source: attribution?.utmSource || 'direct',
+            utm_campaign: attribution?.utmCampaign || 'none',
+        });
         updateStateAndStorage(data);
         localStorage.setItem('last_active_at', Date.now().toString());
         axios.defaults.headers.common['Authorization'] = `Bearer ${data.token}`;

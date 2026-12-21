@@ -284,6 +284,7 @@ export interface Sale {
   totalAmount: number;
   totalProfit: number;
   amountPaid: number;
+  downPayment?: number;
   amountReceivedAtBilling?: number;
   balanceDue: number;
   previousBalance?: number;

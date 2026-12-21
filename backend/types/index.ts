@@ -49,6 +49,16 @@ export interface ITenant extends Document {
     website?: string;
     googleReview?: string;
   };
+  attribution?: {
+    utmSource?: string;
+    utmMedium?: string;
+    utmCampaign?: string;
+    utmContent?: string;
+    utmTerm?: string;
+    refCode?: string;
+    landingPath?: string;
+    capturedAt?: Date;
+  };
   createdAt: Date;
 }
 
