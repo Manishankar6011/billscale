@@ -694,6 +694,9 @@ const Landing = () => {
               <p className="text-navy-200 text-sm font-medium leading-relaxed">
                 {t("landing.footer_desc")}
               </p>
+              <p className="text-[11px] font-black uppercase tracking-widest text-accent-400">
+                A TechMani System Product
+              </p>
             </div>
 
             <div>
@@ -787,7 +790,7 @@ const Landing = () => {
 
           <div className="pt-8 border-t border-navy-800 flex flex-col md:flex-row items-center justify-between gap-4">
             <p className="text-navy-300 text-[11px] font-bold uppercase tracking-widest">
-              &copy; {new Date().getFullYear()} BillScale. All rights reserved.
+              &copy; {new Date().getFullYear()} BillScale by TechMani System. All rights reserved.
             </p>
             <span className="text-[11px] font-bold uppercase tracking-widest text-accent-400">
               {t("landing.made_in_india")}

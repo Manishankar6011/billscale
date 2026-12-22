@@ -11,7 +11,7 @@ const Privacy = () => {
         {
             icon: Eye,
             title: 'Data We Collect',
-            body: 'At BillScale, we collect information essential for your billing and business operations. This includes your name, business name, contact details, and invoice/inventory data you enter into the system. We never sell your personal or business data to third parties.',
+            body: 'At BillScale (a product of TechMani System), we collect information essential for your billing and business operations. This includes your name, business name, contact details, and invoice/inventory data you enter into the system. We never sell your personal or business data to third parties.',
         },
         {
             icon: Lock,
@@ -52,7 +52,7 @@ const Privacy = () => {
                             Privacy Policy
                         </h1>
                         <p className="text-navy-200 font-bold uppercase tracking-widest text-[10px] mt-1">
-                            Last Updated: December 2026
+                            TechMani System &bull; Last Updated: December 2026
                         </p>
                     </div>
                 </div>

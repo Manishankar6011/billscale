@@ -66,7 +66,7 @@ const Contact = () => {
                             Get in <span className="text-accent-600">Touch</span>
                         </h1>
                         <p className="text-slate-600 text-base font-medium leading-relaxed">
-                            Have questions about BillScale billing software or need help setting up your store? We&apos;re here to help you scale.
+                            Have questions about BillScale by TechMani System or need help setting up your store? We&apos;re here to help you scale.
                         </p>
                     </div>
 

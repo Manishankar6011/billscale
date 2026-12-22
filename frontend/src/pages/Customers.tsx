@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import {
   Users,
@@ -22,10 +22,13 @@ import {
   Receipt,
   CheckCircle2,
   AlertCircle,
-  Calendar
+  Calendar,
+  MessageCircle,
+  Send
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
+import { usePermission } from "../hooks/usePermission";
 import { format } from "date-fns";
 import Skeleton from "../components/Skeleton";
 import { generateCustomerReportPDF } from "../utils/CustomerReportPDF";
@@ -97,6 +100,9 @@ interface CustomerData {
 const Customers = () => {
   const { user } = useAuth();
   const { showToast } = useToast();
+  const { can } = usePermission();
+  const navigate = useNavigate();
+  const [sendingWaReminder, setSendingWaReminder] = useState(false);
   const { data: customers = [], isLoading: loading } = useQuery<CustomerData[]>({
     queryKey: ["customers"],
     queryFn: async () => {
@@ -303,6 +309,27 @@ const Customers = () => {
     }
   };
 
+  const handleSendMetaReminder = async (customer: CustomerData) => {
+    setSendingWaReminder(true);
+    try {
+      const res = await axios.post(
+        "/api/whatsapp/send-reminders",
+        { customerIds: [customer._id], bypassCooldown: true },
+        { headers: { Authorization: `Bearer ${user?.token}` } }
+      );
+      if (res.data.sent > 0) {
+        showToast(`Official WhatsApp reminder sent to ${customer.name}!`, "success");
+      } else {
+        const reason = res.data.results?.[0]?.reason || "Could not send reminder via Meta API";
+        showToast(reason, "error");
+      }
+    } catch (err: any) {
+      showToast(err.response?.data?.message || "Failed to send WhatsApp reminder", "error");
+    } finally {
+      setSendingWaReminder(false);
+    }
+  };
+
   const searchLower = (search || "").toLowerCase().trim();
   const filtered = customers.filter((c) => {
     if (!c) return false;
@@ -356,17 +383,31 @@ const Customers = () => {
               </div>
               <div className="flex items-center gap-2">
                 {selected.phone && (Number(selected.totalDue) || 0) > 0 && (
-                  <a
-                    href={`https://wa.me/${formatWhatsAppPhone(selected.phone)}?text=${encodeURIComponent(
-                      `Hello ${selected.name},\nYour total outstanding dues amount is: Rs. ${(Number(selected.totalDue) || 0).toLocaleString()}.\nPlease clear the payment at your earliest convenience.\nThank you,\n${user?.companyName || "BillScale"}`
-                    )}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="p-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl transition-all shadow-md"
-                    title="Send WhatsApp Dues Reminder"
-                  >
-                    <span className="text-xs font-black px-1">WhatsApp</span>
-                  </a>
+                  <>
+                    {can("customers", "edit") && (
+                      <button
+                        type="button"
+                        disabled={sendingWaReminder}
+                        onClick={() => handleSendMetaReminder(selected)}
+                        className="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white rounded-xl transition-all shadow-md flex items-center gap-1.5 text-xs font-black"
+                        title="Send Official Meta WhatsApp API Reminder"
+                      >
+                        {sendingWaReminder ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
+                        <span>Meta Remind</span>
+                      </button>
+                    )}
+                    <a
+                      href={`https://wa.me/${formatWhatsAppPhone(selected.phone)}?text=${encodeURIComponent(
+                        `Hello ${selected.name},\nYour total outstanding dues amount is: Rs. ${(Number(selected.totalDue) || 0).toLocaleString()}.\nPlease clear the payment at your earliest convenience.\nThank you,\n${user?.companyName || "BillScale"}`
+                      )}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="p-2.5 bg-navy-800 hover:bg-navy-700 text-emerald-400 rounded-xl transition-all"
+                      title="Open in Personal WhatsApp App"
+                    >
+                      <MessageCircle size={16} />
+                    </a>
+                  </>
                 )}
                 <button
                   onClick={() => setSelected(null)}
@@ -954,25 +995,36 @@ const Customers = () => {
             View and manage your customer database &amp; udhaar
           </p>
         </div>
-        <button
-          onClick={() => {
-            setIsEditing(false);
-            setCustomerForm({
-              name: "",
-              phone: "",
-              email: "",
-              address: "",
-              gstin: "",
-              state: "Bihar",
-              stateCode: "10"
-            });
-            setShowCustomerModal(true);
-          }}
-          className="flex items-center justify-center gap-2 bg-accent-600 text-white px-6 py-3.5 rounded-2xl font-black uppercase tracking-wider text-xs hover:bg-accent-700 transition-all shadow-[0_10px_24px_-6px_rgba(234,88,12,0.45)] active:scale-95"
-        >
-          <Plus size={18} />
-          Add Customer
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          {user?.role === "owner" && (
+            <button
+              onClick={() => navigate("/dashboard/whatsapp")}
+              className="flex items-center justify-center gap-2 bg-emerald-600 text-white px-5 py-3.5 rounded-2xl font-black uppercase tracking-wider text-xs hover:bg-emerald-700 transition-all shadow-md shadow-emerald-600/20 active:scale-95"
+            >
+              <MessageCircle size={17} />
+              WhatsApp Dues &amp; Daily Pulse
+            </button>
+          )}
+          <button
+            onClick={() => {
+              setIsEditing(false);
+              setCustomerForm({
+                name: "",
+                phone: "",
+                email: "",
+                address: "",
+                gstin: "",
+                state: "Bihar",
+                stateCode: "10"
+              });
+              setShowCustomerModal(true);
+            }}
+            className="flex items-center justify-center gap-2 bg-accent-600 text-white px-6 py-3.5 rounded-2xl font-black uppercase tracking-wider text-xs hover:bg-accent-700 transition-all shadow-[0_10px_24px_-6px_rgba(234,88,12,0.45)] active:scale-95"
+          >
+            <Plus size={18} />
+            Add Customer
+          </button>
+        </div>
       </div>
 
       {/* Summary Cards: 30% Navy + White */}

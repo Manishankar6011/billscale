@@ -858,7 +858,33 @@ const Settings = () => {
                                     </div>
                                 </div>
 
-                                {/* Social Media Links for WhatsApp Bill Sharing */}
+                                {/* Official Meta WhatsApp Automation Banner */}
+                                {user?.role === 'owner' && (
+                                    <div className="p-5 rounded-3xl bg-gradient-to-r from-emerald-900 to-navy-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
+                                        <div className="flex items-start sm:items-center gap-3.5">
+                                            <div className="w-11 h-11 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                                                <MessageCircle size={22} />
+                                            </div>
+                                            <div>
+                                                <h4 className="text-sm font-black uppercase tracking-wider">
+                                                    Official Meta WhatsApp Cloud API Automation
+                                                </h4>
+                                                <p className="text-xs text-emerald-100/90 mt-0.5">
+                                                    Configure automated customer dues reminders &amp; daily sales/profit summaries
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => navigate('/dashboard/whatsapp')}
+                                            className="px-5 py-3 bg-emerald-500 hover:bg-emerald-400 text-navy-950 rounded-2xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shrink-0 transition-all"
+                                        >
+                                            Open Command Center <ArrowRight size={15} />
+                                        </button>
+                                    </div>
+                                )}
+
+                                {/* Social Media Links for WhatsApp Bill Share */}
                                 <div className="pt-8 border-t border-slate-100">
                                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
                                         <div className="flex items-center gap-3">

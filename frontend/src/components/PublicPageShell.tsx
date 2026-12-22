@@ -114,7 +114,7 @@ const PublicPageShell: React.FC<PublicPageShellProps> = ({
                                 Bill<span className="text-accent-400">Scale</span>
                             </span>
                             <span className="text-navy-400 text-xs ml-2">
-                                &copy; {new Date().getFullYear()} All rights reserved.
+                                &copy; {new Date().getFullYear()} TechMani System. All rights reserved.
                             </span>
                         </div>
                         <div className="flex flex-wrap items-center justify-center gap-5 text-[11px] font-bold uppercase tracking-wider text-navy-200">

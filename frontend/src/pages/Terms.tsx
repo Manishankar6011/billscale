@@ -15,7 +15,7 @@ const Terms = () => {
         {
             icon: Handshake,
             title: '1. Acceptance of Terms',
-            body: 'By accessing or using BillScale, you agree to be bound by these Terms of Service. If you do not agree to these terms, please discontinue use of our platform.',
+            body: 'By accessing or using BillScale (operated by TechMani System), you agree to be bound by these Terms of Service. If you do not agree to these terms, please discontinue use of our platform.',
         },
         {
             icon: ClipboardList,
@@ -56,7 +56,7 @@ const Terms = () => {
                             Terms of Service
                         </h1>
                         <p className="text-navy-200 font-bold uppercase tracking-widest text-[10px] mt-1">
-                            Effective Date: December 2026
+                            TechMani System &bull; Effective Date: December 2026
                         </p>
                     </div>
                 </div>

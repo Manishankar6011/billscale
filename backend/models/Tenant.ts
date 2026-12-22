@@ -156,6 +156,42 @@ const tenantSchema: Schema = new mongoose.Schema({
         website: { type: String, trim: true, default: '' },
         googleReview: { type: String, trim: true, default: '' }
     },
+    whatsappAutomation: {
+        providerMode: {
+            type: String,
+            enum: ['platform', 'custom'],
+            default: 'platform'
+        },
+        customWaba: {
+            wabaId: { type: String, trim: true, default: '' },
+            phoneNumberId: { type: String, trim: true, default: '' },
+            accessTokenEncrypted: { type: String, default: '', select: false },
+            displayPhoneNumber: { type: String, trim: true, default: '' },
+            verifiedName: { type: String, trim: true, default: '' },
+            qualityRating: { type: String, trim: true, default: '' },
+            isVerified: { type: Boolean, default: false }
+        },
+        dueReminders: {
+            enabled: { type: Boolean, default: false },
+            sendHourIst: { type: Number, default: 10, min: 6, max: 22 },
+            cooldownDays: { type: Number, default: 3, min: 1, max: 90 },
+            minDueAmount: { type: Number, default: 100, min: 0 },
+            templateName: { type: String, trim: true, default: '' },
+            templateLanguage: { type: String, trim: true, default: 'en' },
+            includePaymentLink: { type: Boolean, default: true },
+            lastRunAt: { type: Date, default: null }
+        },
+        dailySummary: {
+            enabled: { type: Boolean, default: false },
+            ownerPhone: { type: String, trim: true, default: '' },
+            sendHourIst: { type: Number, default: 21, min: 17, max: 23 },
+            templateName: { type: String, trim: true, default: '' },
+            templateLanguage: { type: String, trim: true, default: 'en' },
+            includeProfit: { type: Boolean, default: true },
+            includePendingDues: { type: Boolean, default: true },
+            lastRunAt: { type: Date, default: null }
+        }
+    },
     createdAt: {
         type: Date,
         default: Date.now

@@ -54,7 +54,7 @@ const AuthShell: React.FC<AuthShellProps> = ({
                                 BillScale
                             </span>
                             <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-navy-200 mt-1 block">
-                                Billing & Inventory
+                                By TechMani System
                             </span>
                         </div>
                     </NavLink>
@@ -99,7 +99,7 @@ const AuthShell: React.FC<AuthShellProps> = ({
                         <CheckCircle2 size={15} className="text-accent-400" />
                         <span>{footerLeft}</span>
                     </div>
-                    <span className="text-navy-300 font-medium">billscale.in</span>
+                    <span className="text-navy-300 font-medium">TechMani System</span>
                 </div>
             </aside>
 

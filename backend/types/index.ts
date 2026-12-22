@@ -49,6 +49,38 @@ export interface ITenant extends Document {
     website?: string;
     googleReview?: string;
   };
+  whatsappAutomation?: {
+    providerMode: 'platform' | 'custom';
+    customWaba?: {
+      wabaId?: string;
+      phoneNumberId?: string;
+      accessTokenEncrypted?: string;
+      displayPhoneNumber?: string;
+      verifiedName?: string;
+      qualityRating?: string;
+      isVerified?: boolean;
+    };
+    dueReminders?: {
+      enabled: boolean;
+      sendHourIst: number;
+      cooldownDays: number;
+      minDueAmount: number;
+      templateName?: string;
+      templateLanguage?: string;
+      includePaymentLink?: boolean;
+      lastRunAt?: Date | null;
+    };
+    dailySummary?: {
+      enabled: boolean;
+      ownerPhone?: string;
+      sendHourIst: number;
+      templateName?: string;
+      templateLanguage?: string;
+      includeProfit?: boolean;
+      includePendingDues?: boolean;
+      lastRunAt?: Date | null;
+    };
+  };
   createdAt: Date;
 }
 
@@ -113,6 +145,10 @@ export interface ICustomer extends Document {
   gstin?: string;
   state?: string;
   stateCode?: string;
+  lastWhatsAppReminderAt?: Date;
+  whatsappReminderCount?: number;
+  whatsappOptOut?: boolean;
+  whatsappOptOutAt?: Date;
   createdAt: Date;
 }
 

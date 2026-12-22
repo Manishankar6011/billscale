@@ -13,9 +13,20 @@ import GoogleOneTap from "./components/GoogleOneTap";
 import { Loader2 } from "lucide-react";
 import { usePermission } from "./hooks/usePermission";
 
-const PermissionRoute = ({ module, children }: { module: string; children: React.ReactNode }) => {
-  const { can } = usePermission();
-  if (!can(module, 'view')) {
+const PermissionRoute = ({
+  module,
+  ownerOnly,
+  children,
+}: {
+  module?: string;
+  ownerOnly?: boolean;
+  children: React.ReactNode;
+}) => {
+  const { can, isOwner } = usePermission();
+  if (ownerOnly && !isOwner) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  if (module && !can(module, 'view')) {
     return <Navigate to="/dashboard" replace />;
   }
   return <>{children}</>;
@@ -38,6 +49,7 @@ const Reports = lazy(() => import("./pages/Reports.tsx"));
 const ItemSalesReport = lazy(() => import("./pages/ItemSalesReport"));
 const GSTReports = lazy(() => import("./pages/GSTReports.tsx"));
 const Customers = lazy(() => import("./pages/Customers"));
+const WhatsAppAutomation = lazy(() => import("./pages/WhatsAppAutomation"));
 const ReferAndEarn = lazy(() => import("./pages/ReferAndEarn"));
 const Landing = lazy(() => import("./pages/Landing"));
 const Pricing = lazy(() => import("./pages/Pricing"));
@@ -162,6 +174,7 @@ const App: React.FC = () => {
             <Route path="gst-reports" element={<PermissionRoute module="reports"><GSTReports /></PermissionRoute>} />
             <Route path="settings" element={<PermissionRoute module="settings"><Settings /></PermissionRoute>} />
             <Route path="customers" element={<PermissionRoute module="customers"><Customers /></PermissionRoute>} />
+            <Route path="whatsapp" element={<PermissionRoute ownerOnly><WhatsAppAutomation /></PermissionRoute>} />
             <Route path="referral" element={<ReferAndEarn />} />
             <Route path="pricing" element={<Pricing />} />
             <Route path="success" element={<Success />} />

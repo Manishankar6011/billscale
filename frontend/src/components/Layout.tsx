@@ -22,7 +22,8 @@ import {
   BarChart3,
   PackageSearch,
   Keyboard,
-  X
+  X,
+  MessageCircle
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { cn } from "../lib/utils";
@@ -111,6 +112,7 @@ const Layout = () => {
     },
     { name: t("common.sales"), path: "/dashboard/sales", icon: Receipt, hideForContractor: true, module: "sales" },
     { name: "Customers", path: "/dashboard/customers", icon: UserRound, hideForContractor: true, module: "customers" },
+    { name: "WhatsApp API", path: "/dashboard/whatsapp", icon: MessageCircle, hideForContractor: true, ownerOnly: true },
     { name: isContractor ? "Workers" : t("common.staff"), path: "/dashboard/staff", icon: Users, module: "staff", ownerOnly: true },
     {
       name: isContractor ? "Attendance" : t("common.attendance"),
@@ -170,7 +172,7 @@ const Layout = () => {
               Bill<span className="text-accent-400">Scale</span>
             </span>
             <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-navy-300 mt-1 block">
-              Billing Software
+              By TechMani System
             </span>
           </div>
         </div>
