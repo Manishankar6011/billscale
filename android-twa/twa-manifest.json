@@ -20,8 +20,8 @@
     "path": "./billscale-upload.keystore",
     "alias": "billscale"
   },
-  "appVersionName": "1.0.1",
-  "appVersionCode": 4,
+  "appVersionName": "1.1.0",
+  "appVersionCode": 5,
   "shortcuts": [],
   "generatorApp": "billscale-twa",
   "webManifestUrl": "https://billscale.in/manifest.webmanifest",
