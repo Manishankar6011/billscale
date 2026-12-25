@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import crypto from 'crypto';
 import mongoose from 'mongoose';
 import Tenant from '../models/Tenant';
 import Customer from '../models/Customer';
@@ -8,12 +9,21 @@ import { decryptSecret, encryptSecret, maskSecret } from '../utils/encryption';
 import { escapeRegex } from './customerController';
 import {
     META_TEMPLATE_BLUEPRINTS,
+    MetaPhoneNumberInfo,
+    debugMetaToken,
+    exchangeEmbeddedSignupCode,
+    fetchMetaBusinessesWabas,
+    fetchWabaPhoneNumbers,
     formatInrForWhatsApp,
+    getMetaPhoneNumberDetails,
     isPlatformMetaConfigured,
     normalizePhoneForMeta,
+    registerMetaPhoneNumber,
     sendCustomerDueReminderViaMeta,
     sendDailySummaryViaMeta,
     sendTestWhatsAppViaMeta,
+    subscribeAppToWaba,
+    tryExchangeLongLivedToken,
     verifyMetaConnection,
     verifyMetaWebhookSignature
 } from '../utils/whatsappCloudService';
@@ -348,7 +358,17 @@ export const getWhatsAppConfig = async (req: AuthRequest, res: Response) => {
                 ? maskSecret(process.env.META_WHATSAPP_PHONE_NUMBER_ID)
                 : '',
             webhookUrl: `${baseUrl}/api/whatsapp/webhook`,
+            primaryWebhookHubUrl: process.env.PRIMARY_META_WEBHOOK_URL?.trim() || '',
             webhookVerifyTokenConfigured: Boolean(process.env.META_WA_WEBHOOK_VERIFY_TOKEN),
+            embeddedSignup: {
+                appId: process.env.META_APP_ID?.trim() || '',
+                configId: process.env.META_WA_CONFIG_ID?.trim() || '',
+                ready: Boolean(
+                    process.env.META_APP_ID?.trim() &&
+                    process.env.META_APP_SECRET?.trim() &&
+                    process.env.META_WA_CONFIG_ID?.trim()
+                )
+            },
             templateBlueprints: META_TEMPLATE_BLUEPRINTS,
             config: {
                 providerMode: wa.providerMode || 'platform',
@@ -530,6 +550,176 @@ export const updateWhatsAppConfig = async (req: AuthRequest, res: Response) => {
         });
     } catch (err: any) {
         res.status(500).json({ message: err.message || 'Failed to save WhatsApp settings' });
+    }
+};
+
+// @desc    Complete Meta Embedded Signup (OAuth code exchange, WABA & phone resolution, webhook subscription)
+// @route   POST /api/whatsapp/embedded-signup
+// @access  Private (Owner)
+export const completeEmbeddedSignup = async (req: AuthRequest, res: Response) => {
+    try {
+        const tenant = await Tenant.findById(req.tenantId).select(
+            '+whatsappAutomation.customWaba.accessTokenEncrypted'
+        );
+        if (!tenant) {
+            return res.status(404).json({ message: 'Business account not found' });
+        }
+
+        const { code, wabaId, phoneNumberId, pin } = req.body || {};
+        if (!code || typeof code !== 'string') {
+            return res.status(400).json({ message: 'Authorization code from Meta is required' });
+        }
+
+        const appId = process.env.META_APP_ID?.trim();
+        const appSecret = process.env.META_APP_SECRET?.trim();
+        if (!appId || !appSecret) {
+            return res.status(500).json({
+                message: 'META_APP_ID or META_APP_SECRET is not configured on the server.'
+            });
+        }
+
+        // 1. Exchange OAuth code for Meta Access Token
+        const exchangeRes = await exchangeEmbeddedSignupCode(code, appId, appSecret);
+        if (!exchangeRes.success || !exchangeRes.accessToken) {
+            return res.status(400).json({
+                message: `Failed to exchange Meta code: ${exchangeRes.error || 'Invalid OAuth code'}`
+            });
+        }
+
+        let accessToken = exchangeRes.accessToken;
+        if (exchangeRes.expiresIn && exchangeRes.expiresIn < 86400 * 7) {
+            const ll = await tryExchangeLongLivedToken(accessToken, appId, appSecret);
+            accessToken = ll.accessToken;
+        }
+
+        // 2. Inspect token & resolve WABA ID
+        const debugInfo = await debugMetaToken(accessToken, appId, appSecret);
+        if (!debugInfo.isValid) {
+            return res.status(400).json({
+                message: 'Meta returned an invalid or revoked access token. Please retry Embedded Signup.'
+            });
+        }
+
+        let resolvedWabaId = typeof wabaId === 'string' ? wabaId.trim() : '';
+        if (resolvedWabaId && !/^\d+$/.test(resolvedWabaId)) {
+            return res.status(400).json({ message: 'Invalid WABA ID format.' });
+        }
+        if (!resolvedWabaId && debugInfo.wabaIds.length > 0) {
+            resolvedWabaId = debugInfo.wabaIds[0];
+        }
+        if (!resolvedWabaId) {
+            const bizWabas = await fetchMetaBusinessesWabas(accessToken);
+            if (bizWabas.length > 0) {
+                resolvedWabaId = bizWabas[0];
+            }
+        }
+        if (!resolvedWabaId) {
+            return res.status(400).json({
+                message: 'No WhatsApp Business Account (WABA) was shared during Facebook login. Please retry and grant WhatsApp Business permissions.'
+            });
+        }
+
+        // 3. Resolve Phone Number ID in WABA
+        const { phoneNumbers, error: phonesError } = await fetchWabaPhoneNumbers(resolvedWabaId, accessToken);
+        let resolvedPhoneId = typeof phoneNumberId === 'string' ? phoneNumberId.trim() : '';
+        if (resolvedPhoneId && !/^\d+$/.test(resolvedPhoneId)) {
+            return res.status(400).json({ message: 'Invalid phoneNumberId format.' });
+        }
+
+        let selectedPhone: MetaPhoneNumberInfo | null = null;
+        if (resolvedPhoneId) {
+            const matched = phoneNumbers.find((p) => p.id === resolvedPhoneId);
+            if (!matched && phoneNumbers.length > 0) {
+                return res.status(400).json({
+                    message: 'Selected phone number does not belong to the connected WABA.'
+                });
+            }
+            selectedPhone = matched || (await getMetaPhoneNumberDetails(resolvedPhoneId, accessToken));
+        } else if (phoneNumbers.length > 0) {
+            selectedPhone = phoneNumbers.find((p) => p.status === 'CONNECTED') || phoneNumbers[0];
+            resolvedPhoneId = selectedPhone.id;
+        }
+
+        if (!resolvedPhoneId) {
+            return res.status(400).json({
+                message:
+                    phonesError ||
+                    'WABA connected, but no phone number was found. Please add a phone number in WhatsApp Manager and retry.'
+            });
+        }
+
+        // 4. Prevent linking the same active custom number across different BillScale tenants
+        const conflict = await Tenant.findOne({
+            _id: { $ne: tenant._id },
+            'whatsappAutomation.providerMode': 'custom',
+            'whatsappAutomation.customWaba.phoneNumberId': resolvedPhoneId
+        })
+            .select('_id')
+            .lean();
+        if (conflict) {
+            return res.status(409).json({
+                message: 'This WhatsApp phone number is already connected to another BillScale store.'
+            });
+        }
+
+        // 5. Subscribe TechMani Meta App to this WABA's webhooks (delivered via Primary Webhook Hub)
+        const subRes = await subscribeAppToWaba(resolvedWabaId, accessToken);
+        if (!subRes.success) {
+            console.warn('[BillScale Embedded Signup] WABA webhook subscription notice:', subRes.error);
+        }
+
+        // 6. Auto-register phone number if pending (non-coexistence Cloud API)
+        let registrationWarning: string | undefined;
+        const isPending = selectedPhone?.status && selectedPhone.status !== 'CONNECTED';
+        if (isPending && selectedPhone?.platform_type !== 'SMB') {
+            const pinToUse =
+                typeof pin === 'string' && /^\d{6}$/.test(pin.trim())
+                    ? pin.trim()
+                    : String(crypto.randomInt(100000, 1000000));
+            const regRes = await registerMetaPhoneNumber(resolvedPhoneId, accessToken, pinToUse);
+            if (!regRes?.success) {
+                registrationWarning =
+                    regRes?.error?.error_user_msg ||
+                    regRes?.error?.message ||
+                    'Phone connected, but Cloud API registration may require your existing 6-digit 2FA PIN in Meta WhatsApp Manager.';
+            }
+        }
+
+        const liveDetails =
+            (await getMetaPhoneNumberDetails(resolvedPhoneId, accessToken)) || selectedPhone;
+
+        if (!tenant.whatsappAutomation) {
+            (tenant as any).whatsappAutomation = {};
+        }
+        tenant.whatsappAutomation!.providerMode = 'custom';
+        tenant.whatsappAutomation!.customWaba = {
+            wabaId: resolvedWabaId,
+            phoneNumberId: resolvedPhoneId,
+            accessTokenEncrypted: encryptSecret(accessToken),
+            displayPhoneNumber: liveDetails?.display_phone_number || '',
+            verifiedName: liveDetails?.verified_name || liveDetails?.display_phone_number || '',
+            qualityRating: liveDetails?.quality_rating || 'UNKNOWN',
+            isVerified: true
+        };
+        tenant.markModified('whatsappAutomation');
+        await tenant.save();
+
+        return res.status(200).json({
+            success: true,
+            webhookSubscribed: subRes.success,
+            registrationWarning,
+            customWaba: {
+                wabaId: resolvedWabaId,
+                phoneNumberId: resolvedPhoneId,
+                displayPhoneNumber: liveDetails?.display_phone_number || '',
+                verifiedName: liveDetails?.verified_name || '',
+                qualityRating: liveDetails?.quality_rating || 'UNKNOWN',
+                isVerified: true
+            }
+        });
+    } catch (err: any) {
+        console.error('[BillScale Embedded Signup Error]:', err?.message || err);
+        return res.status(500).json({ message: err?.message || 'Embedded Signup failed' });
     }
 };
 
@@ -1150,6 +1340,16 @@ export const handleMetaWebhook = async (req: any, res: Response) => {
                     const customerPhoneRegex = new RegExp(`${last10.split('').join('\\D*')}\\D*$`);
 
                     let scopedTenantIds = customWabaTenantIds;
+                    const platformPhoneId = process.env.META_WHATSAPP_PHONE_NUMBER_ID?.trim() || '';
+                    if (
+                        scopedTenantIds.length === 0 &&
+                        receivingPhoneNumberId &&
+                        platformPhoneId &&
+                        receivingPhoneNumberId !== platformPhoneId
+                    ) {
+                        // Event belongs to another product's custom WABA (e.g. forwarded from Feevia hub)
+                        continue;
+                    }
                     if (scopedTenantIds.length === 0) {
                         // Platform WABA: find the most recent tenant(s) that messaged this number
                         const logQuery: any = { recipientPhone: { $regex: phoneRegex } };

@@ -16,7 +16,17 @@ const Privacy = () => {
         {
             icon: Lock,
             title: 'How We Secure Your Data',
-            body: 'Your data is stored in secure, encrypted cloud databases. We use 256-bit SSL encryption for all data transmissions. Subscription payments are handled separately by Razorpay, a PCI-DSS compliant payment gateway, ensuring your card or UPI credentials are never stored on our servers.',
+            body: 'Your data is stored in secure, encrypted cloud databases. We use HTTPS/TLS encryption for all data transmissions and AES-256-GCM encryption at rest for sensitive WhatsApp Cloud API credentials. Subscription payments are handled separately by Razorpay, a PCI-DSS compliant payment gateway, ensuring your card or UPI credentials are never stored on our servers.',
+        },
+        {
+            icon: Shield,
+            title: 'WhatsApp Cloud API & Service Providers',
+            body: 'When you connect your WhatsApp Business Account via Meta Embedded Signup or send reminders, BillScale processes data strictly on your behalf using trusted cloud infrastructure providers—Vercel Inc., MongoDB Inc., and Oracle Cloud Infrastructure—alongside Meta Platforms. We never sell or rent your data or Meta Platform Data to third parties.',
+        },
+        {
+            icon: Globe,
+            title: 'Public Authority Data Requests',
+            body: 'TechMani System reviews every public-authority or law-enforcement data request for legal validity, challenges unlawful or overbroad requests, applies strict data minimization to disclose only the minimum required information, and documents all requests, legal reasoning, and responses.',
         },
         {
             icon: Globe,

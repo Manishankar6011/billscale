@@ -2,6 +2,7 @@ import express from 'express';
 import {
     getWhatsAppConfig,
     updateWhatsAppConfig,
+    completeEmbeddedSignup,
     testMetaConnection,
     sendTestMessage,
     getDueReminderCandidates,
@@ -30,6 +31,7 @@ router.use(tenantMiddleware as any);
 // Configuration & Setup (Owner only)
 router.get('/config', authorize('owner'), getWhatsAppConfig);
 router.put('/config', authorize('owner'), updateWhatsAppConfig);
+router.post('/embedded-signup', authorize('owner'), completeEmbeddedSignup);
 router.post('/test-connection', authorize('owner'), testMetaConnection);
 router.post('/test-message', authorize('owner'), sendTestMessage);
 

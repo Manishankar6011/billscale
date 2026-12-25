@@ -38,7 +38,13 @@ interface WhatsAppConfigResponse {
   platformConfigured: boolean;
   platformPhoneNumberIdHint: string;
   webhookUrl: string;
+  primaryWebhookHubUrl?: string;
   webhookVerifyTokenConfigured: boolean;
+  embeddedSignup?: {
+    appId: string;
+    configId: string;
+    ready: boolean;
+  };
   templateBlueprints: {
     dueReminder: {
       name: string;
@@ -160,6 +166,10 @@ const WhatsAppAutomation: React.FC = () => {
   const [testingConnection, setTestingConnection] = useState(false);
   const [testPhone, setTestPhone] = useState("");
   const [sendingTest, setSendingTest] = useState(false);
+  const [connectingEmbedded, setConnectingEmbedded] = useState(false);
+  const [fbSdkReady, setFbSdkReady] = useState(false);
+  const embeddedSessionRef = useRef<{ wabaId?: string; phoneNumberId?: string }>({});
+  const embeddedResolverRef = useRef<(() => void) | null>(null);
 
   // Logs filters
   const [logType, setLogType] = useState("all");
@@ -252,6 +262,184 @@ const WhatsAppAutomation: React.FC = () => {
       }
     }
   }, [configData]);
+
+  const resolvedMetaAppId = (
+    (import.meta as any).env?.VITE_META_APP_ID ||
+    configData?.embeddedSignup?.appId ||
+    ""
+  ).trim();
+  const resolvedMetaConfigId = (
+    (import.meta as any).env?.VITE_META_WA_CONFIG_ID ||
+    configData?.embeddedSignup?.configId ||
+    ""
+  ).trim();
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.location.protocol !== "https:" || !resolvedMetaAppId) return;
+
+    const w = window as any;
+    const initFb = () => {
+      try {
+        w.FB?.init({
+          appId: resolvedMetaAppId,
+          cookie: true,
+          xfbml: true,
+          version: "v21.0",
+        });
+        setFbSdkReady(true);
+      } catch {
+        setFbSdkReady(false);
+      }
+    };
+
+    w.fbAsyncInit = initFb;
+    if (w.FB) {
+      initFb();
+      return;
+    }
+
+    if (!document.getElementById("facebook-jssdk")) {
+      const js = document.createElement("script");
+      js.id = "facebook-jssdk";
+      js.src = "https://connect.facebook.net/en_US/sdk.js";
+      js.async = true;
+      js.defer = true;
+      document.body.appendChild(js);
+    }
+  }, [resolvedMetaAppId]);
+
+  useEffect(() => {
+    const allowedOrigins = new Set([
+      "https://www.facebook.com",
+      "https://web.facebook.com",
+      "https://m.facebook.com",
+      "https://business.facebook.com",
+    ]);
+    const onMessage = (event: MessageEvent) => {
+      if (!allowedOrigins.has(event.origin)) return;
+      try {
+        const data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+        if (data?.type === "WA_EMBEDDED_SIGNUP") {
+          if (
+            (data.event === "FINISH" ||
+              data.event === "FINISH_ONLY_WABA" ||
+              data.event === "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING") &&
+            data.data
+          ) {
+            embeddedSessionRef.current = {
+              wabaId: data.data.waba_id,
+              phoneNumberId: data.data.phone_number_id,
+            };
+            embeddedResolverRef.current?.();
+            embeddedResolverRef.current = null;
+          } else if (data.event === "CANCEL" || data.event === "ERROR") {
+            setConnectingEmbedded(false);
+            embeddedResolverRef.current?.();
+            embeddedResolverRef.current = null;
+            showToast(
+              data.data?.error_message || "Meta Embedded Signup cancelled.",
+              "error"
+            );
+          }
+        }
+      } catch {
+        // ignore non-JSON messages
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [showToast]);
+
+  const handleEmbeddedSignup = () => {
+    if (typeof window !== "undefined" && window.location.protocol !== "https:") {
+      showToast("Meta Embedded Signup requires HTTPS (open billscale.in over HTTPS).", "error");
+      return;
+    }
+    if (!resolvedMetaConfigId) {
+      showToast(
+        "Meta Embedded Signup Config ID (META_WA_CONFIG_ID / VITE_META_WA_CONFIG_ID) is not configured yet.",
+        "error"
+      );
+      return;
+    }
+    const w = window as any;
+    if (!w.FB) {
+      showToast("Facebook SDK is still loading or blocked by an ad-blocker.", "error");
+      return;
+    }
+
+    embeddedSessionRef.current = {};
+    setConnectingEmbedded(true);
+
+    w.FB.login(
+      (response: { authResponse?: { code?: string } }) => {
+        const code = response?.authResponse?.code;
+        if (!code) {
+          setConnectingEmbedded(false);
+          showToast("Meta Embedded Signup popup was closed or cancelled.", "error");
+          return;
+        }
+
+        const waitForSession = async () => {
+          if (!embeddedSessionRef.current.wabaId) {
+            await new Promise<void>((resolve) => {
+              embeddedResolverRef.current = resolve;
+              setTimeout(() => {
+                embeddedResolverRef.current = null;
+                resolve();
+              }, 2500);
+            });
+          }
+        };
+
+        waitForSession()
+          .then(() =>
+            axios.post(
+              "/api/whatsapp/embedded-signup",
+              {
+                code,
+                wabaId: embeddedSessionRef.current.wabaId,
+                phoneNumberId: embeddedSessionRef.current.phoneNumberId,
+              },
+              { headers: authHeaders }
+            )
+          )
+          .then(async (res) => {
+            const cw = res.data?.customWaba;
+            if (cw) {
+              setCustomWaba({
+                wabaId: cw.wabaId || "",
+                phoneNumberId: cw.phoneNumberId || "",
+                accessToken: "",
+              });
+            }
+            hydratedConfigRef.current = false;
+            await queryClient.invalidateQueries({ queryKey: ["whatsapp-config"] });
+            showToast(
+              `Connected ${cw?.verifiedName || "WhatsApp"} (${cw?.displayPhoneNumber || "WABA"}) via Meta Embedded Signup!`,
+              "success"
+            );
+          })
+          .catch((err: any) => {
+            showToast(
+              err.response?.data?.message || "Failed to link Meta WhatsApp Business Account",
+              "error"
+            );
+          })
+          .finally(() => setConnectingEmbedded(false));
+      },
+      {
+        config_id: resolvedMetaConfigId,
+        response_type: "code",
+        override_default_response_type: true,
+        extras: {
+          sessionInfoVersion: "3",
+          setup: {},
+        },
+      }
+    );
+  };
 
   const isCustomSameVerifiedNumber =
     customWaba.phoneNumberId.trim() !== "" &&
@@ -1240,6 +1428,42 @@ const WhatsAppAutomation: React.FC = () => {
                 </div>
               ) : (
                 <div className="space-y-4 pt-2">
+                  <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div>
+                        <p className="text-xs font-black text-emerald-900">
+                          1-Click Meta Embedded Signup (TechMani Shared App)
+                        </p>
+                        <p className="text-[11px] text-emerald-800/80">
+                          Connect your own WhatsApp Business number with Facebook popup without copying tokens manually.
+                        </p>
+                      </div>
+                      <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900">
+                        {fbSdkReady ? "SDK Ready" : "HTTPS Required"}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleEmbeddedSignup}
+                      disabled={connectingEmbedded}
+                      className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2"
+                    >
+                      {connectingEmbedded ? (
+                        <Loader2 size={14} className="animate-spin" />
+                      ) : (
+                        <Zap size={14} />
+                      )}
+                      {connectingEmbedded
+                        ? "Connecting Meta Account..."
+                        : "Connect WhatsApp with Facebook"}
+                    </button>
+                    {!resolvedMetaConfigId && (
+                      <p className="text-[10px] font-bold text-amber-800">
+                        Note: Set META_WA_CONFIG_ID (or VITE_META_WA_CONFIG_ID) in env from Meta App → Facebook Login for Business.
+                      </p>
+                    )}
+                  </div>
+
                   <div>
                     <label className="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">
                       Phone Number ID *
@@ -1366,6 +1590,12 @@ const WhatsAppAutomation: React.FC = () => {
                     <Copy size={14} />
                   </button>
                 </div>
+                {configData?.primaryWebhookHubUrl && (
+                  <p className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
+                    Shared TechMani Hub: Meta App webhook points to{" "}
+                    <code className="font-mono">{configData.primaryWebhookHubUrl}</code>, which verifies and forwards events here automatically.
+                  </p>
+                )}
               </div>
             </div>
           </div>

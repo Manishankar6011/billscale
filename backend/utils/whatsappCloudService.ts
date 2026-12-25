@@ -549,3 +549,260 @@ export const META_TEMPLATE_BLUEPRINTS = {
         ]
     }
 };
+
+export interface MetaPhoneNumberInfo {
+    id: string;
+    verified_name?: string;
+    display_phone_number?: string;
+    quality_rating?: string;
+    code_verification_status?: string;
+    messaging_limit_tier?: string;
+    name_status?: string;
+    status?: string;
+    platform_type?: string;
+}
+
+export async function exchangeEmbeddedSignupCode(
+    code: string,
+    appId: string,
+    appSecret: string
+): Promise<{ success: boolean; accessToken?: string; expiresIn?: number; error?: string }> {
+    try {
+        const tokenUrl = new URL(`https://graph.facebook.com/${DEFAULT_API_VERSION}/oauth/access_token`);
+        tokenUrl.searchParams.set('client_id', appId);
+        tokenUrl.searchParams.set('client_secret', appSecret);
+        tokenUrl.searchParams.set('code', code);
+
+        const res = await fetch(tokenUrl.toString(), {
+            method: 'GET',
+            signal: AbortSignal.timeout(15000)
+        });
+        const data: any = await res.json().catch(() => ({}));
+        if (!res.ok || !data?.access_token) {
+            return {
+                success: false,
+                error: data?.error?.error_user_msg || data?.error?.message || 'Invalid or expired Meta OAuth code'
+            };
+        }
+        return {
+            success: true,
+            accessToken: data.access_token as string,
+            expiresIn: typeof data.expires_in === 'number' ? data.expires_in : undefined
+        };
+    } catch (err: any) {
+        return {
+            success: false,
+            error: err?.message || 'Network error exchanging Meta code'
+        };
+    }
+}
+
+export async function tryExchangeLongLivedToken(
+    token: string,
+    appId: string,
+    appSecret: string
+): Promise<{ accessToken: string; expiresIn?: number }> {
+    try {
+        const url = new URL(`https://graph.facebook.com/${DEFAULT_API_VERSION}/oauth/access_token`);
+        url.searchParams.set('grant_type', 'fb_exchange_token');
+        url.searchParams.set('client_id', appId);
+        url.searchParams.set('client_secret', appSecret);
+        url.searchParams.set('fb_exchange_token', token);
+
+        const res = await fetch(url.toString(), {
+            method: 'GET',
+            signal: AbortSignal.timeout(12000)
+        });
+        const data: any = await res.json().catch(() => ({}));
+        if (res.ok && data?.access_token) {
+            return {
+                accessToken: data.access_token as string,
+                expiresIn: typeof data.expires_in === 'number' ? data.expires_in : undefined
+            };
+        }
+    } catch {
+        // Non-fatal for Business Integration System User tokens
+    }
+    return { accessToken: token };
+}
+
+export async function debugMetaToken(
+    inputToken: string,
+    appId: string,
+    appSecret: string
+): Promise<{
+    isValid: boolean;
+    expiresAt?: number;
+    scopes: string[];
+    wabaIds: string[];
+    businessIds: string[];
+}> {
+    try {
+        const url = `https://graph.facebook.com/${DEFAULT_API_VERSION}/debug_token?input_token=${encodeURIComponent(
+            inputToken
+        )}&access_token=${encodeURIComponent(`${appId}|${appSecret}`)}`;
+        const res = await fetch(url, { signal: AbortSignal.timeout(12000) });
+        const json: any = await res.json().catch(() => ({}));
+        const d = json?.data || {};
+        const granular: Array<{ scope?: string; target_ids?: string[] }> = Array.isArray(d.granular_scopes)
+            ? d.granular_scopes
+            : [];
+
+        const wabaSet = new Set<string>();
+        const bizSet = new Set<string>();
+        for (const g of granular) {
+            if (
+                (g.scope === 'whatsapp_business_management' || g.scope === 'whatsapp_business_messaging') &&
+                Array.isArray(g.target_ids)
+            ) {
+                g.target_ids.forEach((id) => wabaSet.add(id));
+            }
+            if (g.scope === 'business_management' && Array.isArray(g.target_ids)) {
+                g.target_ids.forEach((id) => bizSet.add(id));
+            }
+        }
+
+        return {
+            isValid: Boolean(d.is_valid),
+            expiresAt: typeof d.expires_at === 'number' && d.expires_at > 0 ? d.expires_at : undefined,
+            scopes: Array.isArray(d.scopes) ? d.scopes : [],
+            wabaIds: Array.from(wabaSet),
+            businessIds: Array.from(bizSet)
+        };
+    } catch {
+        return { isValid: false, scopes: [], wabaIds: [], businessIds: [] };
+    }
+}
+
+export async function fetchMetaBusinessesWabas(accessToken: string): Promise<string[]> {
+    try {
+        const res = await fetch(
+            `https://graph.facebook.com/${DEFAULT_API_VERSION}/me/businesses?fields=id,name,owned_whatsapp_business_accounts{id},client_whatsapp_business_accounts{id}`,
+            {
+                headers: { Authorization: `Bearer ${accessToken}` },
+                signal: AbortSignal.timeout(12000)
+            }
+        );
+        const data: any = await res.json().catch(() => ({}));
+        if (!res.ok || !Array.isArray(data?.data)) return [];
+        const wabaIds = new Set<string>();
+        for (const biz of data.data) {
+            for (const w of biz.owned_whatsapp_business_accounts?.data || []) {
+                if (w?.id) wabaIds.add(w.id);
+            }
+            for (const w of biz.client_whatsapp_business_accounts?.data || []) {
+                if (w?.id) wabaIds.add(w.id);
+            }
+        }
+        return Array.from(wabaIds);
+    } catch {
+        return [];
+    }
+}
+
+export async function fetchWabaPhoneNumbers(
+    wabaId: string,
+    accessToken: string
+): Promise<{ phoneNumbers: MetaPhoneNumberInfo[]; error?: string }> {
+    try {
+        const res = await fetch(
+            `https://graph.facebook.com/${DEFAULT_API_VERSION}/${encodeURIComponent(
+                wabaId
+            )}/phone_numbers?fields=id,verified_name,display_phone_number,quality_rating,code_verification_status,messaging_limit_tier,name_status,status,platform_type`,
+            {
+                headers: { Authorization: `Bearer ${accessToken}` },
+                signal: AbortSignal.timeout(12000)
+            }
+        );
+        const data: any = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            return {
+                phoneNumbers: [],
+                error: data?.error?.message || `Failed to fetch WABA phone numbers (${res.status})`
+            };
+        }
+        return { phoneNumbers: Array.isArray(data?.data) ? data.data : [] };
+    } catch (err: any) {
+        return {
+            phoneNumbers: [],
+            error: err?.message || 'Failed to fetch WABA phone numbers'
+        };
+    }
+}
+
+export async function getMetaPhoneNumberDetails(
+    phoneNumberId: string,
+    accessToken: string
+): Promise<MetaPhoneNumberInfo | null> {
+    try {
+        const res = await fetch(
+            `https://graph.facebook.com/${DEFAULT_API_VERSION}/${encodeURIComponent(
+                phoneNumberId
+            )}?fields=id,verified_name,display_phone_number,quality_rating,code_verification_status,messaging_limit_tier,name_status,status,platform_type`,
+            {
+                headers: { Authorization: `Bearer ${accessToken}` },
+                signal: AbortSignal.timeout(12000)
+            }
+        );
+        if (!res.ok) return null;
+        return (await res.json()) as MetaPhoneNumberInfo;
+    } catch {
+        return null;
+    }
+}
+
+export async function subscribeAppToWaba(
+    wabaId: string,
+    accessToken: string
+): Promise<{ success: boolean; error?: string }> {
+    try {
+        const res = await fetch(
+            `https://graph.facebook.com/${DEFAULT_API_VERSION}/${encodeURIComponent(wabaId)}/subscribed_apps`,
+            {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${accessToken}` },
+                signal: AbortSignal.timeout(12000)
+            }
+        );
+        const data: any = await res.json().catch(() => ({}));
+        if (!res.ok || !data?.success) {
+            return {
+                success: false,
+                error: data?.error?.message || 'Failed to subscribe Meta App to WABA webhooks'
+            };
+        }
+        return { success: true };
+    } catch (err: any) {
+        return {
+            success: false,
+            error: err?.message || 'Failed to subscribe Meta App to WABA webhooks'
+        };
+    }
+}
+
+export async function registerMetaPhoneNumber(
+    phoneNumberId: string,
+    accessToken: string,
+    pin: string
+): Promise<{ success: boolean; error?: any }> {
+    try {
+        const res = await fetch(
+            `https://graph.facebook.com/${DEFAULT_API_VERSION}/${encodeURIComponent(phoneNumberId)}/register`,
+            {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bearer ${accessToken}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    messaging_product: 'whatsapp',
+                    pin
+                }),
+                signal: AbortSignal.timeout(15000)
+            }
+        );
+        return (await res.json().catch(() => ({ success: false }))) as any;
+    } catch (err: any) {
+        return { success: false, error: { message: err?.message || 'Phone registration failed' } };
+    }
+}
